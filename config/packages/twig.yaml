@@ -8,6 +8,11 @@ twig:
         decimals: 0
         decimal_point: ','
         thousands_separator: ' '
+    globals:
+        # Identité du site public (voir .env)
+        ecole:
+            nom: '%env(ECOLE_NOM)%'
+            whatsapp: '%env(ECOLE_WHATSAPP)%'
 
 when@test:
     twig:

@@ -6,6 +6,8 @@ use App\Entity\Prospect;
 use App\Enum\SourceProspect;
 use App\Enum\StatutProspect;
 use App\Form\PreinscriptionType;
+use App\Repository\CategoriePermisRepository;
+use App\Repository\ForfaitRepository;
 use App\Service\AgenceContexte;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -20,10 +22,20 @@ use Symfony\Component\Routing\Attribute\Route;
 class PreinscriptionController extends AbstractController
 {
     #[Route('/preinscription', name: 'app_preinscription', methods: ['GET', 'POST'])]
-    public function index(Request $request, AgenceContexte $contexte, EntityManagerInterface $em, LoggerInterface $logger): Response
+    public function index(Request $request, AgenceContexte $contexte, EntityManagerInterface $em, LoggerInterface $logger, ForfaitRepository $forfaits, CategoriePermisRepository $categories): Response
     {
         $agence = $contexte->getAgenceDefaut();
         $prospect = (new Prospect())->setAgence($agence)->setSource(SourceProspect::SITE)->setStatut(StatutProspect::NOUVEAU);
+
+        // Lien « Choisir cette formule » du site vitrine : pré-sélection du forfait (ou de la catégorie) proposé.
+        if ($request->isMethod('GET')) {
+            if ($id = $request->query->getInt('forfait')) {
+                $forfait = $forfaits->qbActifs($agence)->andWhere('f.id = :id')->setParameter('id', $id)->getQuery()->getOneOrNullResult();
+                $prospect->setForfait($forfait)->setCategoriePermis($forfait?->getCategoriePermis());
+            } elseif ($code = $request->query->getString('categorie')) {
+                $prospect->setCategoriePermis($categories->findOneBy(['code' => $code, 'actif' => true]));
+            }
+        }
 
         $form = $this->createForm(PreinscriptionType::class, $prospect, ['agence' => $agence]);
         $form->handleRequest($request);

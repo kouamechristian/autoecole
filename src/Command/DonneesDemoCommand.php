@@ -92,7 +92,7 @@ class DonneesDemoCommand extends Command
     {
         // Hypothèse : âges minimaux à confirmer avec la réglementation ivoirienne.
         $donnees = [
-            'A' => ['Motocyclettes', 18, 'Deux-roues motorisés. Âge minimum supposé : 18 ans (hypothèse).'],
+            'A' => ['Motocyclettes', 18, 'Motos et deux-roues motorisés.'],
             'B' => ['Véhicules légers', 18, 'Voitures de tourisme jusqu\'à 3,5 t et 8 places assises en plus du conducteur.'],
             'C' => ['Poids lourds', 21, 'Véhicules de transport de marchandises de plus de 3,5 t. Permis B requis.'],
             'D' => ['Transport en commun', 21, 'Véhicules de transport de personnes de plus de 8 places. Permis B requis.'],

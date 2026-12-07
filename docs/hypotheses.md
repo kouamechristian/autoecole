@@ -91,3 +91,15 @@ Pour chaque point, l'option la plus simple a été retenue ; à valider avec la 
   contient toute la période, annulés compris avec leur motif.
 - Impayés : inscriptions en cours ou suspendues dont le reste à payer est supérieur à 0, plus gros soldes d'abord.
 - Pas de clôture de caisse journalière ni de rapprochement Mobile Money pour l'instant.
+
+## Site vitrine
+
+- Le site public est servi à la racine `/` (page unique : formations et tarifs, parcours, paiement, agences,
+  questions fréquentes). Un utilisateur connecté y a aussi accès ; l'espace équipe reste sur `/login` et `/admin`.
+- Nom de l'auto-école et numéro WhatsApp : variables `ECOLE_NOM` et `ECOLE_WHATSAPP` (`.env.local`), faute d'entité
+  dédiée. Sans numéro WhatsApp, le bouton n'est pas affiché.
+- Tarifs affichés en direct depuis le référentiel : forfaits actifs des catégories actives. Un forfait propre à une
+  agence est affiché avec la mention « Uniquement à l'agence … ». Une catégorie sans forfait propose d'être rappelé.
+- « Choisir cette formule » ouvre la préinscription avec le forfait et la catégorie pré-sélectionnés
+  (`/preinscription?forfait=ID`, ou `?categorie=CODE`).
+- Les textes « conditions » des catégories de permis sont désormais publics : les rédiger pour les clients.

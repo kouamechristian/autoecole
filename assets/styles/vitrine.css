@@ -1,0 +1,221 @@
+/*
+ * Site vitrine public.
+ * Vocabulaire visuel tiré de la route : Overpass (dérivée de la signalisation routière),
+ * asphalte, marquage blanc, orange des taxis d'Abidjan, bornes kilométriques pour le parcours.
+ */
+:root {
+    --asphalte: #2F3437;
+    --asphalte-clair: #41484C;
+    --marquage: #F5F6F4;
+    --orange: #EF7D1A;
+    --orange-fonce: #D96A0B;
+    --vert: #0B6E4F;
+    --beton: #E4E6E3;
+    --encre: #23282B;
+    --gris: #596166;
+    --filet: #CDD1CE;
+    --erreur: #B42318;
+    --largeur: 72rem;
+}
+
+.v-site {
+    font-family: "Overpass", system-ui, sans-serif;
+    color: var(--encre);
+    background: #fff;
+    font-size: 1.0625rem;
+    line-height: 1.6;
+}
+.v-site h1, .v-site h2, .v-site h3 { font-family: inherit; color: inherit; }
+.v-site a { color: var(--vert); text-underline-offset: .18em; }
+.v-site a:hover { color: #08533b; }
+.v-site :focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+.v-conteneur { max-width: var(--largeur); margin: 0 auto; padding: 0 1.25rem; }
+.v-etroit { max-width: 46rem; }
+
+.v-evitement { position: absolute; left: -9999px; top: 0; }
+.v-evitement:focus { left: 1rem; top: 1rem; z-index: 10; background: #fff; padding: .5rem 1rem; }
+
+/* ---------- Boutons ---------- */
+.v-bouton {
+    display: inline-flex; align-items: center; gap: .5rem;
+    font-weight: 800; font-size: 1rem; line-height: 1.2;
+    padding: .85rem 1.35rem; border-radius: 6px; border: 2px solid transparent;
+    text-decoration: none; white-space: nowrap;
+}
+.v-site .v-bouton--orange { background: var(--orange); color: var(--encre); }
+.v-site .v-bouton--orange:hover { background: var(--orange-fonce); color: var(--encre); }
+.v-site .v-bouton--contour { border-color: rgba(245, 246, 244, .55); color: var(--marquage); }
+.v-site .v-bouton--contour:hover { border-color: var(--marquage); color: #fff; background: rgba(255, 255, 255, .06); }
+.v-bouton--petit { padding: .55rem 1rem; font-size: .95rem; }
+
+/* ---------- En-tête ---------- */
+.v-entete { background: #fff; border-bottom: 1px solid var(--filet); position: sticky; top: 0; z-index: 5; }
+.v-entete__ligne { display: flex; align-items: center; gap: 1.5rem; min-height: 4.25rem; }
+.v-site .v-marque { display: flex; align-items: center; gap: .7rem; font-weight: 800; font-size: 1.2rem; color: var(--encre); text-decoration: none; letter-spacing: -.01em; }
+/* Panneau losange « route prioritaire », aux couleurs du site */
+.v-marque__panneau { width: 1.15rem; height: 1.15rem; transform: rotate(45deg); background: var(--orange); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--asphalte); margin: 0 .35rem; flex: none; }
+.v-nav { display: flex; gap: 1.25rem; margin-left: auto; }
+.v-site .v-nav a { color: var(--encre); text-decoration: none; font-weight: 600; font-size: .95rem; }
+.v-site .v-nav a:hover { color: var(--vert); text-decoration: underline; }
+
+/* ---------- Bandeau d'accueil ---------- */
+.v-bandeau { background: var(--asphalte); color: var(--marquage); padding-top: clamp(3rem, 8vw, 6rem); }
+.v-bandeau__titre {
+    font-weight: 800; font-size: clamp(2.4rem, 6.2vw, 4.6rem); line-height: 1.02; letter-spacing: -.025em;
+    max-width: 15ch; margin: 0 0 1.5rem;
+}
+.v-bandeau__texte { max-width: 38rem; font-size: 1.15rem; color: rgba(245, 246, 244, .86); margin-bottom: 2rem; }
+.v-bandeau__texte strong { color: #fff; }
+.v-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+
+/* La chaussée : bande d'asphalte et ligne médiane discontinue */
+.v-chaussee { margin-top: clamp(3rem, 7vw, 5rem); height: 4.5rem; background: var(--asphalte-clair); display: flex; align-items: center; overflow: hidden; border-top: 4px solid var(--marquage); }
+.v-chaussee__ligne {
+    display: block; width: 100%; height: 6px;
+    background: repeating-linear-gradient(90deg, var(--marquage) 0 3.5rem, transparent 3.5rem 7rem);
+    animation: v-rouler 1.6s cubic-bezier(.2, .7, .2, 1) both;
+}
+@keyframes v-rouler { from { background-position-x: 42rem; } to { background-position-x: 0; } }
+
+/* ---------- Sections ---------- */
+.v-section { padding: clamp(3.5rem, 8vw, 6rem) 0; }
+.v-section--asphalte { background: var(--asphalte); color: var(--marquage); }
+.v-section--beton { background: var(--beton); }
+.v-titre { font-weight: 800; font-size: clamp(1.9rem, 4vw, 2.75rem); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 1rem; }
+.v-intro { max-width: 40rem; color: var(--gris); margin-bottom: 2.5rem; }
+.v-section--asphalte .v-intro { color: rgba(245, 246, 244, .8); }
+
+/* ---------- Formations : barème par catégorie ---------- */
+.v-categorie { border-top: 3px solid var(--asphalte); padding: 1.75rem 0 2.5rem; }
+.v-categorie__entete { display: flex; gap: 1.1rem; align-items: flex-start; margin-bottom: 1.25rem; }
+/* Lettre de catégorie, à la manière des catégories imprimées sur le permis */
+.v-plaque {
+    flex: none; width: 3.5rem; height: 3.5rem; display: grid; place-items: center;
+    font-weight: 800; font-size: 2rem; line-height: 1; padding-top: .2rem;
+    border: 3px solid var(--asphalte); border-radius: 8px; background: #fff;
+}
+.v-categorie__titre { font-weight: 800; font-size: 1.6rem; margin: .1rem 0 .15rem; }
+.v-categorie__titre span { font-weight: 400; color: var(--gris); }
+.v-categorie__conditions { color: var(--gris); margin: 0; max-width: 44rem; }
+.v-sur-demande { margin: 0 0 0 4.6rem; }
+
+.v-bareme { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.v-bareme thead th { font-size: .85rem; font-weight: 600; color: var(--gris); padding: .4rem .75rem; border-bottom: 1px solid var(--filet); text-align: left; }
+.v-bareme tbody th, .v-bareme td { padding: 1rem .75rem; border-bottom: 1px solid var(--filet); vertical-align: top; text-align: left; font-weight: 400; }
+.v-bareme .v-num { text-align: right; white-space: nowrap; }
+.v-bareme__nom { display: block; font-weight: 800; font-size: 1.1rem; }
+.v-bareme__desc { display: block; color: var(--gris); font-size: .95rem; }
+.v-bareme__agence { display: inline-block; margin-top: .3rem; font-size: .85rem; font-weight: 600; color: var(--vert); }
+.v-bareme__prix { font-weight: 800; font-size: 1.25rem; color: var(--encre); }
+.v-bareme__action { text-align: right; white-space: nowrap; }
+.v-site .v-lien-action { font-weight: 800; color: var(--encre); text-decoration-color: var(--orange); text-decoration-thickness: 3px; }
+.v-site .v-lien-action:hover { color: var(--vert); }
+
+@media (max-width: 760px) {
+    .v-bareme thead { position: absolute; left: -9999px; }
+    .v-bareme tr { display: grid; grid-template-columns: repeat(3, 1fr); gap: .25rem .75rem; padding: 1.1rem 0; border-bottom: 1px solid var(--filet); }
+    .v-bareme tbody th, .v-bareme td { border: 0; padding: 0; }
+    .v-bareme tbody th { grid-column: 1 / -1; margin-bottom: .5rem; }
+    .v-bareme .v-num { text-align: left; }
+    .v-bareme td[data-libelle]::before { content: attr(data-libelle); display: block; font-size: .8rem; color: var(--gris); }
+    .v-bareme__prix { grid-column: 1 / 3; margin-top: .5rem; }
+    .v-bareme__action { align-self: end; }
+    .v-sur-demande { margin-left: 0; }
+}
+
+/* ---------- Parcours : la route et ses bornes ---------- */
+.v-route { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.5rem; position: relative; counter-reset: none; }
+/* La route qui relie les bornes */
+.v-route::before {
+    content: ""; position: absolute; left: -1.25rem; right: -1.25rem; top: 2.6rem; height: 1.6rem;
+    background:
+        repeating-linear-gradient(90deg, rgba(245, 246, 244, .75) 0 1.6rem, transparent 1.6rem 3.2rem) center / 100% 3px no-repeat,
+        var(--asphalte-clair);
+}
+.v-borne { position: relative; }
+/* Borne kilométrique : corps blanc, tête arrondie colorée portant le numéro d'étape */
+.v-borne__pierre {
+    display: block; position: relative; width: 3.4rem; height: 4.6rem; margin-bottom: 1.25rem;
+    background: var(--marquage); border-radius: 1.7rem 1.7rem .35rem .35rem; overflow: hidden;
+    box-shadow: 0 .35rem 0 rgba(0, 0, 0, .25);
+}
+.v-borne__tete {
+    display: grid; place-items: center; height: 2.1rem; padding-top: .2rem;
+    background: var(--orange); color: var(--encre); font-weight: 800; font-size: 1.15rem;
+}
+.v-borne h3 { font-weight: 800; font-size: 1.2rem; margin: 0 0 .4rem; }
+.v-borne p, .v-borne ul { color: rgba(245, 246, 244, .82); font-size: .98rem; margin: 0 0 .5rem; }
+.v-borne ul { padding-left: 1.1rem; }
+
+@media (max-width: 900px) {
+    .v-route { grid-template-columns: 1fr; gap: 2rem; padding-left: 4.75rem; }
+    .v-route::before {
+        left: .9rem; right: auto; top: 0; bottom: 0; width: 1.6rem; height: auto;
+        background:
+            repeating-linear-gradient(180deg, rgba(245, 246, 244, .75) 0 1.6rem, transparent 1.6rem 3.2rem) center / 3px 100% no-repeat,
+            var(--asphalte-clair);
+    }
+    .v-borne__pierre { position: absolute; left: -4.75rem; top: 0; margin: 0; }
+}
+
+/* ---------- Paiement ---------- */
+.v-deux-colonnes { display: grid; grid-template-columns: 1.3fr 1fr; gap: 3rem; align-items: start; }
+.v-modes { list-style: none; padding: 0; margin: 0; border-top: 3px solid var(--asphalte); }
+.v-modes li { display: flex; align-items: center; gap: .85rem; padding: 1rem 0; border-bottom: 1px solid var(--filet); font-weight: 600; font-size: 1.1rem; }
+.v-modes i { font-size: 1.35rem; color: var(--vert); }
+@media (max-width: 760px) { .v-deux-colonnes { grid-template-columns: 1fr; gap: 1rem; } }
+
+/* ---------- Agences ---------- */
+.v-agences { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 2rem 3rem; }
+.v-agence h3 { font-weight: 800; font-size: 1.3rem; margin: 0 0 .4rem; }
+.v-agence p { margin: 0 0 .75rem; }
+.v-agence__liens { display: flex; flex-direction: column; gap: .3rem; }
+
+/* ---------- Questions ---------- */
+.v-question { border-bottom: 1px solid var(--filet); }
+.v-question:first-of-type { border-top: 3px solid var(--asphalte); }
+.v-question summary { cursor: pointer; font-weight: 800; font-size: 1.15rem; padding: 1.1rem 2rem 1.1rem 0; list-style: none; position: relative; }
+.v-question summary::-webkit-details-marker { display: none; }
+.v-question summary::after { content: "+"; position: absolute; right: .25rem; top: .9rem; font-size: 1.5rem; font-weight: 400; color: var(--vert); }
+.v-question[open] summary::after { content: "−"; }
+.v-question > p, .v-question > ul { margin: 0 0 1.25rem; color: var(--gris); }
+
+/* ---------- Appel final ---------- */
+.v-appel { background: var(--orange); padding: 2.5rem 0; }
+.v-appel__ligne { display: flex; flex-wrap: wrap; gap: 1.25rem 2rem; align-items: center; justify-content: space-between; }
+.v-appel__texte { margin: 0; font-weight: 800; font-size: clamp(1.2rem, 2.4vw, 1.5rem); line-height: 1.3; max-width: 36rem; }
+.v-site .v-appel .v-bouton--orange { background: var(--asphalte); color: var(--marquage); }
+.v-site .v-appel .v-bouton--orange:hover { background: var(--encre); color: #fff; }
+
+/* ---------- Pied de page ---------- */
+.v-pied { background: var(--asphalte); color: rgba(245, 246, 244, .8); padding: 3rem 0 1.5rem; font-size: .95rem; }
+.v-pied p { margin: 0 0 .5rem; }
+.v-site .v-pied a { color: var(--marquage); }
+.v-pied__grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 2rem; }
+.v-pied__nom { font-weight: 800; font-size: 1.2rem; color: var(--marquage); }
+.v-pied__titre { font-weight: 800; color: var(--marquage); }
+.v-pied__bas { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid rgba(245, 246, 244, .18); margin-top: 2rem; padding-top: 1.25rem; font-size: .85rem; }
+
+/* ---------- Pages simples (préinscription, confirmation) ---------- */
+.v-page-simple { padding-top: 2.5rem; padding-bottom: 4rem; }
+.v-page-simple h1 { font-weight: 800; letter-spacing: -.015em; }
+.v-site .btn-success { background: var(--orange); border-color: var(--orange); color: var(--encre); font-weight: 800; }
+.v-site .btn-success:hover { background: var(--orange-fonce); border-color: var(--orange-fonce); color: var(--encre); }
+.v-site .form-label.required::after { content: " *"; color: var(--erreur); }
+/* Pot de miel anti-spam : hors écran pour les humains, visible pour les robots */
+.champ-piege { position: absolute !important; left: -10000px !important; width: 1px; height: 1px; overflow: hidden; }
+
+/* ---------- Mobile ---------- */
+@media (max-width: 980px) {
+    .v-nav { display: none; }
+    .v-entete__ligne { justify-content: space-between; }
+}
+@media (max-width: 420px) {
+    .v-site .v-marque { font-size: 1.05rem; }
+    .v-actions .v-bouton { width: 100%; justify-content: center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .v-chaussee__ligne { animation: none; }
+}

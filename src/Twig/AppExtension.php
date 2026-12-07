@@ -2,15 +2,33 @@
 
 namespace App\Twig;
 
+use App\Entity\Agence;
+use App\Repository\AgenceRepository;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
+use Twig\TwigFunction;
 
 class AppExtension extends AbstractExtension
 {
+    /** @var list<Agence>|null */
+    private ?array $agencesActives = null;
+
+    public function __construct(private readonly AgenceRepository $agences)
+    {
+    }
+
     public function getFilters(): array
     {
         return [
             new TwigFilter('fcfa', [$this, 'fcfa']),
+            new TwigFilter('tel_lien', [$this, 'telLien']),
+        ];
+    }
+
+    public function getFunctions(): array
+    {
+        return [
+            new TwigFunction('agences_actives', [$this, 'agencesActives']),
         ];
     }
 
@@ -18,5 +36,17 @@ class AppExtension extends AbstractExtension
     public function fcfa(?int $montant): string
     {
         return number_format((int) $montant, 0, ',', "\u{202F}").' FCFA';
+    }
+
+    /** Numéro affiché « +225 27 22 00 00 00 » → valeur de lien tel: « +2252722000000 ». */
+    public function telLien(?string $numero): string
+    {
+        return (string) preg_replace('/[^0-9+]/', '', (string) $numero);
+    }
+
+    /** @return list<Agence> agences actives, pour le site public (une seule requête par page). */
+    public function agencesActives(): array
+    {
+        return $this->agencesActives ??= $this->agences->findBy(['actif' => true], ['code' => 'ASC']);
     }
 }
