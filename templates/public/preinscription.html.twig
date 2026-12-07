@@ -17,8 +17,11 @@
                     <div class="col-md-6">{{ form_row(form.prenom) }}</div>
                     <div class="col-md-6">{{ form_row(form.telephone) }}</div>
                     <div class="col-md-6">{{ form_row(form.email) }}</div>
-                    <div class="col-12">{{ form_row(form.categoriesPermis) }}</div>
-                    <div class="col-12">{{ form_row(form.forfait) }}</div>
+                    <div class="col-12" data-controller="formule" data-action="change->formule#permis">
+                        {{ form_row(form.categoriesPermis) }}
+                        {{ form_row(form.forfait, {attr: {'data-formule-target': 'formule', 'data-action': 'change->formule#formule:stop'}, help: 'La liste ne montre que les formules des permis cochés.'}) }}
+                        <p class="v-formule-resume" data-formule-target="resume" aria-live="polite" hidden></p>
+                    </div>
                     <div class="col-12">{{ form_row(form.message) }}</div>
                     <div class="col-12">{{ form_row(form.consentement) }}</div>
                 </div>

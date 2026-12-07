@@ -69,8 +69,11 @@ Pour chaque point, l'option la plus simple a été retenue ; à valider avec la 
   de l'en-tête Origin).
 - Case de consentement obligatoire pour être recontacté (protection des données personnelles).
 - Pas de contrôle de doublon sur le téléphone : deux demandes du même numéro créent deux prospects.
-- Un prospect peut souhaiter **plusieurs permis** (cases à cocher, au moins un sur le formulaire public). Si une
-  formule est choisie sans case cochée, le permis de la formule est coché automatiquement. À la conversion en élève,
+- Un prospect peut souhaiter **plusieurs permis** (cases à cocher, au moins un sur le formulaire public). La liste des
+  formules ne propose que celles des permis cochés (choix automatique s'il n'en reste qu'une) et affiche le prix et
+  les heures de la formule, ou une estimation « à partir de » (somme de la formule la moins chère de chaque permis
+  coché ; « tarif sur demande » pour un permis sans formule). Le permis de la formule choisie est toujours coché,
+  y compris côté serveur. À la conversion en élève,
   la fiche élève (qui ne porte qu'une catégorie) reçoit le permis de la formule choisie, sinon le premier permis
   souhaité par ordre de code ; les autres permis se traitent par une nouvelle fiche ou une inscription ultérieure.
 

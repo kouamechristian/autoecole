@@ -46,6 +46,7 @@ class PreinscriptionType extends AbstractType
                 'query_builder' => fn (CategoriePermisRepository $r) => $r->qbActives(),
                 'multiple' => true, 'expanded' => true,
                 'choice_label' => fn (CategoriePermis $c) => 'Permis '.$c->getCode().' – '.$c->getLibelle(),
+                'choice_attr' => fn (CategoriePermis $c) => ['data-code' => $c->getCode()],
                 'help' => 'Cochez un ou plusieurs permis.',
                 'attr' => ['class' => 'v-cases'],
                 'label_attr' => ['class' => 'required'],
@@ -56,6 +57,14 @@ class PreinscriptionType extends AbstractType
                 'query_builder' => fn (ForfaitRepository $r) => $r->qbActifs($agence),
                 'placeholder' => 'Je ne sais pas encore',
                 'group_by' => fn (Forfait $f) => 'Permis '.$f->getCategoriePermis()->getCode(),
+                // Données utilisées par le calcul automatique (filtre par permis coché, prix, heures).
+                'choice_attr' => fn (Forfait $f) => [
+                    'data-categorie' => $f->getCategoriePermis()->getId(),
+                    'data-prix' => $f->getPrix(),
+                    'data-code' => $f->getNbHeuresCode(),
+                    'data-conduite' => $f->getNbHeuresConduite(),
+                    'data-libelle' => $f->getLibelle(),
+                ],
             ])
             ->add('message', TextareaType::class, [
                 'label' => 'Message (disponibilités, questions…)', 'mapped' => false, 'required' => false,
@@ -73,10 +82,10 @@ class PreinscriptionType extends AbstractType
                 'row_attr' => ['class' => 'champ-piege', 'aria-hidden' => 'true'],
             ]);
 
-        // Une formule choisie sans permis coché : on coche le permis de la formule (avant la validation).
+        // Le permis de la formule choisie est toujours coché (avant la validation), même sans JavaScript.
         $builder->addEventListener(FormEvents::SUBMIT, static function (FormEvent $event): void {
             $prospect = $event->getData();
-            if ($prospect instanceof Prospect && $prospect->getForfait() && $prospect->getCategoriesPermis()->isEmpty()) {
+            if ($prospect instanceof Prospect && $prospect->getForfait()) {
                 $prospect->addCategoriePermis($prospect->getForfait()->getCategoriePermis());
             }
         });

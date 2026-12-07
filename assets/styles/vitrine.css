@@ -351,6 +351,10 @@
 .v-cases .form-check-label::after { content: ""; position: absolute; inset: 0; }
 @media (max-width: 480px) { .v-cases { grid-template-columns: 1fr; } }
 
+/* Résumé calculé sous la liste des formules */
+.v-formule-resume { margin: -.4rem 0 1rem; padding: .7rem .9rem; border-radius: 8px; background: #FFF8D9; border-left: 4px solid var(--jaune); color: var(--encre); }
+.v-formule-resume strong { color: var(--marine); font-variant-numeric: tabular-nums; }
+
 /* Pot de miel anti-spam : hors écran pour les humains, visible pour les robots */
 .champ-piege { position: absolute !important; left: -10000px !important; width: 1px; height: 1px; overflow: hidden; }
 
