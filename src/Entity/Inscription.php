@@ -154,7 +154,9 @@ class Inscription
     {
         $total = 0;
         foreach ($this->paiements as $paiement) {
-            $total += $paiement->getMontant();
+            if (!$paiement->isAnnule()) {
+                $total += $paiement->getMontant();
+            }
         }
 
         return $total;

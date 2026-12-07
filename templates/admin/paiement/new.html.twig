@@ -1,0 +1,46 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Encaisser un paiement{% endblock %}
+
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Encaisser un paiement – {{ eleve.nomComplet }}</h1>
+    <a href="{{ path('admin_eleve_show', {id: eleve.id, _fragment: 'paiements'}) }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Retour</a>
+</div>
+<p class="text-muted">Matricule {{ eleve.matricule }} · {{ inscription.forfait.libelle }} · inscrit le {{ inscription.dateInscription|date('d/m/Y') }}</p>
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card"><div class="card-body">
+            {{ form_start(form) }}
+                {{ form_errors(form) }}
+                {{ form_row(form.montant) }}
+                {{ form_row(form.datePaiement) }}
+                {{ form_row(form.mode) }}
+                {{ form_row(form.reference) }}
+                <button class="btn btn-success"><i class="bi bi-cash-coin"></i> Encaisser et générer le reçu</button>
+            {{ form_end(form) }}
+        </div></div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card"><div class="card-body">
+            <h2 class="h6">Situation de l'inscription</h2>
+            <table class="table table-sm mb-0">
+                <tr><td>Prix final</td><td class="text-end">{{ inscription.montantNet|fcfa }}</td></tr>
+                {% if inscription.remiseEnAttente %}
+                    <tr><td colspan="2" class="small text-warning-emphasis"><i class="bi bi-hourglass-split"></i> Remise de {{ inscription.remise|fcfa }} en attente de validation, non déduite.</td></tr>
+                {% endif %}
+                <tr><td>Déjà versé</td><td class="text-end">{{ inscription.montantPaye|fcfa }}</td></tr>
+                <tr class="fw-bold"><td>Reste à payer</td><td class="text-end">{{ inscription.resteAPayer|fcfa }}</td></tr>
+            </table>
+            <button type="button" class="btn btn-sm btn-outline-secondary mt-2" id="solder" data-reste="{{ inscription.resteAPayer }}">Solder ({{ inscription.resteAPayer|fcfa }})</button>
+        </div></div>
+    </div>
+</div>
+
+<script>
+    document.getElementById('solder').addEventListener('click', (e) => {
+        document.getElementById('{{ form.montant.vars.id }}').value = e.currentTarget.dataset.reste;
+    });
+</script>
+{% endblock %}

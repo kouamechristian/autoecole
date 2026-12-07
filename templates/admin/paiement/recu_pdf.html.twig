@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Reçu {{ paiement.numeroRecu }}</title>
+<style>
+    @page { margin: 12mm 14mm 14mm; }
+    body { font-family: "DejaVu Sans", sans-serif; font-size: 9.5pt; color: #1f2933; }
+    .entete { border-bottom: 3px solid #0b6e4f; padding-bottom: 8px; margin-bottom: 14px; }
+    .entete td { vertical-align: top; }
+    .logo { width: 46px; height: 46px; background: #0b6e4f; color: #fff; font-size: 20pt; font-weight: bold; text-align: center; vertical-align: middle; }
+    .agence { font-size: 15pt; font-weight: bold; color: #0b6e4f; }
+    h1 { font-size: 13pt; text-align: center; margin: 4px 0 2px; text-transform: uppercase; letter-spacing: 1px; }
+    .numero { text-align: center; font-size: 10.5pt; margin-bottom: 10px; }
+    h2 { font-size: 10pt; background: #e6f2ee; color: #08533b; padding: 3px 8px; margin: 9px 0 4px; }
+    table { width: 100%; border-collapse: collapse; }
+    .infos td { padding: 1.5px 6px; }
+    .infos td.l { width: 32%; color: #52606d; }
+    .montant { border: 2px solid #0b6e4f; padding: 8px 12px; margin: 10px 0; font-size: 12pt; }
+    .montants td { border: 1px solid #d9e2ec; padding: 3px 8px; }
+    .montants td.m { text-align: right; width: 35%; }
+    .total td { font-weight: bold; background: #f4f6f8; }
+    .annule { border: 3px solid #c0392b; color: #c0392b; font-size: 16pt; font-weight: bold; text-align: center; padding: 6px; margin: 8px 0; }
+    .signatures td { width: 50%; padding-top: 10px; vertical-align: top; }
+    .cadre-sign { height: 55px; border: 1px dashed #9aa5b1; margin-top: 6px; }
+    .pied { position: fixed; bottom: -8mm; left: 0; right: 0; text-align: center; font-size: 8pt; color: #7b8794; }
+    .petit { font-size: 9pt; color: #52606d; }
+</style>
+</head>
+<body>
+<table class="entete">
+    <tr>
+        <td style="width: 56px;"><table><tr><td class="logo">{{ agence.nom|first|upper }}</td></tr></table></td>
+        <td>
+            <div class="agence">{{ agence.nom }}</div>
+            <div class="petit">
+                Code agence {{ agence.code }}{{ agence.adresse ? ' · ' ~ agence.adresse }}{{ agence.ville ? ' · ' ~ agence.ville }}<br>
+                {{ agence.telephone ? 'Tél. ' ~ agence.telephone }}{{ agence.email ? ' · ' ~ agence.email }}
+            </div>
+        </td>
+        <td style="text-align: right;" class="petit">Édité le {{ 'now'|date('d/m/Y à H:i') }}</td>
+    </tr>
+</table>
+
+<h1>Reçu de paiement</h1>
+<div class="numero">N° <strong>{{ paiement.numeroRecu }}</strong></div>
+
+{% if paiement.annule %}
+    <div class="annule">REÇU ANNULÉ</div>
+    <p class="petit">Annulé le {{ paiement.annuleLe|date('d/m/Y à H:i') }}{{ paiement.annulePar ? ' par ' ~ paiement.annulePar.nomComplet }} – motif : {{ paiement.motifAnnulation }}</p>
+{% endif %}
+
+<p>Reçu de <strong>{{ eleve.nomComplet }}</strong> (matricule {{ eleve.matricule }}) la somme de :</p>
+<div class="montant"><strong>{{ paiement.montant|fcfa }}</strong></div>
+
+<table class="infos">
+    <tr><td class="l">Objet</td><td>Formation au permis – {{ inscription.forfait.libelle }}</td></tr>
+    <tr><td class="l">Date du paiement</td><td>{{ paiement.datePaiement|date('d/m/Y à H:i') }}</td></tr>
+    <tr><td class="l">Mode de paiement</td><td>{{ paiement.mode.label }}</td></tr>
+    {% if paiement.reference %}<tr><td class="l">Référence</td><td>{{ paiement.reference }}</td></tr>{% endif %}
+    <tr><td class="l">Encaissé par</td><td>{{ paiement.encaissePar.nomComplet }}</td></tr>
+</table>
+
+<h2>Situation du compte à ce jour</h2>
+<table class="montants">
+    <tr><td>Prix final de la formation</td><td class="m">{{ inscription.montantNet|fcfa }}</td></tr>
+    <tr><td>Total versé (hors reçus annulés)</td><td class="m">{{ inscription.montantPaye|fcfa }}</td></tr>
+    <tr class="total"><td>Reste à payer</td><td class="m">{{ inscription.resteAPayer|fcfa }}</td></tr>
+</table>
+
+<table class="signatures">
+    <tr>
+        <td>Signature de l'élève<br><span class="petit">Nom et signature</span><div class="cadre-sign"></div></td>
+        <td style="padding-left: 20px;">Pour l'auto-école<br><span class="petit">Cachet et signature</span><div class="cadre-sign"></div></td>
+    </tr>
+</table>
+
+<div class="pied">{{ agence.nom }} – Reçu {{ paiement.numeroRecu }} – Conservez ce reçu, il vous sera demandé en cas de réclamation.</div>
+</body>
+</html>

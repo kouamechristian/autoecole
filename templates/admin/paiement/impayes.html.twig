@@ -1,0 +1,44 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Impayés{% endblock %}
+
+{% block contenu %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Impayés <span class="badge text-bg-light">{{ inscriptions|length }}</span></h1>
+    <a href="{{ path('admin_paiement_index') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-journal-text"></i> Journal de caisse</a>
+</div>
+<p class="text-muted">Inscriptions en cours ou suspendues avec un reste à payer. Total dû : <strong class="text-danger">{{ total|fcfa }}</strong></p>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    {% if toutesAgences %}<th>Agence</th>{% endif %}<th>Élève</th><th>Téléphone</th><th>Forfait</th><th>Inscrit le</th>
+                    <th class="text-end">Prix final</th><th class="text-end">Versé</th><th class="text-end">Reste</th><th>Dernier paiement</th><th></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for i in inscriptions %}
+                {% set derniers = i.paiements|filter(p => not p.annule) %}
+                <tr>
+                    {% if toutesAgences %}<td>{{ i.agence.code }}</td>{% endif %}
+                    <td><a href="{{ path('admin_eleve_show', {id: i.eleve.id, _fragment: 'paiements'}) }}">{{ i.eleve.nomComplet }}</a>
+                        <div class="small text-muted font-monospace">{{ i.eleve.matricule }}</div></td>
+                    <td class="text-nowrap">{{ i.eleve.telephone }}</td>
+                    <td class="small">{{ i.forfait.libelle }}{% if i.statut.value != 'en_cours' %} <span class="badge text-bg-secondary">{{ i.statut.label }}</span>{% endif %}</td>
+                    <td>{{ i.dateInscription|date('d/m/Y') }}</td>
+                    <td class="text-end text-nowrap">{{ i.montantNet|fcfa }}</td>
+                    <td class="text-end text-nowrap">{{ i.montantPaye|fcfa }}</td>
+                    <td class="text-end text-nowrap fw-bold text-danger">{{ i.resteAPayer|fcfa }}</td>
+                    <td class="small">{{ derniers is empty ? 'Aucun' : (derniers|last).datePaiement|date('d/m/Y') }}</td>
+                    <td><a href="{{ path('admin_paiement_new', {id: i.id}) }}" class="btn btn-sm btn-success text-nowrap"><i class="bi bi-cash-coin"></i> Encaisser</a></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="10" class="text-center text-muted py-4">Aucun impayé.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

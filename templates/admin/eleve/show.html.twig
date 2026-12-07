@@ -4,6 +4,7 @@
 
 {% block contenu %}
 {% set peutModifier = is_granted('ROLE_SECRETAIRE') %}
+{% set peutEncaisser = is_granted('ROLE_SECRETAIRE') or is_granted('ROLE_COMPTABLE') %}
 <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
     <div class="d-flex gap-3 align-items-center">
         {% if eleve.photo %}
@@ -92,6 +93,9 @@
                         <div class="small text-muted">Inscrit le {{ i.dateInscription|date('d/m/Y') }}{{ i.creePar ? ' par ' ~ i.creePar.nomComplet }}</div>
                     </div>
                     <div class="d-flex gap-2 align-items-start">
+                        {% if peutEncaisser and i.resteAPayer > 0 %}
+                            <a href="{{ path('admin_paiement_new', {id: i.id}) }}" class="btn btn-sm btn-success"><i class="bi bi-cash-coin"></i> Encaisser</a>
+                        {% endif %}
                         <a href="{{ path('admin_inscription_pdf', {id: i.id}) }}" target="_blank" class="btn btn-sm btn-outline-dark"><i class="bi bi-file-earmark-pdf"></i> Fiche PDF</a>
                         {% if peutModifier %}
                         <form method="post" action="{{ path('admin_inscription_statut', {id: i.id}) }}" class="d-flex gap-1">
@@ -203,16 +207,61 @@
 
     {# ---------- Paiements ---------- #}
     <div class="tab-pane fade" id="paiements" role="tabpanel">
-        <table class="table table-sm">
-            <thead><tr><th>Date</th><th>Reçu</th><th>Mode</th><th class="text-end">Montant</th></tr></thead>
-            <tbody>
-            {% for p in paiements %}
-                <tr><td>{{ p.datePaiement|date('d/m/Y') }}</td><td class="font-monospace">{{ p.numeroRecu }}</td><td>{{ p.mode.label }}</td><td class="text-end">{{ p.montant|fcfa }}</td></tr>
-            {% else %}
-                <tr><td colspan="4" class="text-muted">Aucun paiement pour le moment.</td></tr>
-            {% endfor %}
-            </tbody>
-        </table>
+        {% set recuNouveau = app.request.query.getInt('recu') %}
+        {% for i in eleve.inscriptions %}
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div>
+                    <strong>{{ i.forfait.libelle }}</strong>
+                    <span class="small text-muted">· prix final {{ i.montantNet|fcfa }} · versé {{ i.montantPaye|fcfa }} ·</span>
+                    {% if i.resteAPayer > 0 %}
+                        <span class="small fw-bold text-danger">reste {{ i.resteAPayer|fcfa }}</span>
+                    {% else %}
+                        <span class="badge text-bg-success">Soldé</span>
+                    {% endif %}
+                </div>
+                {% if peutEncaisser and i.resteAPayer > 0 %}
+                    <a href="{{ path('admin_paiement_new', {id: i.id}) }}" class="btn btn-sm btn-success"><i class="bi bi-cash-coin"></i> Encaisser</a>
+                {% endif %}
+            </div>
+            <div class="table-responsive mb-3">
+            <table class="table table-sm align-middle">
+                <thead><tr><th>Date</th><th>Reçu</th><th>Mode</th><th>Encaissé par</th><th class="text-end">Montant</th><th></th></tr></thead>
+                <tbody>
+                {% for p in i.paiements %}
+                    <tr class="{{ p.annule ? 'text-muted' : (p.id == recuNouveau ? 'table-success') }}">
+                        <td class="text-nowrap">{{ p.datePaiement|date('d/m/Y H:i') }}</td>
+                        <td class="font-monospace small">{{ p.numeroRecu }}
+                            {% if p.annule %}<span class="badge text-bg-danger">Annulé</span>
+                                <div class="small">{{ p.motifAnnulation }} ({{ p.annulePar ? p.annulePar.nomComplet }}, {{ p.annuleLe|date('d/m/Y') }})</div>{% endif %}
+                        </td>
+                        <td>{{ p.mode.label }}{% if p.reference %}<div class="small text-muted">{{ p.reference }}</div>{% endif %}</td>
+                        <td class="small">{{ p.encaissePar.nomComplet }}</td>
+                        <td class="text-end text-nowrap {{ p.annule ? 'text-decoration-line-through' }}">{{ p.montant|fcfa }}</td>
+                        <td class="text-end text-nowrap">
+                            <a href="{{ path('admin_paiement_recu', {id: p.id}) }}" target="_blank" class="btn btn-sm {{ p.id == recuNouveau ? 'btn-dark' : 'btn-outline-dark' }}"><i class="bi bi-receipt"></i> Reçu</a>
+                            {% if is_granted('ROLE_GERANT') and not p.annule %}
+                                <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="collapse" data-bs-target="#annuler-{{ p.id }}">Annuler</button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% if is_granted('ROLE_GERANT') and not p.annule %}
+                        <tr class="collapse" id="annuler-{{ p.id }}"><td colspan="6">
+                            <form method="post" action="{{ path('admin_paiement_annuler', {id: p.id}) }}" class="d-flex flex-wrap gap-2 align-items-center">
+                                <input type="hidden" name="_token" value="{{ csrf_token('paiement-' ~ p.id) }}">
+                                <input type="text" name="motif" class="form-control form-control-sm w-auto flex-grow-1" maxlength="255" required placeholder="Motif de l'annulation (obligatoire)">
+                                <button class="btn btn-sm btn-danger" onclick="return confirm('Annuler le reçu {{ p.numeroRecu }} ? Cette action est définitive.')">Confirmer l'annulation</button>
+                            </form>
+                        </td></tr>
+                    {% endif %}
+                {% else %}
+                    <tr><td colspan="6" class="text-muted">Aucun paiement pour cette inscription.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        {% else %}
+            <p class="text-muted mb-0">Aucune inscription, donc aucun paiement.</p>
+        {% endfor %}
     </div>
 
     {# ---------- Examens ---------- #}

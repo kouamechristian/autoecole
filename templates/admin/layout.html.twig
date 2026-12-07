@@ -24,6 +24,12 @@
             <li class="titre-section">Élèves</li>
             <li><a class="nav-link {{ route starts with 'admin_eleve' or route starts with 'admin_inscription' ? 'active' }}" href="{{ path('admin_eleve_index') }}"><i class="bi bi-people"></i> Élèves</a></li>
 
+            {% if is_granted('ROLE_SECRETAIRE') or is_granted('ROLE_COMPTABLE') %}
+                <li class="titre-section">Caisse</li>
+                <li><a class="nav-link {{ route in ['admin_paiement_index', 'admin_paiement_export'] ? 'active' }}" href="{{ path('admin_paiement_index') }}"><i class="bi bi-cash-stack"></i> Journal de caisse</a></li>
+                <li><a class="nav-link {{ route == 'admin_paiement_impayes' ? 'active' }}" href="{{ path('admin_paiement_impayes') }}"><i class="bi bi-exclamation-circle"></i> Impayés</a></li>
+            {% endif %}
+
             {% if is_granted('ROLE_SECRETAIRE') %}
                 <li class="titre-section">Offre</li>
                 <li><a class="nav-link {{ route starts with 'admin_categorie' ? 'active' }}" href="{{ path('admin_categorie_index') }}"><i class="bi bi-tags"></i> Catégories de permis</a></li>

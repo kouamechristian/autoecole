@@ -7,9 +7,11 @@ use App\Entity\CategoriePermis;
 use App\Entity\Eleve;
 use App\Entity\Forfait;
 use App\Entity\Inscription;
+use App\Entity\Paiement;
 use App\Entity\Prospect;
 use App\Entity\Remise;
 use App\Entity\Utilisateur;
+use App\Enum\ModePaiement;
 use App\Enum\Sexe;
 use App\Enum\SourceProspect;
 use App\Enum\StatutProspect;
@@ -17,6 +19,7 @@ use App\Enum\StatutParcours;
 use App\Enum\TypeRemise;
 use App\Repository\AgenceRepository;
 use App\Service\MatriculeGenerateur;
+use App\Service\NumeroRecuGenerateur;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -45,6 +48,7 @@ class DonneesDemoCommand extends Command
         private readonly AgenceRepository $agences,
         private readonly UserPasswordHasherInterface $hasher,
         private readonly MatriculeGenerateur $matricules,
+        private readonly NumeroRecuGenerateur $recus,
     ) {
         parent::__construct();
     }
@@ -61,6 +65,7 @@ class DonneesDemoCommand extends Command
         $this->em->flush();
         $this->eleves($agence, $categories);
         $this->prospects($agence, $categories);
+        $this->paiements();
 
         $this->io->success('Données de démonstration à jour.');
 
@@ -215,5 +220,32 @@ class DonneesDemoCommand extends Command
             $this->io->writeln('+ Prospect '.$nom.' '.$prenom);
         }
         $this->em->flush();
+    }
+
+    /** Quelques encaissements sur les inscriptions de démonstration qui n'en ont pas encore. */
+    private function paiements(): void
+    {
+        $donnees = [
+            // téléphone de l'élève => [montant, mode, référence, il y a N jours]
+            '+225 07 08 11 22 33' => [[50000, ModePaiement::ESPECES, null, 20]],
+            '+225 05 44 55 66 77' => [[100000, ModePaiement::MOBILE_MONEY, 'OM-240611-8842', 35], [60000, ModePaiement::ESPECES, null, 3]],
+        ];
+        $secretaire = $this->em->getRepository(Utilisateur::class)->findOneBy(['email' => 'secretaire@autoecole.local']);
+        foreach ($donnees as $tel => $versements) {
+            $inscription = $this->em->getRepository(Eleve::class)->findOneBy(['telephone' => $tel])?->getInscriptions()->first();
+            if (!$inscription || !$inscription->getPaiements()->isEmpty()) {
+                continue;
+            }
+            foreach ($versements as [$montant, $mode, $reference, $jours]) {
+                $date = new \DateTimeImmutable('-'.$jours.' days 10:30');
+                $paiement = (new Paiement())->setAgence($inscription->getAgence())->setMontant($montant)->setMode($mode)
+                    ->setReference($reference)->setDatePaiement($date)->setEncaissePar($secretaire)
+                    ->setNumeroRecu($this->recus->generer($inscription->getAgence(), $date));
+                $inscription->addPaiement($paiement);
+                $this->em->persist($paiement);
+                $this->em->flush();
+                $this->io->writeln('+ Paiement '.$paiement->getNumeroRecu().' '.$inscription->getEleve()->getNomComplet());
+            }
+        }
     }
 }

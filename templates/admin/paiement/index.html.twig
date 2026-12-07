@@ -1,0 +1,102 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Journal de caisse{% endblock %}
+
+{% block contenu %}
+{% set filtres = {du: du|date('Y-m-d'), au: au|date('Y-m-d'), mode: mode ? mode.value : null} %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Journal de caisse</h1>
+    <div class="d-flex gap-2">
+        <a href="{{ path('admin_paiement_impayes') }}" class="btn btn-outline-danger btn-sm"><i class="bi bi-exclamation-circle"></i> Impayés</a>
+        <a href="{{ path('admin_paiement_export', filtres) }}" class="btn btn-outline-success btn-sm"><i class="bi bi-filetype-csv"></i> Export CSV</a>
+    </div>
+</div>
+
+<form method="get" class="card card-body mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-6 col-md-3">
+            <label class="form-label small mb-1" for="du">Du</label>
+            <input type="date" id="du" name="du" value="{{ filtres.du }}" class="form-control">
+        </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label small mb-1" for="au">Au</label>
+            <input type="date" id="au" name="au" value="{{ filtres.au }}" class="form-control">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1" for="mode">Mode</label>
+            <select id="mode" name="mode" class="form-select">
+                <option value="">Tous</option>
+                {% for m in enum_cases('App\\Enum\\ModePaiement') %}<option value="{{ m.value }}" {{ mode == m ? 'selected' }}>{{ m.label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+            <button class="btn btn-primary"><i class="bi bi-funnel"></i> Filtrer</button>
+            <a href="{{ path('admin_paiement_index') }}" class="btn btn-outline-secondary">Aujourd'hui</a>
+        </div>
+    </div>
+    <div class="mt-2 small">
+        Raccourcis :
+        <a href="{{ path('admin_paiement_index', {du: 'monday this week'|date('Y-m-d'), au: 'today'|date('Y-m-d')}) }}">cette semaine</a> ·
+        <a href="{{ path('admin_paiement_index', {du: 'first day of this month'|date('Y-m-d'), au: 'today'|date('Y-m-d')}) }}">ce mois-ci</a> ·
+        <a href="{{ path('admin_paiement_index', {du: 'first day of last month'|date('Y-m-d'), au: 'last day of last month'|date('Y-m-d')}) }}">mois dernier</a>
+    </div>
+</form>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-md-3">
+        <div class="card border-success"><div class="card-body">
+            <div class="text-muted small">Total encaissé</div>
+            <div class="fs-4 fw-bold text-success">{{ totaux.montant|fcfa }}</div>
+            <div class="small text-muted">{{ totaux.nb }} paiement{{ totaux.nb > 1 ? 's' }}{{ totaux.nbAnnules ? ' · ' ~ totaux.nbAnnules ~ ' annulé' ~ (totaux.nbAnnules > 1 ? 's') }}</div>
+        </div></div>
+    </div>
+    {% for m in enum_cases('App\\Enum\\ModePaiement') %}
+        {% set t = totaux.parMode[m.value] ?? {nb: 0, montant: 0} %}
+        {% if t.nb or not mode %}
+        <div class="col-6 col-md">
+            <div class="card"><div class="card-body">
+                <div class="text-muted small">{{ m.label }}</div>
+                <div class="fs-5 fw-semibold">{{ t.montant|fcfa }}</div>
+                <div class="small text-muted">{{ t.nb }} paiement{{ t.nb > 1 ? 's' }}</div>
+            </div></div>
+        </div>
+        {% endif %}
+    {% endfor %}
+</div>
+
+{% if tronque %}
+    <div class="alert alert-info py-2">Seuls les {{ paiements|length }} paiements les plus récents sont affichés ; les totaux et l'export CSV couvrent toute la période.</div>
+{% endif %}
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Date</th><th>N° reçu</th>{% if toutesAgences %}<th>Agence</th>{% endif %}<th>Élève</th><th>Forfait</th>
+                    <th>Mode</th><th>Encaissé par</th><th class="text-end">Montant</th><th></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for p in paiements %}
+                <tr class="{{ p.annule ? 'text-muted' }}">
+                    <td class="text-nowrap">{{ p.datePaiement|date('d/m/Y H:i') }}</td>
+                    <td class="font-monospace small">{{ p.numeroRecu }}
+                        {% if p.annule %}<span class="badge text-bg-danger" title="{{ p.motifAnnulation }}">Annulé</span>{% endif %}</td>
+                    {% if toutesAgences %}<td>{{ p.agence.code }}</td>{% endif %}
+                    <td><a href="{{ path('admin_eleve_show', {id: p.inscription.eleve.id, _fragment: 'paiements'}) }}">{{ p.inscription.eleve.nomComplet }}</a>
+                        <div class="small text-muted font-monospace">{{ p.inscription.eleve.matricule }}</div></td>
+                    <td class="small">{{ p.inscription.forfait.libelle }}</td>
+                    <td>{{ p.mode.label }}{% if p.reference %}<div class="small text-muted">{{ p.reference }}</div>{% endif %}</td>
+                    <td class="small">{{ p.encaissePar.nomComplet }}</td>
+                    <td class="text-end text-nowrap {{ p.annule ? 'text-decoration-line-through' : 'fw-semibold' }}">{{ p.montant|fcfa }}</td>
+                    <td><a href="{{ path('admin_paiement_recu', {id: p.id}) }}" target="_blank" class="btn btn-sm btn-outline-dark" title="Reçu PDF"><i class="bi bi-receipt"></i></a></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="9" class="text-center text-muted py-4">Aucun paiement sur cette période.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

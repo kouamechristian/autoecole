@@ -69,3 +69,25 @@ Pour chaque point, l'option la plus simple a été retenue ; à valider avec la 
   de l'en-tête Origin).
 - Case de consentement obligatoire pour être recontacté (protection des données personnelles).
 - Pas de contrôle de doublon sur le téléphone : deux demandes du même numéro créent deux prospects.
+
+## Paiements et caisse
+
+- Encaissement : secrétaire, comptable, gérant et super admin. Le moniteur voit l'historique des paiements sur
+  la fiche élève (lecture seule) mais n'a accès ni à l'encaissement ni au journal de caisse.
+- Un paiement est rattaché à une inscription. Le montant ne peut pas dépasser le reste à payer (pas de trop-perçu
+  ni d'avoir) ; une inscription soldée ne peut plus recevoir de paiement. Le statut de l'inscription (terminée,
+  abandonnée…) n'empêche pas d'encaisser un solde dû.
+- Tant qu'une remise attend la validation du gérant, elle n'est pas déduite : le reste à payer est calculé sur le
+  prix plein (cohérent avec M3).
+- Référence obligatoire pour Mobile Money, virement et chèque ; facultative en espèces.
+- Date de paiement saisie (pas de date future) ; l'heure enregistrée est celle de l'encaissement.
+- Numéro de reçu : `REC-CODEAGENCE-ANNEE-SEQUENCE` (ex. `REC-AG01-2026-00001`), séquence sur 5 chiffres par agence
+  et par année, attribué à l'encaissement et jamais réutilisé.
+- Un paiement n'est jamais modifié ni supprimé : en cas d'erreur, le gérant l'**annule** avec un motif obligatoire.
+  Le reçu annulé reste visible (barré, mention « REÇU ANNULÉ » sur le PDF) mais ne compte plus dans le versé, le reste
+  à payer ni les totaux de caisse. Il faut ensuite encaisser à nouveau le bon montant.
+- Journal de caisse : période du jour par défaut, filtre par mode, totaux par mode hors annulés, affichage limité
+  aux 500 paiements les plus récents de la période ; l'export CSV (séparateur `;`, UTF-8 avec BOM pour Excel)
+  contient toute la période, annulés compris avec leur motif.
+- Impayés : inscriptions en cours ou suspendues dont le reste à payer est supérieur à 0, plus gros soldes d'abord.
+- Pas de clôture de caisse journalière ni de rapprochement Mobile Money pour l'instant.
