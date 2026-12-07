@@ -1,0 +1,45 @@
+{#
+    Page d'erreur de production (404, 403, 500…).
+    Volontairement autonome : aucune requête en base, aucun fichier compilé, pour s'afficher même si la base est en panne.
+#}
+{% set code = status_code|default(500) %}
+{% set messages = {
+    404: ['Page introuvable', 'L\'adresse demandée n\'existe pas ou a été déplacée.'],
+    403: ['Accès refusé', 'Vous n\'avez pas les droits nécessaires pour cette page.'],
+    405: ['Action non autorisée', 'Cette action n\'est pas possible à cette adresse.'],
+    500: ['Erreur du serveur', 'Un problème technique est survenu. Réessayez dans quelques instants ; si le problème persiste, contactez l\'auto-école.'],
+    503: ['Site en maintenance', 'Le site est momentanément indisponible. Merci de réessayer dans quelques minutes.'],
+} %}
+{% set titre = (messages[code] ?? messages[500])[0] %}
+{% set texte = (messages[code] ?? messages[500])[1] %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>{{ titre }} – {{ ecole.nom|default('Auto-école') }}</title>
+    <style>
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #1F2F6E; color: #fff;
+               font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 1.5rem; box-sizing: border-box; }
+        main { max-width: 32rem; text-align: center; }
+        .panneau { width: 4.5rem; height: 4rem; margin: 0 auto 1.5rem; background: #D7262E; clip-path: polygon(50% 0, 100% 100%, 0 100%); position: relative; }
+        .panneau::after { content: "!"; position: absolute; inset: 1.1rem .9rem .35rem; background: #fff; clip-path: polygon(50% 0, 100% 100%, 0 100%);
+                          color: #1B2233; font-weight: 800; display: grid; place-items: end center; font-size: 1.3rem; line-height: 1; padding-bottom: .1rem; }
+        .code { font-size: .95rem; letter-spacing: .08em; opacity: .7; margin: 0; }
+        h1 { font-size: 2rem; margin: .3rem 0 .8rem; }
+        p { line-height: 1.6; opacity: .9; }
+        a { display: inline-block; margin-top: 1rem; padding: .75rem 1.3rem; border-radius: 6px; background: #F6CF2F; color: #172354; font-weight: 700; text-decoration: none; }
+        a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    </style>
+</head>
+<body>
+<main>
+    <div class="panneau" aria-hidden="true"></div>
+    <p class="code">Erreur {{ code }}</p>
+    <h1>{{ titre }}</h1>
+    <p>{{ texte }}</p>
+    <a href="/">Retour à l'accueil</a>
+</main>
+</body>
+</html>

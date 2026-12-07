@@ -1,0 +1,24 @@
+# =====================================================================================
+#  SOLUTION DE SECOURS (Apache) — uniquement si vous ne pouvez PAS changer la racine du site
+#  (directive « DocumentRoot {DOCROOT}/public » refusée par l'hébergeur).
+#  Copiez ce fichier à la racine du projet sous le nom « .htaccess ».
+#  Toutes les requêtes sont envoyées vers public/ ; le code, .env et var/ ne sont jamais servis.
+# =====================================================================================
+
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Validation des certificats Let's Encrypt (gérée par ISPConfig)
+    RewriteRule ^\.well-known/ - [L]
+
+    # Tout passe par le dossier public/
+    RewriteCond %{REQUEST_URI} !^/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+# Ceinture et bretelles : fichiers sensibles refusés
+<FilesMatch "^(\.env.*|composer\.(json|lock)|symfony\.lock|importmap\.php|phpunit.*)$">
+    Require all denied
+</FilesMatch>

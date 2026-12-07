@@ -29,6 +29,7 @@ use App\Service\NumeroRecuGenerateur;
 use App\Service\Planning;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -57,6 +58,8 @@ class DonneesDemoCommand extends Command
         private readonly MatriculeGenerateur $matricules,
         private readonly NumeroRecuGenerateur $recus,
         private readonly Planning $planning,
+        #[Autowire('%kernel.environment%')]
+        private readonly string $environnement,
     ) {
         parent::__construct();
     }
@@ -64,6 +67,13 @@ class DonneesDemoCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $this->io = new SymfonyStyle($input, $output);
+
+        // Sécurité : les comptes de démonstration ont un mot de passe connu de tous.
+        if ('prod' === $this->environnement) {
+            $this->io->error('Les données de démonstration sont interdites en production (comptes au mot de passe connu). Utilisez « php bin/console app:installer ».');
+
+            return Command::FAILURE;
+        }
 
         $agence = $this->agence();
         $categories = $this->categories();
