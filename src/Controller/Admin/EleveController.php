@@ -4,8 +4,10 @@ namespace App\Controller\Admin;
 
 use App\Entity\Document;
 use App\Entity\Eleve;
+use App\Entity\Prospect;
 use App\Entity\Utilisateur;
 use App\Enum\StatutParcours;
+use App\Enum\StatutProspect;
 use App\Form\DocumentType;
 use App\Form\EleveType;
 use App\Repository\EleveRepository;
@@ -61,21 +63,51 @@ class EleveController extends AbstractController
     {
         $eleve = (new Eleve())->setAgence($this->contexte->getAgencePourCreation());
 
-        $form = $this->createForm(EleveType::class, $eleve, ['choix_agence' => $this->contexte->estSuperAdmin()]);
+        // Conversion d'un prospect : formulaire pré-rempli, agence du prospect.
+        $prospect = null;
+        if ($idProspect = $request->query->getInt('prospect')) {
+            $prospect = $this->em->find(Prospect::class, $idProspect);
+            if (!$prospect) {
+                throw $this->createNotFoundException('Prospect introuvable.');
+            }
+            $this->contexte->verifierAcces($prospect->getAgence());
+            if ($prospect->getEleve()) {
+                return $this->redirectToRoute('admin_eleve_show', ['id' => $prospect->getEleve()->getId()]);
+            }
+            $eleve->setAgence($prospect->getAgence())->setNom($prospect->getNom())->setPrenom($prospect->getPrenom())
+                ->setTelephone($prospect->getTelephone())->setEmail($prospect->getEmail())
+                ->setCategoriePermis($prospect->getCategoriePermis() ?? $prospect->getForfait()?->getCategoriePermis());
+        }
+
+        $form = $this->createForm(EleveType::class, $eleve, ['choix_agence' => $this->contexte->estSuperAdmin() && !$prospect]);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
             $eleve->setMatricule($matricules->generer($eleve->getAgence()));
             $this->em->persist($eleve);
             $this->em->flush();
             $this->traiterPhoto($form, $eleve);
+            if ($prospect) {
+                /** @var Utilisateur $u */
+                $u = $this->getUser();
+                $prospect->setEleve($eleve)->setStatut(StatutProspect::INSCRIT)
+                    ->ajouterNote('Converti en élève, matricule '.$eleve->getMatricule().'.', $u);
+            }
             $this->em->flush();
 
             $this->addFlash('success', sprintf('Élève %s créé avec le matricule %s.', $eleve->getNomComplet(), $eleve->getMatricule()));
+            if ($prospect?->getForfait()) {
+                $this->addFlash('info', 'Forfait souhaité par le prospect : '.$prospect->getForfait()->getLibelle().'. Vous pouvez créer l\'inscription.');
+            }
 
             return $this->redirectToRoute('admin_eleve_show', ['id' => $eleve->getId()]);
         }
 
-        return $this->render('admin/eleve/form.html.twig', ['form' => $form, 'eleve' => $eleve, 'titre' => 'Nouvel élève']);
+        return $this->render('admin/eleve/form.html.twig', [
+            'form' => $form,
+            'eleve' => $eleve,
+            'prospect' => $prospect,
+            'titre' => $prospect ? 'Convertir le prospect en élève' : 'Nouvel élève',
+        ]);
     }
 
     #[Route('/{id}', name: 'admin_eleve_show', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]

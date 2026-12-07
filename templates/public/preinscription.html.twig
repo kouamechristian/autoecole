@@ -1,0 +1,33 @@
+{% extends 'public/layout.html.twig' %}
+
+{% block title %}Préinscription{% endblock %}
+
+{% block contenu %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="h3">Préinscription au permis de conduire</h1>
+        <p class="text-muted">Laissez-nous vos coordonnées : un conseiller vous rappelle pour finaliser votre inscription en agence.
+            Les champs marqués d'un astérisque sont obligatoires.</p>
+
+        <div class="card shadow-sm"><div class="card-body p-4">
+            {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
+                {{ form_errors(form) }}
+                <div class="row">
+                    <div class="col-md-6">{{ form_row(form.nom) }}</div>
+                    <div class="col-md-6">{{ form_row(form.prenom) }}</div>
+                    <div class="col-md-6">{{ form_row(form.telephone) }}</div>
+                    <div class="col-md-6">{{ form_row(form.email) }}</div>
+                    <div class="col-md-6">{{ form_row(form.categoriePermis) }}</div>
+                    <div class="col-md-6">{{ form_row(form.forfait) }}</div>
+                    <div class="col-12">{{ form_row(form.message) }}</div>
+                    <div class="col-12">{{ form_row(form.consentement) }}</div>
+                </div>
+                {{ form_row(form.siteWeb) }}
+                {{ form_rest(form) }}
+                <button class="btn btn-success btn-lg"><i class="bi bi-send"></i> Envoyer ma demande</button>
+            {{ form_end(form) }}
+        </div></div>
+        <p class="small text-muted mt-3">Vos données servent uniquement à traiter votre demande d'inscription.</p>
+    </div>
+</div>
+{% endblock %}

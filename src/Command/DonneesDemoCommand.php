@@ -7,9 +7,12 @@ use App\Entity\CategoriePermis;
 use App\Entity\Eleve;
 use App\Entity\Forfait;
 use App\Entity\Inscription;
+use App\Entity\Prospect;
 use App\Entity\Remise;
 use App\Entity\Utilisateur;
 use App\Enum\Sexe;
+use App\Enum\SourceProspect;
+use App\Enum\StatutProspect;
 use App\Enum\StatutParcours;
 use App\Enum\TypeRemise;
 use App\Repository\AgenceRepository;
@@ -57,6 +60,7 @@ class DonneesDemoCommand extends Command
         $this->utilisateurs($agence);
         $this->em->flush();
         $this->eleves($agence, $categories);
+        $this->prospects($agence, $categories);
 
         $this->io->success('Données de démonstration à jour.');
 
@@ -189,5 +193,27 @@ class DonneesDemoCommand extends Command
             $this->em->flush();
             $this->io->writeln('+ Élève '.$eleve->getMatricule().' '.$eleve->getNomComplet());
         }
+    }
+
+    /** @param array<string, CategoriePermis> $categories */
+    private function prospects(Agence $agence, array $categories): void
+    {
+        $donnees = [
+            ['OUATTARA', 'Fatou', '+225 07 12 34 56 78', 'fatou.ouattara@example.com', 'B', SourceProspect::SITE, StatutProspect::NOUVEAU, null, 'Préinscription en ligne. Disponible le samedi.'],
+            ['KOUAME', 'Serge', '+225 05 23 45 67 89', null, 'B', SourceProspect::WHATSAPP, StatutProspect::RAPPELE, 'today', 'Demande les tarifs du forfait Confort.'],
+            ['TOURE', 'Adama', '+225 01 34 56 78 90', null, 'C', SourceProspect::TELEPHONE, StatutProspect::INTERESSE, '+3 days', 'Chauffeur, veut passer le permis poids lourd.'],
+            ['ASSI', 'Bénédicte', '+225 07 45 67 89 01', 'b.assi@example.com', 'A', SourceProspect::PASSAGE, StatutProspect::PERDU, null, 'A choisi une autre auto-école.'],
+        ];
+        $repo = $this->em->getRepository(Prospect::class);
+        foreach ($donnees as [$nom, $prenom, $tel, $email, $cat, $source, $statut, $rappel, $note]) {
+            if ($repo->findOneBy(['telephone' => $tel])) {
+                continue;
+            }
+            $this->em->persist((new Prospect())->setAgence($agence)->setNom($nom)->setPrenom($prenom)->setTelephone($tel)
+                ->setEmail($email)->setCategoriePermis($categories[$cat])->setSource($source)->setStatut($statut)
+                ->setDateRappel($rappel ? new \DateTimeImmutable($rappel) : null)->ajouterNote($note));
+            $this->io->writeln('+ Prospect '.$nom.' '.$prenom);
+        }
+        $this->em->flush();
     }
 }

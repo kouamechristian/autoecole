@@ -21,6 +21,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Image;
+use Symfony\Component\Validator\Constraints\NotNull;
 
 class EleveType extends AbstractType
 {
@@ -52,6 +53,13 @@ class EleveType extends AbstractType
             ->add('statutParcours', EnumType::class, [
                 'label' => 'Statut du parcours', 'class' => StatutParcours::class,
                 'choice_label' => fn (StatutParcours $s) => $s->label(),
+                // Valeur absente ou invalide : erreur de formulaire plutôt qu'une erreur 500 sur le setter non nullable.
+                'constraints' => [new NotNull(message: 'Choisissez le statut du parcours.')],
+                'setter' => function (Eleve $eleve, ?StatutParcours $statut): void {
+                    if (null !== $statut) {
+                        $eleve->setStatutParcours($statut);
+                    }
+                },
             ])
             ->add('photoFichier', FileType::class, [
                 'label' => 'Photo', 'mapped' => false, 'required' => false,

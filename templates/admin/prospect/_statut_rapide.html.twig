@@ -1,0 +1,11 @@
+{# Changement rapide de statut. Paramètres : p (prospect), retour (URL) #}
+<form method="post" action="{{ path('admin_prospect_statut', {id: p.id}) }}" class="d-inline">
+    <input type="hidden" name="_token" value="{{ csrf_token('prospect-' ~ p.id) }}">
+    <input type="hidden" name="retour" value="{{ retour }}">
+    <select name="statut" class="form-select form-select-sm border-{{ p.statut.couleur }}" style="min-width: 8.5rem" onchange="this.form.submit()" aria-label="Statut">
+        {% for s in enum_cases('App\\Enum\\StatutProspect') %}
+            <option value="{{ s.value }}" {{ p.statut == s ? 'selected' }}>{{ s.label }}</option>
+        {% endfor %}
+    </select>
+    <noscript><button class="btn btn-sm btn-outline-primary">OK</button></noscript>
+</form>

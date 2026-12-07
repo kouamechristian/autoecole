@@ -1,0 +1,166 @@
+<?php
+
+namespace App\Entity;
+
+use App\Enum\SourceProspect;
+use App\Enum\StatutProspect;
+use App\Repository\ProspectRepository;
+use Doctrine\DBAL\Types\Types;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
+
+/**
+ * Prospect / préinscription : personne intéressée, pas encore élève.
+ */
+#[ORM\Entity(repositoryClass: ProspectRepository::class)]
+#[ORM\HasLifecycleCallbacks]
+#[ORM\Index(name: 'idx_prospect_statut', columns: ['statut'])]
+class Prospect
+{
+    #[ORM\Id]
+    #[ORM\GeneratedValue]
+    #[ORM\Column]
+    private ?int $id = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Agence $agence = null;
+
+    #[ORM\Column(length: 100)]
+    #[Assert\NotBlank(message: 'Indiquez le nom.')]
+    #[Assert\Length(max: 100)]
+    private ?string $nom = null;
+
+    #[ORM\Column(length: 150)]
+    #[Assert\NotBlank(message: 'Indiquez le(s) prénom(s).')]
+    #[Assert\Length(max: 150)]
+    private ?string $prenom = null;
+
+    #[ORM\Column(length: 30)]
+    #[Assert\NotBlank(message: 'Indiquez un numéro de téléphone.')]
+    #[Assert\Regex('/^[+0-9 ().-]{8,20}$/', message: 'Numéro de téléphone invalide.')]
+    private ?string $telephone = null;
+
+    #[ORM\Column(length: 180, nullable: true)]
+    #[Assert\Email(message: 'Adresse e-mail invalide.')]
+    #[Assert\Length(max: 180)]
+    private ?string $email = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?CategoriePermis $categoriePermis = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?Forfait $forfait = null;
+
+    #[ORM\Column(length: 20, enumType: SourceProspect::class)]
+    private SourceProspect $source = SourceProspect::TELEPHONE;
+
+    #[ORM\Column(length: 20, enumType: StatutProspect::class)]
+    private StatutProspect $statut = StatutProspect::NOUVEAU;
+
+    /** Journal des échanges : chaque note est préfixée de sa date et de son auteur. */
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $notes = null;
+
+    #[ORM\Column(type: Types::DATE_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $dateRappel = null;
+
+    /** Élève créé lors de la conversion. */
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?Eleve $eleve = null;
+
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?Utilisateur $creePar = null;
+
+    #[ORM\Column]
+    private ?\DateTimeImmutable $createdAt = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $updatedAt = null;
+
+    public function __construct()
+    {
+        $this->createdAt = new \DateTimeImmutable();
+    }
+
+    #[ORM\PreUpdate]
+    public function touch(): void
+    {
+        $this->updatedAt = new \DateTimeImmutable();
+    }
+
+    public function getNomComplet(): string
+    {
+        return trim(mb_strtoupper((string) $this->nom).' '.$this->prenom);
+    }
+
+    /** Ajoute une note horodatée en tête du journal. */
+    public function ajouterNote(string $texte, ?Utilisateur $auteur = null): static
+    {
+        $texte = trim($texte);
+        if ('' === $texte) {
+            return $this;
+        }
+        $entete = (new \DateTimeImmutable())->format('d/m/Y H:i').($auteur ? ' – '.$auteur->getNomComplet() : '');
+        $this->notes = '['.$entete.'] '.$texte.($this->notes ? "\n".$this->notes : '');
+
+        return $this;
+    }
+
+    /** Rappel prévu aujourd'hui ou en retard (prospect encore actif). */
+    public function isRappelDu(): bool
+    {
+        return null !== $this->dateRappel
+            && $this->dateRappel <= new \DateTimeImmutable('today')
+            && !in_array($this->statut, [StatutProspect::INSCRIT, StatutProspect::PERDU], true);
+    }
+
+    public function getId(): ?int { return $this->id; }
+
+    public function getAgence(): ?Agence { return $this->agence; }
+    public function setAgence(?Agence $agence): static { $this->agence = $agence; return $this; }
+
+    public function getNom(): ?string { return $this->nom; }
+    public function setNom(?string $nom): static { $this->nom = null !== $nom ? trim($nom) : null; return $this; }
+
+    public function getPrenom(): ?string { return $this->prenom; }
+    public function setPrenom(?string $prenom): static { $this->prenom = null !== $prenom ? trim($prenom) : null; return $this; }
+
+    public function getTelephone(): ?string { return $this->telephone; }
+    public function setTelephone(?string $telephone): static { $this->telephone = null !== $telephone ? trim($telephone) : null; return $this; }
+
+    public function getEmail(): ?string { return $this->email; }
+    public function setEmail(?string $email): static { $this->email = $email; return $this; }
+
+    public function getCategoriePermis(): ?CategoriePermis { return $this->categoriePermis; }
+    public function setCategoriePermis(?CategoriePermis $categoriePermis): static { $this->categoriePermis = $categoriePermis; return $this; }
+
+    public function getForfait(): ?Forfait { return $this->forfait; }
+    public function setForfait(?Forfait $forfait): static { $this->forfait = $forfait; return $this; }
+
+    public function getSource(): SourceProspect { return $this->source; }
+    public function setSource(SourceProspect $source): static { $this->source = $source; return $this; }
+
+    public function getStatut(): StatutProspect { return $this->statut; }
+    public function setStatut(StatutProspect $statut): static { $this->statut = $statut; return $this; }
+
+    public function getNotes(): ?string { return $this->notes; }
+    public function setNotes(?string $notes): static { $this->notes = $notes; return $this; }
+
+    public function getDateRappel(): ?\DateTimeImmutable { return $this->dateRappel; }
+    public function setDateRappel(?\DateTimeImmutable $dateRappel): static { $this->dateRappel = $dateRappel; return $this; }
+
+    public function getEleve(): ?Eleve { return $this->eleve; }
+    public function setEleve(?Eleve $eleve): static { $this->eleve = $eleve; return $this; }
+
+    public function getCreePar(): ?Utilisateur { return $this->creePar; }
+    public function setCreePar(?Utilisateur $creePar): static { $this->creePar = $creePar; return $this; }
+
+    public function getCreatedAt(): ?\DateTimeImmutable { return $this->createdAt; }
+
+    public function getUpdatedAt(): ?\DateTimeImmutable { return $this->updatedAt; }
+}

@@ -49,3 +49,23 @@ Pour chaque point, l'option la plus simple a été retenue ; à valider avec la 
   et les fiches (lecture seule, documents compris).
 - Fiche d'inscription PDF : pas encore de logo image par agence (le champ n'existe pas) ; un pictogramme avec
   l'initiale de l'agence en tient lieu.
+
+## M2 – Prospects et préinscriptions
+
+- Les prospects sont gérés par la secrétaire, le gérant et le super admin (pas par le moniteur ni le comptable).
+- Notes : journal horodaté (date, heure, auteur) ajouté en tête d'un champ texte unique, plutôt qu'une entité
+  séparée. Chaque changement de statut est aussi tracé dans ce journal.
+- « Rappels à faire » : prospects non inscrits et non perdus dont la date de rappel est aujourd'hui ou passée
+  (surlignés en rouge dans la liste).
+- Conversion en élève : le bouton ouvre le formulaire élève pré-rempli (nom, prénoms, téléphone, e-mail,
+  catégorie) car la date de naissance et le sexe, obligatoires pour un élève, ne sont pas connus du prospect.
+  Le prospect passe « Inscrit » et est lié à l'élève **à l'enregistrement** de la fiche, puis la fiche élève
+  s'ouvre. Si le prospect est déjà converti, le bouton mène à la fiche de l'élève.
+- Préinscription publique `/preinscription` : crée un prospect source « site », statut « nouveau », dans
+  l'agence par défaut AG01 (à défaut, la première agence active). Le message libre est enregistré dans les notes.
+- Anti-spam : champ pot de miel « siteWeb » placé hors écran ; s'il est rempli, la demande est ignorée
+  silencieusement (page de confirmation affichée, rien n'est enregistré, une ligne est journalisée).
+  Protection CSRF : jeton Symfony (mode sans état déjà configuré dans le socle : double cookie + contrôle
+  de l'en-tête Origin).
+- Case de consentement obligatoire pour être recontacté (protection des données personnelles).
+- Pas de contrôle de doublon sur le téléphone : deux demandes du même numéro créent deux prospects.

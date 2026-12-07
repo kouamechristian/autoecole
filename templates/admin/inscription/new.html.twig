@@ -13,6 +13,7 @@
     <div class="col-lg-7">
         <div class="card"><div class="card-body">
             {{ form_start(form, {attr: {id: 'form-inscription'}}) }}
+                {{ form_errors(form) }}
                 {{ form_row(form.forfait) }}
                 {{ form_row(form.remise) }}
                 {{ form_row(form.dateInscription) }}

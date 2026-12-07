@@ -1,0 +1,63 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}{{ prospect.nomComplet }}{% endblock %}
+
+{% block contenu %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-1">{{ prospect.nomComplet }}</h1>
+        <span class="badge text-bg-{{ prospect.statut.couleur }}">{{ prospect.statut.label }}</span>
+        <span class="badge text-bg-light"><i class="bi bi-{{ prospect.source.icone }}"></i> {{ prospect.source.label }}</span>
+        <span class="small text-muted ms-2">Reçu le {{ prospect.createdAt|date('d/m/Y à H:i') }}</span>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{{ path('admin_prospect_index') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Liste</a>
+        <a href="{{ path('admin_prospect_edit', {id: prospect.id}) }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil"></i> Modifier</a>
+        {% if prospect.eleve %}
+            <a href="{{ path('admin_eleve_show', {id: prospect.eleve.id}) }}" class="btn btn-success btn-sm"><i class="bi bi-mortarboard"></i> Fiche élève {{ prospect.eleve.matricule }}</a>
+        {% else %}
+            <a href="{{ path('admin_prospect_convertir', {id: prospect.id}) }}" class="btn btn-success btn-sm"><i class="bi bi-person-check"></i> Convertir en élève</a>
+        {% endif %}
+    </div>
+</div>
+
+{% if prospect.rappelDu %}
+    <div class="alert alert-danger py-2"><i class="bi bi-alarm"></i> Rappel prévu le {{ prospect.dateRappel|date('d/m/Y') }}.</div>
+{% endif %}
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="card"><div class="card-body">
+            <dl class="row mb-0">
+                <dt class="col-5">Téléphone</dt><dd class="col-7"><a href="tel:{{ prospect.telephone|replace({' ': ''}) }}">{{ prospect.telephone }}</a></dd>
+                <dt class="col-5">E-mail</dt><dd class="col-7">{{ prospect.email ?: '—' }}</dd>
+                <dt class="col-5">Permis souhaité</dt><dd class="col-7">{{ prospect.categoriePermis ?: '—' }}</dd>
+                <dt class="col-5">Forfait souhaité</dt><dd class="col-7">{{ prospect.forfait ? prospect.forfait.libelle : '—' }}</dd>
+                <dt class="col-5">Date de rappel</dt><dd class="col-7">{{ prospect.dateRappel ? prospect.dateRappel|date('d/m/Y') : '—' }}</dd>
+                <dt class="col-5">Agence</dt><dd class="col-7">{{ prospect.agence.nom }}</dd>
+                <dt class="col-5">Statut</dt><dd class="col-7">{% include 'admin/prospect/_statut_rapide.html.twig' with {p: prospect, retour: path('admin_prospect_show', {id: prospect.id})} %}</dd>
+            </dl>
+        </div></div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card"><div class="card-body">
+            <h2 class="h6">Ajouter une note</h2>
+            <form method="post" action="{{ path('admin_prospect_note', {id: prospect.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('prospect-' ~ prospect.id) }}">
+                <textarea name="note" class="form-control mb-2" rows="3" required maxlength="2000" placeholder="Compte rendu d'appel, questions, disponibilités…"></textarea>
+                <div class="d-flex gap-2 align-items-center">
+                    <label for="dateRappel" class="small text-nowrap">Prochain rappel</label>
+                    <input type="date" id="dateRappel" name="dateRappel" class="form-control form-control-sm" style="max-width: 11rem" value="{{ prospect.dateRappel ? prospect.dateRappel|date('Y-m-d') }}">
+                    <button class="btn btn-primary btn-sm ms-auto"><i class="bi bi-plus-lg"></i> Ajouter</button>
+                </div>
+            </form>
+            <h2 class="h6 mt-4">Historique</h2>
+            {% if prospect.notes %}
+                <div class="small" style="white-space: pre-line">{{ prospect.notes }}</div>
+            {% else %}
+                <p class="text-muted small mb-0">Aucune note.</p>
+            {% endif %}
+        </div></div>
+    </div>
+</div>
+{% endblock %}

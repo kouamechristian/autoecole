@@ -1,0 +1,80 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Prospects{% endblock %}
+
+{% block contenu %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Prospects et préinscriptions <span class="badge text-bg-light">{{ total }}</span></h1>
+    <div class="d-flex gap-2">
+        <a href="{{ path('app_preinscription') }}" target="_blank" class="btn btn-outline-secondary btn-sm"><i class="bi bi-box-arrow-up-right"></i> Formulaire public</a>
+        <a href="{{ path('admin_prospect_new') }}" class="btn btn-success"><i class="bi bi-plus-lg"></i> Nouveau prospect</a>
+    </div>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    <a href="{{ path('admin_prospect_index') }}" class="btn btn-sm {{ not statut and not rappels ? 'btn-dark' : 'btn-outline-dark' }}">Tous</a>
+    {% for s in enum_cases('App\\Enum\\StatutProspect') %}
+        <a href="{{ path('admin_prospect_index', {statut: s.value}) }}" class="btn btn-sm {{ statut == s ? 'btn-' ~ s.couleur : 'btn-outline-' ~ s.couleur }}">
+            {{ s.label }} <span class="badge text-bg-light">{{ compteurs[s.value] ?? 0 }}</span>
+        </a>
+    {% endfor %}
+    <a href="{{ path('admin_prospect_index', {rappels: 1}) }}" class="btn btn-sm {{ rappels ? 'btn-danger' : 'btn-outline-danger' }}"><i class="bi bi-alarm"></i> Rappels à faire</a>
+</div>
+
+<form method="get" class="card card-body mb-3">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-5">
+            <label class="form-label small mb-1" for="q">Recherche</label>
+            <input type="search" id="q" name="q" value="{{ q }}" class="form-control" placeholder="Nom, prénoms, téléphone ou e-mail">
+        </div>
+        <div class="col-md-3">
+            <label class="form-label small mb-1" for="statut">Statut</label>
+            <select id="statut" name="statut" class="form-select">
+                <option value="">Tous</option>
+                {% for s in enum_cases('App\\Enum\\StatutProspect') %}<option value="{{ s.value }}" {{ statut == s ? 'selected' }}>{{ s.label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label small mb-1" for="source">Source</label>
+            <select id="source" name="source" class="form-select">
+                <option value="">Toutes</option>
+                {% for s in enum_cases('App\\Enum\\SourceProspect') %}<option value="{{ s.value }}" {{ source == s ? 'selected' }}>{{ s.label }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2 d-grid"><button class="btn btn-primary"><i class="bi bi-funnel"></i> Filtrer</button></div>
+    </div>
+</form>
+
+{% set retour = app.request.requestUri %}
+<div class="card"><div class="table-responsive">
+<table class="table table-hover align-middle mb-0">
+    <thead class="table-light"><tr><th>Date</th><th>Nom et prénoms</th><th>Contact</th><th>Souhait</th><th>Source</th><th>Rappel</th><th>Statut</th><th></th></tr></thead>
+    <tbody>
+    {% for p in prospects %}
+        <tr class="{{ p.rappelDu ? 'table-danger' }}">
+            <td class="small text-nowrap">{{ p.createdAt|date('d/m/Y') }}</td>
+            <td><a href="{{ path('admin_prospect_show', {id: p.id}) }}" class="fw-semibold text-decoration-none">{{ p.nomComplet }}</a>
+                {% if is_granted('ROLE_SUPER_ADMIN') %}<span class="badge text-bg-light">{{ p.agence.code }}</span>{% endif %}</td>
+            <td class="small">{{ p.telephone }}{% if p.email %}<br><span class="text-muted">{{ p.email }}</span>{% endif %}</td>
+            <td class="small">{{ p.categoriePermis ? 'Permis ' ~ p.categoriePermis.code : '—' }}{% if p.forfait %}<br><span class="text-muted">{{ p.forfait.libelle }}</span>{% endif %}</td>
+            <td class="small text-nowrap"><i class="bi bi-{{ p.source.icone }}"></i> {{ p.source.label }}</td>
+            <td class="small text-nowrap">{{ p.dateRappel ? p.dateRappel|date('d/m/Y') : '—' }}</td>
+            <td>{% include 'admin/prospect/_statut_rapide.html.twig' with {p: p, retour: retour} %}</td>
+            <td class="text-end text-nowrap">
+                {% if p.eleve %}
+                    <a href="{{ path('admin_eleve_show', {id: p.eleve.id}) }}" class="btn btn-sm btn-outline-success" title="Voir l'élève"><i class="bi bi-mortarboard"></i></a>
+                {% elseif p.statut.value != 'perdu' %}
+                    <a href="{{ path('admin_prospect_convertir', {id: p.id}) }}" class="btn btn-sm btn-success" title="Convertir en élève"><i class="bi bi-person-check"></i></a>
+                {% endif %}
+                <a href="{{ path('admin_prospect_show', {id: p.id}) }}" class="btn btn-sm btn-outline-primary" title="Fiche et notes"><i class="bi bi-chat-left-text"></i></a>
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-4">Aucun prospect.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div></div>
+
+{% include 'admin/_pagination.html.twig' with {route: 'admin_prospect_index', params: {q: q, statut: statut ? statut.value : '', source: source ? source.value : '', rappels: rappels ? 1 : ''}} %}
+{% endblock %}

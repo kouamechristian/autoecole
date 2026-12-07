@@ -7,9 +7,16 @@
     <h1 class="h3 mb-0">{{ titre }}</h1>
     <a href="{{ eleve.id ? path('admin_eleve_show', {id: eleve.id}) : path('admin_eleve_index') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Retour</a>
 </div>
+{% if prospect is defined and prospect %}
+    <div class="alert alert-info"><i class="bi bi-person-check"></i>
+        Fiche pré-remplie depuis le prospect <a href="{{ path('admin_prospect_show', {id: prospect.id}) }}">{{ prospect.nomComplet }}</a>.
+        Complétez la date de naissance et le sexe ; à l'enregistrement, le prospect passera au statut « Inscrit ».
+    </div>
+{% endif %}
 {% if eleve.matricule %}<p class="text-muted">Matricule : <span class="font-monospace">{{ eleve.matricule }}</span></p>{% endif %}
 
 {{ form_start(form) }}
+    {{ form_errors(form) }}
 <div class="card mb-3">
     <div class="card-header fw-semibold">Identité</div>
     <div class="card-body row">

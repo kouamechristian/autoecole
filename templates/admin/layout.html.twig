@@ -16,6 +16,11 @@
         <ul class="nav flex-column gap-1">
             <li><a class="nav-link {{ route == 'app_admin' ? 'active' }}" href="{{ path('app_admin') }}"><i class="bi bi-speedometer2"></i> Tableau de bord</a></li>
 
+            {% if is_granted('ROLE_SECRETAIRE') %}
+                <li class="titre-section">Accueil</li>
+                <li><a class="nav-link {{ route starts with 'admin_prospect' ? 'active' }}" href="{{ path('admin_prospect_index') }}"><i class="bi bi-person-lines-fill"></i> Prospects</a></li>
+            {% endif %}
+
             <li class="titre-section">Élèves</li>
             <li><a class="nav-link {{ route starts with 'admin_eleve' or route starts with 'admin_inscription' ? 'active' }}" href="{{ path('admin_eleve_index') }}"><i class="bi bi-people"></i> Élèves</a></li>
 

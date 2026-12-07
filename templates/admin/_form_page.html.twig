@@ -10,6 +10,7 @@
 <div class="card">
     <div class="card-body">
         {{ form_start(form) }}
+    {{ form_errors(form) }}
             <div class="row">
                 {% for champ in form.children|filter(c => c.vars.name != '_token') %}
                     <div class="{{ champ.vars.block_prefixes[1] in ['textarea'] ? 'col-12' : 'col-md-6' }}">{{ form_row(champ) }}</div>

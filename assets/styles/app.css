@@ -77,5 +77,6 @@ a { color: var(--primaire); }
 .bo-sidebar .nav-link:hover, .bo-sidebar .nav-link.active { background: rgba(255,255,255,.12); color: #fff; }
 .bo-sidebar .titre-section { color: rgba(255,255,255,.5); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; margin: 1rem .75rem .25rem; }
 .bo-main { min-width: 0; }
+.bo-main .form-label.required::after { content: " *"; color: var(--erreur); }
 .photo-eleve { width: 120px; height: 140px; object-fit: cover; border-radius: 6px; border: 1px solid var(--bordure); }
 @media (max-width: 991px) { .bo-sidebar { width: 100%; min-height: auto; } }

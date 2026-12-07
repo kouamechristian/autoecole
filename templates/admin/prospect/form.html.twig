@@ -1,0 +1,30 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}{{ titre }}{% endblock %}
+
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">{{ titre }}</h1>
+    <a href="{{ prospect.id ? path('admin_prospect_show', {id: prospect.id}) : path('admin_prospect_index') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Retour</a>
+</div>
+<div class="card"><div class="card-body">
+    {{ form_start(form) }}
+    {{ form_errors(form) }}
+    <div class="row">
+        <div class="col-md-6">{{ form_row(form.nom) }}</div>
+        <div class="col-md-6">{{ form_row(form.prenom) }}</div>
+        <div class="col-md-6">{{ form_row(form.telephone) }}</div>
+        <div class="col-md-6">{{ form_row(form.email) }}</div>
+        <div class="col-md-6">{{ form_row(form.categoriePermis) }}</div>
+        <div class="col-md-6">{{ form_row(form.forfait) }}</div>
+        <div class="col-md-4">{{ form_row(form.source) }}</div>
+        <div class="col-md-4">{{ form_row(form.statut) }}</div>
+        <div class="col-md-4">{{ form_row(form.dateRappel) }}</div>
+        {% if form.agence is defined %}<div class="col-md-6">{{ form_row(form.agence) }}</div>{% endif %}
+        <div class="col-12">{{ form_row(form.nouvelleNote) }}</div>
+    </div>
+    {{ form_rest(form) }}
+    <button class="btn btn-success"><i class="bi bi-check-lg"></i> Enregistrer</button>
+    {{ form_end(form) }}
+</div></div>
+{% endblock %}
