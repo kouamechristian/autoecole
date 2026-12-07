@@ -27,6 +27,14 @@
         <span class="bo-kpi__libelle">élève{{ elevesEnFormation > 1 ? 's' }} en formation</span>
         <span class="bo-kpi__detail">{{ permisObtenus }} permis obtenu{{ permisObtenus > 1 ? 's' }}</span>
     </a>
+    {% if planning %}
+        <a class="bo-kpi" href="{{ path('admin_planning') }}">
+            <span class="bo-kpi__icone"><i class="bi bi-calendar-week" aria-hidden="true"></i></span>
+            <span class="bo-kpi__valeur">{{ seancesDuJour|length }}</span>
+            <span class="bo-kpi__libelle">séance{{ seancesDuJour|length > 1 ? 's' }} aujourd'hui</span>
+            <span class="bo-kpi__detail">{{ seancesDuJour|filter(s => s.statut.value == 'planifiee')|length }} à pointer</span>
+        </a>
+    {% endif %}
     {% if accueil %}
         <a class="bo-kpi {{ rappelsDus ? 'bo-kpi--alerte' }}" href="{{ path('admin_prospect_index', rappelsDus ? {rappels: 1} : {statut: 'nouveau'}) }}">
             <span class="bo-kpi__icone"><i class="bi bi-telephone-outbound" aria-hidden="true"></i></span>
@@ -52,6 +60,27 @@
 </div>
 
 <div class="row g-4">
+    {# ---------- Séances du jour ---------- #}
+    {% if planning %}
+    <div class="col-12">
+        <section class="card bo-carte">
+            <div class="card-header">
+                <h2 class="bo-carte__titre"><i class="bi bi-calendar-week" aria-hidden="true"></i> {{ moniteurSeul ? 'Mes séances' : 'Séances' }} d'aujourd'hui</h2>
+                <a href="{{ path('admin_planning') }}" class="small">{{ moniteurSeul ? 'Mon planning' : 'Voir le planning' }}</a>
+            </div>
+            {% if seancesDuJour is empty %}
+                <div class="card-body bo-vide"><i class="bi bi-calendar" aria-hidden="true"></i> Aucune séance prévue aujourd'hui.</div>
+            {% else %}
+                <div class="card-body bo-seances-jour">
+                    {% for s in seancesDuJour %}
+                        {% include 'admin/planning/_seance.html.twig' with {s: s, retour: path('app_admin')} %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </section>
+    </div>
+    {% endif %}
+
     {# ---------- À faire ---------- #}
     {% set aFaire = aRappeler|length + remisesAValider|length + piecesAValider|length %}
     {% if accueil or gerant %}

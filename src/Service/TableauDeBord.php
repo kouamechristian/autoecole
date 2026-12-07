@@ -8,10 +8,14 @@ use App\Entity\Eleve;
 use App\Entity\Inscription;
 use App\Entity\Paiement;
 use App\Entity\Prospect;
+use App\Entity\Seance;
+use App\Entity\Utilisateur;
 use App\Enum\StatutParcours;
 use App\Enum\StatutProspect;
+use App\Enum\StatutSeance;
 use App\Enum\TypeDocument;
 use App\Repository\InscriptionRepository;
+use App\Repository\SeanceRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\QueryBuilder;
 
@@ -24,6 +28,7 @@ class TableauDeBord
     public function __construct(
         private readonly EntityManagerInterface $em,
         private readonly InscriptionRepository $inscriptions,
+        private readonly SeanceRepository $seances,
     ) {
     }
 
@@ -126,6 +131,15 @@ class TableauDeBord
         $this->filtreAgence($qb, 'p', $agence);
 
         return $qb->getQuery()->getResult();
+    }
+
+    /** @return list<Seance> séances du jour (annulées exclues), du moniteur si précisé */
+    public function seancesDuJour(?Agence $agence, ?Utilisateur $moniteur = null): array
+    {
+        $jour = new \DateTimeImmutable('today');
+        $seances = $this->seances->periode($agence, $jour, $jour->modify('+1 day'), $moniteur);
+
+        return array_values(array_filter($seances, fn (Seance $s) => StatutSeance::ANNULEE !== $s->getStatut()));
     }
 
     /** @return list<Eleve> */

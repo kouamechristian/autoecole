@@ -115,3 +115,25 @@ Pour chaque point, l'option la plus simple a été retenue ; à valider avec la 
 - « Choisir cette formule » ouvre la préinscription avec le forfait et la catégorie pré-sélectionnés
   (`/preinscription?forfait=ID`, ou `?categorie=CODE`).
 - Les textes « conditions » des catégories de permis sont désormais publics : les rédiger pour les clients.
+
+## Séances et planning
+
+- Une séance est rattachée à une inscription **en cours** (code ou conduite). Planification et modification :
+  secrétaire, gérant, super admin. Le moniteur voit son propre planning (« Mon planning ») et pointe ses séances ;
+  le comptable n'a pas accès au planning.
+- Durées en **heures entières** (1, 2 ou 3 h) : les heures restantes du forfait sont des nombres entiers d'heures.
+  Début par pas de 30 minutes.
+- Seule une séance **effectuée** est déduite des heures du forfait ; repasser une séance effectuée à un autre statut
+  rend les heures. Une absence de l'élève n'est pas décomptée (règle à confirmer : certaines auto-écoles facturent
+  les absences non prévenues).
+- Au-delà des heures du forfait, la séance reste possible : un avertissement signale les heures à facturer en
+  supplément, et la fiche élève affiche « Forfait dépassé » (heures restantes négatives).
+- Conflits refusés (séances annulées ignorées) : un élève ne peut pas avoir deux séances qui se chevauchent ; en
+  conduite, un moniteur ne peut pas avoir deux élèves en même temps et un véhicule (saisi en texte libre, casse
+  ignorée) ne peut pas être réservé deux fois. Le code se fait en salle, en groupe : plusieurs élèves peuvent avoir
+  le même créneau avec le même moniteur.
+- Moniteur obligatoire pour la conduite, facultatif pour le code. Le moniteur référent de l'inscription est proposé.
+- Seule une séance « planifiée » peut être modifiée ou déplacée ; une séance annulée peut être réactivée si le
+  créneau est toujours libre.
+- Le planning affiche la semaine du lundi au samedi ; le dimanche n'apparaît que s'il porte des séances.
+- Pas encore de référentiel de véhicules ni de disponibilités des moniteurs (congés, horaires).

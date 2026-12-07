@@ -1,0 +1,68 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}{{ titre }}{% endblock %}
+
+{% block contenu %}
+{% set retourUrl = inscription ? path('admin_eleve_show', {id: inscription.eleve.id, _fragment: 'seances'}) : path('admin_planning', seance.debut ? {date: seance.debut|date('Y-m-d')} : {}) %}
+<div class="bo-entete">
+    <div>
+        <h1 class="bo-titre">{{ titre }}</h1>
+        {% if inscription %}<p class="bo-sous-titre">{{ inscription.eleve.nomComplet }} · {{ inscription.forfait.libelle }}</p>{% endif %}
+    </div>
+    <a href="{{ retourUrl }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-arrow-left"></i> Retour</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card"><div class="card-body">
+            {{ form_start(form, {attr: {id: 'form-seance'}}) }}
+                {{ form_errors(form) }}
+                {{ form_row(form.inscription) }}
+                {{ form_row(form.type) }}
+                <div class="row">
+                    <div class="col-sm-5">{{ form_row(form.date) }}</div>
+                    <div class="col-sm-4">{{ form_row(form.heure) }}</div>
+                    <div class="col-sm-3">{{ form_row(form.duree) }}</div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">{{ form_row(form.moniteur) }}</div>
+                    <div class="col-md-6">{{ form_row(form.vehicule) }}</div>
+                </div>
+                {{ form_row(form.commentaire) }}
+                <button class="btn btn-success"><i class="bi bi-calendar-check"></i> {{ seance.id ? 'Enregistrer les modifications' : 'Planifier la séance' }}</button>
+            {{ form_end(form) }}
+        </div></div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card"><div class="card-body">
+            <h2 class="bo-carte__titre mb-3"><i class="bi bi-info-circle" aria-hidden="true"></i> Bon à savoir</h2>
+            {% if inscription %}
+                <p class="mb-2">Heures restantes sur le forfait :</p>
+                <ul class="list-unstyled mb-3">
+                    <li><i class="bi bi-signpost-split text-primary" aria-hidden="true"></i> Code : <strong>{{ inscription.heuresCodeRestantes }} h</strong> / {{ inscription.forfait.nbHeuresCode }} h</li>
+                    <li><i class="bi bi-car-front text-primary" aria-hidden="true"></i> Conduite : <strong>{{ inscription.heuresConduiteRestantes }} h</strong> / {{ inscription.forfait.nbHeuresConduite }} h</li>
+                </ul>
+            {% endif %}
+            <ul class="small text-muted ps-3 mb-0">
+                <li>Les heures sont déduites du forfait quand la séance est marquée « effectuée ».</li>
+                <li>Un élève, un moniteur de conduite ou un véhicule ne peuvent pas avoir deux séances qui se chevauchent.</li>
+                <li>Le code se fait en salle : plusieurs élèves peuvent avoir le même créneau avec le même moniteur.</li>
+                <li>Au-delà des heures du forfait, les heures sont facturées en supplément.</li>
+            </ul>
+        </div></div>
+    </div>
+</div>
+
+<script>
+    // Choix de l'élève : propose son moniteur référent si aucun moniteur n'est encore choisi.
+    (() => {
+        const inscription = document.getElementById('{{ form.inscription.vars.id }}');
+        const moniteur = document.getElementById('{{ form.moniteur.vars.id }}');
+        if (!inscription || !moniteur || inscription.disabled) { return; }
+        inscription.addEventListener('change', () => {
+            const referent = inscription.selectedOptions[0]?.dataset.moniteur;
+            if (referent && !moniteur.value) { moniteur.value = referent; }
+        });
+    })();
+</script>
+{% endblock %}

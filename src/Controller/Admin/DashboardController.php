@@ -23,6 +23,8 @@ class DashboardController extends AbstractController
         $accueil = $this->isGranted('ROLE_SECRETAIRE');
         $caisse = $accueil || $this->isGranted('ROLE_COMPTABLE');
         $gerant = $this->isGranted('ROLE_GERANT');
+        $planning = $accueil || $this->isGranted('ROLE_MONITEUR');
+        $moniteurSeul = $planning && !$accueil;
         $aujourdhui = new \DateTimeImmutable('today');
 
         return $this->render('admin/dashboard.html.twig', [
@@ -43,6 +45,9 @@ class DashboardController extends AbstractController
             'derniersPaiements' => $caisse ? $tdb->derniersPaiements($agence) : [],
             'derniersProspects' => $accueil ? $tdb->derniersProspects($agence) : [],
             'derniersEleves' => $tdb->derniersEleves($agence),
+            'planning' => $planning,
+            'moniteurSeul' => $moniteurSeul,
+            'seancesDuJour' => $planning ? $tdb->seancesDuJour($agence, $moniteurSeul ? $utilisateur : null) : [],
         ]);
     }
 }

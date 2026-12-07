@@ -20,6 +20,23 @@ class UtilisateurRepository extends ServiceEntityRepository implements PasswordU
     }
 
     /**
+     * Moniteurs actifs (rôle ROLE_MONITEUR), de l'agence si elle est précisée, par nom.
+     *
+     * @return list<Utilisateur>
+     */
+    public function moniteurs(?\App\Entity\Agence $agence): array
+    {
+        $qb = $this->createQueryBuilder('u')
+            ->andWhere('u.actif = true')->andWhere('u.roles LIKE :role')->setParameter('role', '%"'.Utilisateur::ROLE_MONITEUR.'"%')
+            ->orderBy('u.nom', 'ASC')->addOrderBy('u.prenom', 'ASC');
+        if (null !== $agence) {
+            $qb->andWhere('u.agence = :agence')->setParameter('agence', $agence);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
+    /**
      * Re-hash automatique du mot de passe quand l'algorithme évolue.
      */
     public function upgradePassword(PasswordAuthenticatedUserInterface $user, string $newHashedPassword): void

@@ -193,16 +193,42 @@
 
     {# ---------- Séances ---------- #}
     <div class="tab-pane fade" id="seances" role="tabpanel">
-        <table class="table table-sm">
-            <thead><tr><th>Date</th><th>Type</th><th>Durée</th><th>Moniteur</th><th>Statut</th></tr></thead>
-            <tbody>
-            {% for s in seances %}
-                <tr><td>{{ s.debut|date('d/m/Y H:i') }}</td><td>{{ s.type.label }}</td><td>{{ s.dureeMinutes }} min</td><td>{{ s.moniteur ?: '—' }}</td><td>{{ s.statut.label }}</td></tr>
-            {% else %}
-                <tr><td colspan="5" class="text-muted">Aucune séance pour le moment.</td></tr>
-            {% endfor %}
-            </tbody>
-        </table>
+        {% for i in eleve.inscriptions %}
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div>
+                    <strong>{{ i.forfait.libelle }}</strong>
+                    <span class="small text-muted">· heures restantes :
+                        code <strong class="{{ i.heuresCodeRestantes < 0 ? 'text-danger' }}">{{ i.heuresCodeRestantes }} h</strong> / {{ i.forfait.nbHeuresCode }} h,
+                        conduite <strong class="{{ i.heuresConduiteRestantes < 0 ? 'text-danger' }}">{{ i.heuresConduiteRestantes }} h</strong> / {{ i.forfait.nbHeuresConduite }} h
+                    </span>
+                    {% if i.heuresCodeRestantes < 0 or i.heuresConduiteRestantes < 0 %}<span class="badge text-bg-danger">Forfait dépassé</span>{% endif %}
+                </div>
+                {% if peutModifier and i.statut.value == 'en_cours' %}
+                    <a href="{{ path('admin_seance_new', {inscription: i.id}) }}" class="btn btn-sm btn-success"><i class="bi bi-calendar-plus"></i> Planifier une séance</a>
+                {% endif %}
+            </div>
+            <div class="table-responsive mb-3">
+            <table class="table table-sm align-middle">
+                <thead><tr><th>Date</th><th>Horaire</th><th>Type</th><th>Moniteur</th><th>Véhicule</th><th>Statut</th></tr></thead>
+                <tbody>
+                {% for s in i.seances|sort((a, b) => b.debut <=> a.debut) %}
+                    <tr class="{{ s.statut.value == 'annulee' ? 'text-muted' }}">
+                        <td class="text-nowrap"><a href="{{ path('admin_planning', {date: s.debut|date('Y-m-d')}) }}">{{ s.debut|date_longue('EEE d MMM y') }}</a></td>
+                        <td class="text-nowrap">{{ s.debut|date('H:i') }}–{{ s.fin|date('H:i') }}</td>
+                        <td><i class="bi bi-{{ s.type.icone }}" aria-hidden="true"></i> {{ s.type.label }}</td>
+                        <td>{{ s.moniteur ? s.moniteur.nomComplet : '—' }}</td>
+                        <td>{{ s.vehicule ?: '—' }}</td>
+                        <td><span class="badge text-bg-{{ s.statut.couleur }}">{{ s.statut.label }}</span></td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="text-muted">Aucune séance pour cette inscription.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        {% else %}
+            <p class="text-muted mb-0">Aucune inscription : inscrivez d'abord l'élève à un forfait pour planifier ses séances.</p>
+        {% endfor %}
     </div>
 
     {# ---------- Paiements ---------- #}

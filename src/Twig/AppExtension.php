@@ -45,11 +45,14 @@ class AppExtension extends AbstractExtension
         return (string) preg_replace('/[^0-9+]/', '', (string) $numero);
     }
 
-    /** Date en toutes lettres, en français : « lundi 7 décembre 2026 ». */
-    public function dateLongue(\DateTimeInterface|string|null $date = 'now'): string
+    /**
+     * Date en français selon un motif ICU : par défaut « lundi 7 décembre 2026 »,
+     * « EEE d MMM » donne « lun. 7 déc. ».
+     */
+    public function dateLongue(\DateTimeInterface|string|null $date = 'now', string $motif = 'EEEE d MMMM y'): string
     {
         $date = $date instanceof \DateTimeInterface ? $date : new \DateTimeImmutable($date ?? 'now');
-        $format = new \IntlDateFormatter('fr_FR', \IntlDateFormatter::FULL, \IntlDateFormatter::NONE, $date->getTimezone(), null, 'EEEE d MMMM y');
+        $format = new \IntlDateFormatter('fr_FR', \IntlDateFormatter::FULL, \IntlDateFormatter::NONE, $date->getTimezone(), null, $motif);
 
         return (string) $format->format($date);
     }

@@ -1,0 +1,49 @@
+{# Carte d'une séance dans le planning. Variables : s (Seance), retour (URL de retour après pointage). #}
+{% set peutPointer = is_granted('ROLE_SECRETAIRE') or s.moniteur == app.user %}
+<article class="bo-seance bo-seance--{{ s.type.value }} bo-seance--{{ s.statut.value }}">
+    <div class="bo-seance__haut">
+        <span class="bo-seance__heure">{{ s.debut|date('H:i') }}–{{ s.fin|date('H:i') }}</span>
+        {% if s.statut.value != 'planifiee' %}<span class="badge text-bg-{{ s.statut.couleur }}">{{ s.statut.label }}</span>{% endif %}
+    </div>
+    <a class="bo-seance__eleve" href="{{ path('admin_eleve_show', {id: s.inscription.eleve.id, _fragment: 'seances'}) }}">{{ s.inscription.eleve.nomComplet }}</a>
+    <div class="bo-seance__infos">
+        <span><i class="bi bi-{{ s.type.icone }}" aria-hidden="true"></i> {{ s.type.label }}</span>
+        {% if s.moniteur %}<span><i class="bi bi-person-badge" aria-hidden="true"></i> {{ s.moniteur.nomComplet }}</span>{% endif %}
+        {% if s.vehicule %}<span><i class="bi bi-car-front" aria-hidden="true"></i> {{ s.vehicule }}</span>{% endif %}
+    </div>
+    {% if peutPointer %}
+        <div class="bo-seance__actions">
+            {% if s.statut.value == 'planifiee' and s.debut <= date() %}
+                <form method="post" action="{{ path('admin_seance_statut', {id: s.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('seance-' ~ s.id) }}">
+                    <input type="hidden" name="retour" value="{{ retour }}">
+                    <input type="hidden" name="statut" value="effectuee">
+                    <button class="btn btn-sm btn-success" title="Marquer la séance comme effectuée"><i class="bi bi-check-lg" aria-hidden="true"></i> Effectuée</button>
+                </form>
+            {% endif %}
+            <div class="dropdown">
+                <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Autres actions pour la séance de {{ s.inscription.eleve.nomComplet }}">
+                    <i class="bi bi-three-dots" aria-hidden="true"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    {% if s.statut.value == 'planifiee' and is_granted('ROLE_SECRETAIRE') %}
+                        <li><a class="dropdown-item" href="{{ path('admin_seance_edit', {id: s.id}) }}"><i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier ou déplacer</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                    {% endif %}
+                    {% for statut in enum_cases('App\\Enum\\StatutSeance')|filter(st => st != s.statut) %}
+                        <li>
+                            <form method="post" action="{{ path('admin_seance_statut', {id: s.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('seance-' ~ s.id) }}">
+                                <input type="hidden" name="retour" value="{{ retour }}">
+                                <input type="hidden" name="statut" value="{{ statut.value }}">
+                                <button class="dropdown-item">
+                                    {{ {planifiee: 'Remettre à « Planifiée »', effectuee: 'Marquer effectuée', absence: 'Élève absent', annulee: 'Annuler la séance'}[statut.value] }}
+                                </button>
+                            </form>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    {% endif %}
+</article>

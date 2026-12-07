@@ -1,0 +1,74 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Planning{% endblock %}
+
+{% block contenu %}
+{% set dimanche = lundi|date_modify('+6 days') %}
+{% set filtres = {moniteur: moniteur and not moniteurSeul ? moniteur.id : null, type: type ? type.value : null} %}
+{% set retour = app.request.requestUri %}
+{% set aujourdhui = 'today'|date('Y-m-d') %}
+{% set dateDefaut = aujourdhui >= lundi|date('Y-m-d') and aujourdhui <= dimanche|date('Y-m-d') ? aujourdhui : lundi|date('Y-m-d') %}
+
+<div class="bo-entete">
+    <div>
+        <h1 class="bo-titre">{{ moniteurSeul ? 'Mon planning' : 'Planning' }}</h1>
+        <p class="bo-sous-titre">
+            Semaine du {{ lundi|date_longue('d MMMM') }} au {{ dimanche|date_longue('d MMMM y') }}
+            · {{ totaux.seances }} séance{{ totaux.seances > 1 ? 's' }}, dont {{ totaux.heuresConduite }} h de conduite
+        </p>
+    </div>
+    {% if is_granted('ROLE_SECRETAIRE') %}
+        <div class="bo-entete__actions">
+            <a href="{{ path('admin_seance_new', {date: dateDefaut}) }}" class="btn btn-success"><i class="bi bi-calendar-plus"></i> Planifier une séance</a>
+        </div>
+    {% endif %}
+</div>
+
+<div class="card card-body mb-3">
+    <form method="get" class="bo-planning-barre">
+        <div class="btn-group" role="group" aria-label="Changer de semaine">
+            <a class="btn btn-outline-primary" href="{{ path('admin_planning', filtres|merge({date: lundi|date_modify('-7 days')|date('Y-m-d')})) }}" aria-label="Semaine précédente"><i class="bi bi-chevron-left"></i></a>
+            <a class="btn btn-outline-primary" href="{{ path('admin_planning', filtres) }}">Cette semaine</a>
+            <a class="btn btn-outline-primary" href="{{ path('admin_planning', filtres|merge({date: lundi|date_modify('+7 days')|date('Y-m-d')})) }}" aria-label="Semaine suivante"><i class="bi bi-chevron-right"></i></a>
+        </div>
+        <input type="hidden" name="date" value="{{ lundi|date('Y-m-d') }}">
+        {% if not moniteurSeul %}
+            <label class="visually-hidden" for="moniteur">Moniteur</label>
+            <select id="moniteur" name="moniteur" class="form-select" onchange="this.form.submit()">
+                <option value="">Tous les moniteurs</option>
+                {% for m in moniteurs %}<option value="{{ m.id }}" {{ moniteur == m ? 'selected' }}>{{ m.nomComplet }}</option>{% endfor %}
+            </select>
+        {% endif %}
+        <label class="visually-hidden" for="type">Type</label>
+        <select id="type" name="type" class="form-select" onchange="this.form.submit()">
+            <option value="">Code et conduite</option>
+            {% for t in enum_cases('App\\Enum\\TypeSeance') %}<option value="{{ t.value }}" {{ type == t ? 'selected' }}>{{ t.label }}</option>{% endfor %}
+        </select>
+        <noscript><button class="btn btn-primary">Filtrer</button></noscript>
+    </form>
+</div>
+
+<div class="bo-semaine" style="--nb-jours: {{ parJour|length }}">
+    {% for jour, seances in parJour %}
+        {% set date = jour|date('Y-m-d') %}
+        <section class="bo-jour {{ date == aujourdhui ? 'bo-jour--aujourdhui' }} {{ seances is empty ? 'bo-jour--vide' }}" aria-label="{{ jour|date_longue('EEEE d MMMM') }}">
+            <header class="bo-jour__entete">
+                <div>
+                    <span class="bo-jour__nom">{{ jour|date_longue('EEEE')|capitalize }}</span>
+                    <span class="bo-jour__date">{{ jour|date_longue('d MMM') }}</span>
+                </div>
+                {% if is_granted('ROLE_SECRETAIRE') %}
+                    <a class="bo-jour__ajout" href="{{ path('admin_seance_new', {date: date}) }}" aria-label="Planifier une séance le {{ jour|date_longue('EEEE d MMMM') }}"><i class="bi bi-plus-lg" aria-hidden="true"></i></a>
+                {% endif %}
+            </header>
+            <div class="bo-jour__liste">
+                {% for s in seances %}
+                    {% include 'admin/planning/_seance.html.twig' with {s: s, retour: retour} %}
+                {% else %}
+                    <p class="bo-jour__rien">Aucune séance</p>
+                {% endfor %}
+            </div>
+        </section>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -18,4 +18,21 @@ enum StatutSeance: string
             self::ABSENCE => 'Absence',
         };
     }
+
+    /** Couleur Bootstrap du badge. */
+    public function couleur(): string
+    {
+        return match ($this) {
+            self::PLANIFIEE => 'primary',
+            self::EFFECTUEE => 'success',
+            self::ANNULEE => 'secondary',
+            self::ABSENCE => 'danger',
+        };
+    }
+
+    /** Statut final : la séance n'occupe plus le créneau (annulée) ou est terminée. */
+    public function occupeLeCreneau(): bool
+    {
+        return self::ANNULEE !== $this;
+    }
 }

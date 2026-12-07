@@ -24,6 +24,7 @@
     ]},
     {titre: 'Élèves', liens: [
         {libelle: 'Élèves', icone: 'people', route: 'admin_eleve_index', actif: route starts with 'admin_eleve' or route starts with 'admin_inscription'},
+        {libelle: is_granted('ROLE_SECRETAIRE') ? 'Planning' : 'Mon planning', icone: 'calendar-week', route: 'admin_planning', actif: route == 'admin_planning' or route starts with 'admin_seance', visible: is_granted('ROLE_SECRETAIRE') or is_granted('ROLE_MONITEUR')},
     ]},
     {titre: 'Caisse', visible: is_granted('ROLE_SECRETAIRE') or is_granted('ROLE_COMPTABLE'), liens: [
         {libelle: 'Journal de caisse', icone: 'cash-stack', route: 'admin_paiement_index', actif: route in ['admin_paiement_index', 'admin_paiement_export', 'admin_paiement_new']},
@@ -52,7 +53,7 @@
             {% for section in menu|filter(s => s.visible ?? true) %}
                 {% if section.titre %}<p class="bo-nav__titre">{{ section.titre }}</p>{% endif %}
                 <ul>
-                    {% for l in section.liens %}
+                    {% for l in section.liens|filter(l => l.visible ?? true) %}
                         <li><a href="{{ path(l.route) }}" class="bo-nav__lien" {{ l.actif ? 'aria-current="page"' }}><i class="bi bi-{{ l.icone }}" aria-hidden="true"></i> {{ l.libelle }}</a></li>
                     {% endfor %}
                 </ul>

@@ -10,16 +10,20 @@ use App\Entity\Inscription;
 use App\Entity\Paiement;
 use App\Entity\Prospect;
 use App\Entity\Remise;
+use App\Entity\Seance;
 use App\Entity\Utilisateur;
 use App\Enum\ModePaiement;
 use App\Enum\Sexe;
 use App\Enum\SourceProspect;
 use App\Enum\StatutProspect;
 use App\Enum\StatutParcours;
+use App\Enum\StatutSeance;
+use App\Enum\TypeSeance;
 use App\Enum\TypeRemise;
 use App\Repository\AgenceRepository;
 use App\Service\MatriculeGenerateur;
 use App\Service\NumeroRecuGenerateur;
+use App\Service\Planning;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -49,6 +53,7 @@ class DonneesDemoCommand extends Command
         private readonly UserPasswordHasherInterface $hasher,
         private readonly MatriculeGenerateur $matricules,
         private readonly NumeroRecuGenerateur $recus,
+        private readonly Planning $planning,
     ) {
         parent::__construct();
     }
@@ -66,6 +71,7 @@ class DonneesDemoCommand extends Command
         $this->eleves($agence, $categories);
         $this->prospects($agence, $categories);
         $this->paiements();
+        $this->seances();
 
         $this->io->success('Données de démonstration à jour.');
 
@@ -246,6 +252,39 @@ class DonneesDemoCommand extends Command
                 $this->em->flush();
                 $this->io->writeln('+ Paiement '.$paiement->getNumeroRecu().' '.$inscription->getEleve()->getNomComplet());
             }
+        }
+    }
+
+    /** Séances de la semaine en cours pour les inscriptions de démonstration qui n'en ont pas. */
+    private function seances(): void
+    {
+        $moniteur = $this->em->getRepository(Utilisateur::class)->findOneBy(['email' => 'moniteur@autoecole.local']);
+        $lundi = new \DateTimeImmutable('monday this week');
+        $aujourdhui = new \DateTimeImmutable('today');
+        $donnees = [
+            // téléphone de l'élève => [[jour (0 = lundi), heure, durée h, type, véhicule], ...]
+            '+225 05 44 55 66 77' => [[0, 8, 2, TypeSeance::CONDUITE, 'Suzuki Celerio AA-123-CI'], [2, 10, 1, TypeSeance::CONDUITE, 'Suzuki Celerio AA-123-CI'], [4, 15, 2, TypeSeance::CONDUITE, 'Suzuki Celerio AA-123-CI']],
+            '+225 07 08 11 22 33' => [[0, 14, 2, TypeSeance::CODE, null], [2, 14, 2, TypeSeance::CODE, null], [5, 9, 2, TypeSeance::CODE, null]],
+        ];
+        foreach ($donnees as $tel => $creneaux) {
+            $inscription = $this->em->getRepository(Eleve::class)->findOneBy(['telephone' => $tel])?->getInscriptions()->first();
+            if (!$inscription || !$inscription->getSeances()->isEmpty()) {
+                continue;
+            }
+            $inscription->setMoniteurReferent($moniteur);
+            foreach ($creneaux as [$jour, $heure, $duree, $type, $vehicule]) {
+                $debut = $lundi->modify("+$jour days")->setTime($heure, 0);
+                $seance = (new Seance())->setType($type)->setDebut($debut)->setFin($debut->modify("+$duree hours"))
+                    ->setMoniteur($moniteur)->setVehicule($vehicule);
+                $inscription->addSeance($seance);
+                // Les séances passées sont pointées « effectuée » (heures déduites du forfait).
+                if ($debut < $aujourdhui) {
+                    $this->planning->changerStatut($seance, StatutSeance::EFFECTUEE);
+                }
+                $this->em->persist($seance);
+            }
+            $this->em->flush();
+            $this->io->writeln('+ Séances de '.$inscription->getEleve()->getNomComplet());
         }
     }
 }
