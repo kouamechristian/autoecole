@@ -1,60 +1,99 @@
 {% extends 'base.html.twig' %}
 
 {% block stylesheets %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" crossorigin="anonymous">
+    <link rel="stylesheet" href="{{ asset('styles/admin.css') }}">
 {% endblock %}
 
 {% block body %}
 {% set route = app.request.attributes.get('_route') %}
 {% set u = app.user %}
-<div class="d-lg-flex" data-turbo="false">
-    <nav class="bo-sidebar p-3 text-white flex-shrink-0">
-        <a href="{{ path('app_admin') }}" class="d-block text-white text-decoration-none fw-bold fs-5 mb-3">
-            <i class="bi bi-car-front-fill"></i> Auto-école
-        </a>
-        <ul class="nav flex-column gap-1">
-            <li><a class="nav-link {{ route == 'app_admin' ? 'active' }}" href="{{ path('app_admin') }}"><i class="bi bi-speedometer2"></i> Tableau de bord</a></li>
+{% set initiales = ((u.prenom ?? '')|first ~ (u.nom ?? '')|first)|upper %}
 
-            {% if is_granted('ROLE_SECRETAIRE') %}
-                <li class="titre-section">Accueil</li>
-                <li><a class="nav-link {{ route starts with 'admin_prospect' ? 'active' }}" href="{{ path('admin_prospect_index') }}"><i class="bi bi-person-lines-fill"></i> Prospects</a></li>
-            {% endif %}
+{# Menu : sections et liens, filtrés par rôle #}
+{% set menu = [
+    {titre: null, liens: [
+        {libelle: 'Tableau de bord', icone: 'speedometer2', route: 'app_admin', actif: route == 'app_admin'},
+    ]},
+    {titre: 'Accueil', visible: is_granted('ROLE_SECRETAIRE'), liens: [
+        {libelle: 'Prospects', icone: 'person-lines-fill', route: 'admin_prospect_index', actif: route starts with 'admin_prospect'},
+    ]},
+    {titre: 'Élèves', liens: [
+        {libelle: 'Élèves', icone: 'people', route: 'admin_eleve_index', actif: route starts with 'admin_eleve' or route starts with 'admin_inscription'},
+    ]},
+    {titre: 'Caisse', visible: is_granted('ROLE_SECRETAIRE') or is_granted('ROLE_COMPTABLE'), liens: [
+        {libelle: 'Journal de caisse', icone: 'cash-stack', route: 'admin_paiement_index', actif: route in ['admin_paiement_index', 'admin_paiement_export', 'admin_paiement_new']},
+        {libelle: 'Impayés', icone: 'exclamation-circle', route: 'admin_paiement_impayes', actif: route == 'admin_paiement_impayes'},
+    ]},
+    {titre: 'Offre', visible: is_granted('ROLE_SECRETAIRE'), liens: [
+        {libelle: 'Catégories de permis', icone: 'tags', route: 'admin_categorie_index', actif: route starts with 'admin_categorie'},
+        {libelle: 'Forfaits', icone: 'box-seam', route: 'admin_forfait_index', actif: route starts with 'admin_forfait'},
+        {libelle: 'Remises', icone: 'percent', route: 'admin_remise_index', actif: route starts with 'admin_remise'},
+    ]},
+] %}
 
-            <li class="titre-section">Élèves</li>
-            <li><a class="nav-link {{ route starts with 'admin_eleve' or route starts with 'admin_inscription' ? 'active' }}" href="{{ path('admin_eleve_index') }}"><i class="bi bi-people"></i> Élèves</a></li>
+<div class="bo" data-turbo="false">
+    <a class="bo-evitement" href="#bo-contenu">Aller au contenu</a>
 
-            {% if is_granted('ROLE_SECRETAIRE') or is_granted('ROLE_COMPTABLE') %}
-                <li class="titre-section">Caisse</li>
-                <li><a class="nav-link {{ route in ['admin_paiement_index', 'admin_paiement_export'] ? 'active' }}" href="{{ path('admin_paiement_index') }}"><i class="bi bi-cash-stack"></i> Journal de caisse</a></li>
-                <li><a class="nav-link {{ route == 'admin_paiement_impayes' ? 'active' }}" href="{{ path('admin_paiement_impayes') }}"><i class="bi bi-exclamation-circle"></i> Impayés</a></li>
-            {% endif %}
+    <aside class="bo-sidebar offcanvas-lg offcanvas-start" id="bo-menu" tabindex="-1" aria-labelledby="bo-menu-titre">
+        <div class="bo-sidebar__entete">
+            <a href="{{ path('app_admin') }}" class="bo-marque" id="bo-menu-titre">
+                <span class="bo-panneau" aria-hidden="true"></span>
+                <span>{{ ecole.nom }}<small>Espace équipe</small></span>
+            </a>
+            <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#bo-menu" aria-label="Fermer le menu"></button>
+        </div>
 
-            {% if is_granted('ROLE_SECRETAIRE') %}
-                <li class="titre-section">Offre</li>
-                <li><a class="nav-link {{ route starts with 'admin_categorie' ? 'active' }}" href="{{ path('admin_categorie_index') }}"><i class="bi bi-tags"></i> Catégories de permis</a></li>
-                <li><a class="nav-link {{ route starts with 'admin_forfait' ? 'active' }}" href="{{ path('admin_forfait_index') }}"><i class="bi bi-box-seam"></i> Forfaits</a></li>
-                <li><a class="nav-link {{ route starts with 'admin_remise' ? 'active' }}" href="{{ path('admin_remise_index') }}"><i class="bi bi-percent"></i> Remises</a></li>
-            {% endif %}
-        </ul>
-    </nav>
+        <nav class="bo-nav" aria-label="Menu du back-office">
+            {% for section in menu|filter(s => s.visible ?? true) %}
+                {% if section.titre %}<p class="bo-nav__titre">{{ section.titre }}</p>{% endif %}
+                <ul>
+                    {% for l in section.liens %}
+                        <li><a href="{{ path(l.route) }}" class="bo-nav__lien" {{ l.actif ? 'aria-current="page"' }}><i class="bi bi-{{ l.icone }}" aria-hidden="true"></i> {{ l.libelle }}</a></li>
+                    {% endfor %}
+                </ul>
+            {% endfor %}
+        </nav>
 
-    <div class="bo-main flex-grow-1">
-        <header class="d-flex justify-content-between align-items-center px-4 py-2 bg-white border-bottom">
-            <span class="text-muted small">
-                {{ u.agence ? u.agence.nom ~ ' (' ~ u.agence.code ~ ')' : 'Toutes les agences' }}
+        <div class="bo-sidebar__pied">
+            <a href="{{ path('app_home') }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Voir le site public</a>
+        </div>
+    </aside>
+
+    <div class="bo-main">
+        <header class="bo-topbar">
+            <button type="button" class="bo-topbar__menu d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#bo-menu" aria-controls="bo-menu" aria-label="Ouvrir le menu">
+                <i class="bi bi-list" aria-hidden="true"></i>
+            </button>
+            <span class="bo-agence"><i class="bi bi-geo-alt" aria-hidden="true"></i>
+                {{ u.agence ? u.agence.nom : 'Toutes les agences' }}
             </span>
-            <span class="small">
-                <i class="bi bi-person-circle"></i> {{ u.nomComplet }} · {{ u.rolePrincipalLibelle }}
-                · <a href="{{ path('app_logout') }}">Déconnexion</a>
-            </span>
+            <div class="dropdown ms-auto">
+                <button class="bo-utilisateur" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <span class="bo-avatar" aria-hidden="true">{{ initiales }}</span>
+                    <span class="bo-utilisateur__texte"><strong>{{ u.nomComplet }}</strong><small>{{ u.rolePrincipalLibelle }}</small></span>
+                    <i class="bi bi-chevron-down small" aria-hidden="true"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                    <li><span class="dropdown-item-text small text-muted">{{ u.email }}</span></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="{{ path('app_home') }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-2" aria-hidden="true"></i>Voir le site public</a></li>
+                    <li><a class="dropdown-item" href="{{ path('app_logout') }}"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Déconnexion</a></li>
+                </ul>
+            </div>
         </header>
 
-        <main class="p-4">
+        <main class="bo-contenu" id="bo-contenu">
+            {% set icones = {success: 'check-circle-fill', danger: 'x-circle-fill', error: 'x-circle-fill', warning: 'exclamation-triangle-fill', info: 'info-circle-fill'} %}
             {% for type, messages in app.flashes %}
                 {% for message in messages %}
-                    <div class="alert alert-{{ type == 'error' ? 'danger' : type }} alert-dismissible fade show" role="alert">
-                        {{ message }}
+                    <div class="alert alert-{{ type == 'error' ? 'danger' : type }} alert-dismissible fade show d-flex gap-2 align-items-start" role="alert">
+                        <i class="bi bi-{{ icones[type] ?? 'info-circle-fill' }} mt-1" aria-hidden="true"></i>
+                        <div>{{ message }}</div>
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
                     </div>
                 {% endfor %}

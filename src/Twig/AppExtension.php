@@ -22,6 +22,7 @@ class AppExtension extends AbstractExtension
         return [
             new TwigFilter('fcfa', [$this, 'fcfa']),
             new TwigFilter('tel_lien', [$this, 'telLien']),
+            new TwigFilter('date_longue', [$this, 'dateLongue']),
         ];
     }
 
@@ -42,6 +43,15 @@ class AppExtension extends AbstractExtension
     public function telLien(?string $numero): string
     {
         return (string) preg_replace('/[^0-9+]/', '', (string) $numero);
+    }
+
+    /** Date en toutes lettres, en français : « lundi 7 décembre 2026 ». */
+    public function dateLongue(\DateTimeInterface|string|null $date = 'now'): string
+    {
+        $date = $date instanceof \DateTimeInterface ? $date : new \DateTimeImmutable($date ?? 'now');
+        $format = new \IntlDateFormatter('fr_FR', \IntlDateFormatter::FULL, \IntlDateFormatter::NONE, $date->getTimezone(), null, 'EEEE d MMMM y');
+
+        return (string) $format->format($date);
     }
 
     /** @return list<Agence> agences actives, pour le site public (une seule requête par page). */

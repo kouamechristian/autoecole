@@ -2,28 +2,50 @@
 
 {% block title %}Connexion{% endblock %}
 
+{% block stylesheets %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800&family=Barlow:wght@400;500;600;700&display=swap">
+    <link rel="stylesheet" href="{{ asset('styles/admin.css') }}">
+{% endblock %}
+
 {% block body %}
-<div class="connexion carte">
-    <h1>Connexion</h1>
+<div class="bo-connexion">
+    <div class="bo-connexion__visuel">
+        <a href="{{ path('app_home') }}" class="bo-marque">
+            <span class="bo-panneau" aria-hidden="true"></span>
+            <span>{{ ecole.nom }}<small>Espace équipe</small></span>
+        </a>
+        <p class="bo-connexion__slogan">{{ ecole.slogan ?: 'Apprendre aujourd\'hui… conduire demain !' }}</p>
+        <div class="bo-connexion__route" aria-hidden="true"><span></span></div>
+    </div>
 
-    {% if error %}
-        <p class="alerte-erreur">{{ error.messageKey|trans(error.messageData, 'security') }}</p>
-    {% endif %}
+    <div class="bo-connexion__formulaire">
+        <div class="bo-connexion__carte">
+            <h1>Connexion</h1>
+            <p class="intro">Accès réservé à l'équipe de l'auto-école.</p>
 
-    <form method="post" action="{{ path('app_login') }}">
-        <label for="username">Adresse email</label>
-        <input type="email" value="{{ last_username }}" name="_username" id="username" autocomplete="email" required autofocus>
+            {% if error %}
+                <p class="alerte-erreur" role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</p>
+            {% endif %}
 
-        <label for="password">Mot de passe</label>
-        <input type="password" name="_password" id="password" autocomplete="current-password" required>
+            <form method="post" action="{{ path('app_login') }}">
+                <label for="username">Adresse e-mail</label>
+                <input type="email" value="{{ last_username }}" name="_username" id="username" autocomplete="email" required autofocus>
 
-        <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+                <label for="password">Mot de passe</label>
+                <input type="password" name="_password" id="password" autocomplete="current-password" required>
 
-        <label class="case">
-            <input type="checkbox" name="_remember_me"> Se souvenir de moi
-        </label>
+                <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
 
-        <button class="bouton" type="submit">Se connecter</button>
-    </form>
+                <label class="case">
+                    <input type="checkbox" name="_remember_me"> Se souvenir de moi
+                </label>
+
+                <button type="submit">Se connecter</button>
+            </form>
+            <a class="bo-connexion__retour" href="{{ path('app_home') }}">← Retour au site</a>
+        </div>
+    </div>
 </div>
 {% endblock %}
