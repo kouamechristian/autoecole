@@ -1,0 +1,81 @@
+{% extends 'public/layout.html.twig' %}
+
+{% block title %}Formations et tarifs – {{ ecole.nom }}{% endblock %}
+{% block description %}Formations et tarifs du permis de conduire à la {{ ecole.nom }} : permis A, B, C et D, heures de code et de conduite, paiement en plusieurs fois.{% endblock %}
+
+{% block page %}
+{% include 'public/_entete_page.html.twig' with {titre: 'Formations et tarifs', intro: 'Toutes nos formules, permis par permis. Choisissez celle qui vous convient : nous vous rappelons pour finaliser votre inscription.'} %}
+
+{# ---------- Formations et tarifs ---------- #}
+<section class="v-section" id="formations">
+    <div class="v-conteneur">
+        <p class="v-intro">Chaque formule comprend la préparation au code et un nombre d'heures de conduite. Le prix couvre toute la formation ; si vous avez besoin de plus de conduite, les heures supplémentaires sont facturées à l'heure.</p>
+
+        {% for c in categories %}
+            <article class="v-categorie" id="permis-{{ c.code|lower }}">
+                <header class="v-categorie__entete">
+                    <span class="v-plaque" aria-hidden="true">{{ c.code }}</span>
+                    <div>
+                        <h3 class="v-categorie__titre">Permis {{ c.code }} <span>{{ c.libelle }}</span></h3>
+                        <p class="v-categorie__conditions">Dès {{ c.ageMinimum }} ans.{% if c.conditions %} {{ c.conditions }}{% endif %}</p>
+                    </div>
+                </header>
+
+                {% set liste = forfaits[c.id] ?? [] %}
+                {% if liste is empty %}
+                    <p class="v-sur-demande">Formation organisée sur demande, tarif communiqué par l'agence.
+                        <a href="{{ path('app_preinscription', {categorie: c.code}) }}">Être rappelé pour le permis {{ c.code }}</a></p>
+                {% else %}
+                    <table class="v-bareme">
+                        <caption class="visually-hidden">Formules du permis {{ c.code }}</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Formule</th>
+                                <th scope="col" class="v-num">Code</th>
+                                <th scope="col" class="v-num">Conduite</th>
+                                <th scope="col" class="v-num">Heure en plus</th>
+                                <th scope="col" class="v-num">Prix</th>
+                                <th scope="col"><span class="visually-hidden">Choisir</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for f in liste %}
+                            <tr>
+                                <th scope="row">
+                                    <span class="v-bareme__nom">{{ f.libelle }}</span>
+                                    {% if f.description %}<span class="v-bareme__desc">{{ f.description }}</span>{% endif %}
+                                    {% if f.agence and agences_actives()|length > 1 %}<span class="v-bareme__agence">Uniquement à l'agence {{ f.agence.nom }}</span>{% endif %}
+                                </th>
+                                <td class="v-num" data-libelle="Code">{{ f.nbHeuresCode }} h</td>
+                                <td class="v-num" data-libelle="Conduite">{{ f.nbHeuresConduite }} h</td>
+                                <td class="v-num" data-libelle="Heure en plus">{{ f.prixHeureSupConduite ? f.prixHeureSupConduite|fcfa : '—' }}</td>
+                                <td class="v-num v-bareme__prix" data-libelle="Prix">{{ f.prix|fcfa }}</td>
+                                <td class="v-bareme__action"><a class="v-lien-action" href="{{ path('app_preinscription', {forfait: f.id}) }}" aria-label="Choisir la formule {{ f.libelle }}">Choisir cette formule</a></td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                {% endif %}
+            </article>
+        {% endfor %}
+    </div>
+</section>
+
+{# ---------- Paiement ---------- #}
+<section class="v-section v-section--fond" id="paiement">
+    <div class="v-conteneur v-deux-colonnes">
+        <div>
+            <h2 class="v-titre">Payer en plusieurs fois</h2>
+            <p class="v-intro">Vous pouvez régler votre formule en un seul paiement ou en plusieurs versements, selon l'échéancier convenu avec l'agence. Chaque versement vous donne un reçu numéroté, et l'agence vous indique à tout moment ce qu'il reste à payer.</p>
+        </div>
+        <ul class="v-modes">
+            {% set icones = {especes: 'cash', mobile_money: 'phone', virement: 'bank', cheque: 'pen'} %}
+            {% for m in modes %}
+                <li><i class="bi bi-{{ icones[m.value] ?? 'wallet2' }}" aria-hidden="true"></i> {{ m.label }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>
+
+{% include 'public/_appel.html.twig' %}
+{% endblock %}

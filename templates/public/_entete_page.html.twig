@@ -1,0 +1,8 @@
+{# En-tête des pages intérieures du site vitrine. Variables : titre, intro (facultative). #}
+<section class="v-entete-page">
+    <div class="v-conteneur">
+        <h1 class="v-entete-page__titre">{{ titre }}</h1>
+        {% if intro is defined and intro %}<p class="v-entete-page__intro">{{ intro }}</p>{% endif %}
+    </div>
+    {% include 'public/_chaussee.html.twig' with {fine: true} %}
+</section>

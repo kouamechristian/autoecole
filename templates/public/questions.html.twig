@@ -1,0 +1,46 @@
+{% extends 'public/layout.html.twig' %}
+
+{% block title %}Questions fréquentes – {{ ecole.nom }}{% endblock %}
+{% block description %}Âge minimum, documents à fournir, horaires, paiement en plusieurs fois : les réponses aux questions fréquentes sur le permis à la {{ ecole.nom }}.{% endblock %}
+
+{% block page %}
+{% set tousForfaits = forfaits|reduce((acc, liste) => acc|merge(liste), []) %}
+{% set prixMin = tousForfaits is empty ? null : min(tousForfaits|map(f => f.prix)) %}
+{% set heuresSup = tousForfaits|map(f => f.prixHeureSupConduite)|filter(p => p > 0) %}
+{% set codes = categories|map(c => c.code) %}
+{% include 'public/_entete_page.html.twig' with {titre: 'Questions fréquentes', intro: 'Les réponses aux questions que l\'on nous pose le plus souvent. Une autre question ? Appelez-nous ou laissez-nous un message dans la préinscription.'} %}
+
+{# ---------- Questions fréquentes ---------- #}
+<section class="v-section" id="questions">
+    <div class="v-conteneur v-etroit">
+        <details class="v-question">
+            <summary>À partir de quel âge peut-on passer le permis ?</summary>
+            <ul>{% for c in categories %}<li>Permis {{ c.code }} ({{ c.libelle|lower }}) : {{ c.ageMinimum }} ans</li>{% endfor %}</ul>
+        </details>
+        <details class="v-question">
+            <summary>Je suis étudiant ou je travaille : comment s'organisent les cours ?</summary>
+            <p>Les horaires sont adaptés aux étudiants et aux travailleurs. Les créneaux de code et de conduite sont fixés avec vous à l'inscription, en fonction de votre emploi du temps.</p>
+        </details>
+        <details class="v-question">
+            <summary>Quels documents faut-il apporter ?</summary>
+            <p>{{ pieces|map(p => p.label)|join(', ') }}. Les copies sont conservées dans votre dossier à l'agence.</p>
+        </details>
+        <details class="v-question">
+            <summary>Peut-on payer en plusieurs fois ?</summary>
+            <p>Oui. Vous versez un premier montant à l'inscription, puis le reste selon l'échéancier convenu avec l'agence, en {{ modes|map(m => m.label|lower)|join(', ') }}.</p>
+        </details>
+        {% if heuresSup is not empty %}
+        <details class="v-question">
+            <summary>Et si j'ai besoin de plus d'heures de conduite ?</summary>
+            <p>Vous pouvez ajouter des heures à tout moment. Elles sont facturées à l'heure, à partir de {{ min(heuresSup)|fcfa }} selon la formule choisie (voir la colonne « Heure en plus » des tarifs).</p>
+        </details>
+        {% endif %}
+        <details class="v-question">
+            <summary>La préinscription en ligne m'engage-t-elle ?</summary>
+            <p>Non. Elle sert à être rappelé par l'agence. Votre inscription n'est définitive qu'une fois votre formule choisie et votre dossier déposé.</p>
+        </details>
+    </div>
+</section>
+
+{% include 'public/_appel.html.twig' %}
+{% endblock %}

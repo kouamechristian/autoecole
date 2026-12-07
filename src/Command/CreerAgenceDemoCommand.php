@@ -13,7 +13,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 
 #[AsCommand(
     name: 'app:creer-agence-demo',
-    description: 'Crée l\'agence de démonstration « Agence principale » (AG01, Abidjan) si elle n\'existe pas.',
+    description: 'Crée l\'agence de démonstration « Agence Université de Bondoukou » (AG01, Bondoukou) si elle n\'existe pas.',
 )]
 class CreerAgenceDemoCommand extends Command
 {
@@ -35,15 +35,17 @@ class CreerAgenceDemoCommand extends Command
         }
 
         $agence = (new Agence())
-            ->setNom('Agence principale')
+            ->setNom('Agence Université de Bondoukou')
             ->setCode('AG01')
-            ->setVille('Abidjan')
+            ->setVille('Bondoukou')
+            ->setAdresse('Université de Bondoukou')
+            ->setTelephone('+225 07 10 26 67 64')
             ->setActif(true);
 
         $this->em->persist($agence);
         $this->em->flush();
 
-        $io->success('Agence « Agence principale » (AG01, Abidjan) créée.');
+        $io->success('Agence « Agence Université de Bondoukou » (AG01, Bondoukou) créée.');
 
         return Command::SUCCESS;
     }

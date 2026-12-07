@@ -76,12 +76,12 @@ class DonneesDemoCommand extends Command
     {
         $agence = $this->agences->findOneBy(['code' => 'AG01']);
         if (!$agence) {
-            $agence = (new Agence())->setNom('Agence principale')->setCode('AG01')->setVille('Abidjan');
+            $agence = (new Agence())->setNom('Agence Université de Bondoukou')->setCode('AG01')->setVille('Bondoukou');
             $this->em->persist($agence);
             $this->io->writeln('+ Agence AG01');
         }
         if (!$agence->getTelephone()) {
-            $agence->setTelephone('+225 27 22 00 00 00')->setAdresse('Cocody, Boulevard Latrille');
+            $agence->setTelephone('+225 07 10 26 67 64')->setAdresse('Université de Bondoukou');
         }
 
         return $agence;

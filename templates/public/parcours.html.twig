@@ -1,0 +1,44 @@
+{% extends 'public/layout.html.twig' %}
+
+{% block title %}Le parcours vers le permis – {{ ecole.nom }}{% endblock %}
+{% block description %}Comment se déroule votre formation à la {{ ecole.nom }} : préinscription, dossier, code de la route, conduite pratique, examen.{% endblock %}
+
+{% block page %}
+{% include 'public/_entete_page.html.twig' with {titre: 'Le parcours, étape par étape', intro: 'De la première prise de contact jusqu\'au permis, voici comment se déroule votre formation.'} %}
+
+{# ---------- Parcours : une route jalonnée de bornes ---------- #}
+<section class="v-section v-section--marine" id="parcours">
+    <div class="v-conteneur">
+        <ol class="v-route">
+            <li class="v-borne">
+                <span class="v-borne__pierre" aria-hidden="true"><span class="v-borne__tete">1</span></span>
+                <h3>Préinscription</h3>
+                <p>En ligne ou à l'agence. Nous vous rappelons pour fixer un rendez-vous et répondre à vos questions.</p>
+            </li>
+            <li class="v-borne">
+                <span class="v-borne__pierre" aria-hidden="true"><span class="v-borne__tete">2</span></span>
+                <h3>Dossier et inscription</h3>
+                <p>Vous choisissez votre formule et apportez :</p>
+                <ul>{% for p in pieces %}<li>{{ p.label|replace({' (CNI)': ''}) }}</li>{% endfor %}</ul>
+            </li>
+            <li class="v-borne">
+                <span class="v-borne__pierre" aria-hidden="true"><span class="v-borne__tete">3</span></span>
+                <h3>Code de la route</h3>
+                <p>Cours en salle pour apprendre la signalisation et les règles, jusqu'à l'examen du code.</p>
+            </li>
+            <li class="v-borne">
+                <span class="v-borne__pierre" aria-hidden="true"><span class="v-borne__tete">4</span></span>
+                <h3>Conduite pratique</h3>
+                <p>Leçons avec un moniteur, selon le nombre d'heures de votre formule, à des horaires adaptés à votre emploi du temps.</p>
+            </li>
+            <li class="v-borne">
+                <span class="v-borne__pierre" aria-hidden="true"><span class="v-borne__tete">5</span></span>
+                <h3>Examen et permis</h3>
+                <p>Nous vous présentons à l'examen de conduite quand votre moniteur vous juge prêt, et vous accompagnons jusqu'à l'obtention du permis.</p>
+            </li>
+        </ol>
+    </div>
+</section>
+
+{% include 'public/_appel.html.twig' %}
+{% endblock %}

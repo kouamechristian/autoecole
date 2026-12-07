@@ -1,0 +1,50 @@
+{% extends 'public/layout.html.twig' %}
+
+{% block title %}Contact – {{ ecole.nom }}{% endblock %}
+{% block description %}Contactez la {{ ecole.nom }} : adresse, téléphone pour les inscriptions et renseignements, préinscription en ligne.{% endblock %}
+
+{% block page %}
+{% set agences = agences_actives() %}
+{% include 'public/_entete_page.html.twig' with {titre: agences|length > 1 ? 'Nos agences' : 'Nous trouver', intro: 'Venez nous voir, appelez-nous ou préinscrivez-vous en ligne : nous vous rappelons pour fixer votre rendez-vous.'} %}
+
+<section class="v-section">
+    <div class="v-conteneur">
+        {% for a in agences %}
+            {% set lieu = (a.adresse ~ ' ' ~ (a.ville and a.ville not in (a.adresse ?? '') ? a.ville : '') ~ ' Côte d\'Ivoire')|trim %}
+            <div class="v-contact">
+                <div class="v-contact__infos">
+                    <h2 class="v-titre">{{ a.adresse ?: a.nom }}</h2>
+                    {% if a.ville and a.ville not in (a.adresse ?? '') %}<p class="v-contact__ville">{{ a.ville }}</p>{% endif %}
+                    <dl class="v-contact__liste">
+                        {% if a.telephone %}
+                            <dt>Inscriptions et renseignements</dt>
+                            <dd><a class="v-contact__tel" href="tel:{{ a.telephone|tel_lien }}">{{ a.telephone }}</a></dd>
+                        {% endif %}
+                        {% if a.email %}
+                            <dt>E-mail</dt>
+                            <dd><a href="mailto:{{ a.email }}">{{ a.email }}</a></dd>
+                        {% endif %}
+                        <dt>Agence</dt>
+                        <dd>{{ a.nom }}</dd>
+                    </dl>
+                    <div class="v-actions">
+                        {% if a.telephone %}
+                            <a class="v-bouton v-bouton--marine" href="tel:{{ a.telephone|tel_lien }}"><i class="bi bi-telephone" aria-hidden="true"></i> Appeler</a>
+                        {% endif %}
+                        <a class="v-bouton v-bouton--jaune" href="{{ path('app_preinscription') }}"><i class="bi bi-pencil-square" aria-hidden="true"></i> Inscription en ligne</a>
+                    </div>
+                    <p class="v-contact__carte-lien">
+                        <a href="https://www.google.com/maps/search/?api=1&amp;query={{ lieu|url_encode }}" target="_blank" rel="noopener"><i class="bi bi-geo-alt" aria-hidden="true"></i> Ouvrir l'itinéraire dans Google Maps</a>
+                    </p>
+                </div>
+                <div class="v-contact__carte">
+                    <iframe title="Carte : {{ a.adresse ?: a.nom }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+                            src="https://maps.google.com/maps?q={{ lieu|url_encode }}&amp;z=15&amp;output=embed"></iframe>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% include 'public/_appel.html.twig' %}
+{% endblock %}

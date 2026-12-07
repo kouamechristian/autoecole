@@ -1,116 +1,232 @@
 /*
- * Site vitrine public.
- * Vocabulaire visuel tiré de la route : Overpass (dérivée de la signalisation routière),
- * asphalte, marquage blanc, orange des taxis d'Abidjan, bornes kilométriques pour le parcours.
+ * Site vitrine public de la Nouvelle Auto-École.
+ * Couleurs reprises de l'affiche de l'école (bleu marine, jaune, rouge) ; vocabulaire de la route :
+ * Barlow (dessinée d'après la signalisation routière), panneau triangulaire du logo, chaussée, bornes kilométriques.
  */
 :root {
-    --asphalte: #2F3437;
-    --asphalte-clair: #41484C;
-    --marquage: #F5F6F4;
-    --orange: #EF7D1A;
-    --orange-fonce: #D96A0B;
-    --vert: #0B6E4F;
-    --beton: #E4E6E3;
-    --encre: #23282B;
-    --gris: #596166;
-    --filet: #CDD1CE;
+    --marine: #1F2F6E;
+    --marine-fonce: #172354;
+    --jaune: #F6CF2F;
+    --jaune-fonce: #E5BB12;
+    --rouge: #D7262E;
+    --asphalte: #2C3038;
+    --blanc: #FFFFFF;
+    --fond: #F3F5F9;
+    --encre: #1B2233;
+    --gris: #586174;
+    --filet: #D5DAE3;
     --erreur: #B42318;
     --largeur: 72rem;
 }
 
 .v-site {
-    font-family: "Overpass", system-ui, sans-serif;
+    font-family: "Barlow", system-ui, sans-serif;
     color: var(--encre);
-    background: #fff;
+    background: var(--blanc);
     font-size: 1.0625rem;
     line-height: 1.6;
 }
-.v-site h1, .v-site h2, .v-site h3 { font-family: inherit; color: inherit; }
-.v-site a { color: var(--vert); text-underline-offset: .18em; }
-.v-site a:hover { color: #08533b; }
-.v-site :focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+.v-site h1, .v-site h2, .v-site h3 { color: inherit; }
+.v-site a { color: var(--marine); text-underline-offset: .18em; }
+.v-site a:hover { color: var(--rouge); }
+.v-site :focus-visible { outline: 3px solid var(--jaune); outline-offset: 2px; }
 
 .v-conteneur { max-width: var(--largeur); margin: 0 auto; padding: 0 1.25rem; }
 .v-etroit { max-width: 46rem; }
 
 .v-evitement { position: absolute; left: -9999px; top: 0; }
-.v-evitement:focus { left: 1rem; top: 1rem; z-index: 10; background: #fff; padding: .5rem 1rem; }
+.v-evitement:focus { left: 1rem; top: 1rem; z-index: 10; background: var(--blanc); padding: .5rem 1rem; }
+
+/* Titres : Barlow Condensed, comme le titre de l'affiche, mais en casse normale */
+.v-bandeau__titre, .v-titre, .v-categorie__titre, .v-borne h3, .v-atout h3, .v-agence h3, .v-appel__texte, .v-marque {
+    font-family: "Barlow Condensed", "Barlow", sans-serif;
+}
 
 /* ---------- Boutons ---------- */
 .v-bouton {
     display: inline-flex; align-items: center; gap: .5rem;
-    font-weight: 800; font-size: 1rem; line-height: 1.2;
+    font-weight: 700; font-size: 1.05rem; line-height: 1.2;
     padding: .85rem 1.35rem; border-radius: 6px; border: 2px solid transparent;
     text-decoration: none; white-space: nowrap;
 }
-.v-site .v-bouton--orange { background: var(--orange); color: var(--encre); }
-.v-site .v-bouton--orange:hover { background: var(--orange-fonce); color: var(--encre); }
-.v-site .v-bouton--contour { border-color: rgba(245, 246, 244, .55); color: var(--marquage); }
-.v-site .v-bouton--contour:hover { border-color: var(--marquage); color: #fff; background: rgba(255, 255, 255, .06); }
-.v-bouton--petit { padding: .55rem 1rem; font-size: .95rem; }
+.v-site .v-bouton--jaune { background: var(--jaune); color: var(--marine-fonce); }
+.v-site .v-bouton--jaune:hover { background: var(--jaune-fonce); color: var(--marine-fonce); }
+.v-site .v-bouton--contour { border-color: rgba(255, 255, 255, .6); color: var(--blanc); }
+.v-site .v-bouton--contour:hover { border-color: var(--blanc); color: var(--blanc); background: rgba(255, 255, 255, .08); }
+.v-site .v-bouton--marine { background: var(--marine); color: var(--blanc); }
+.v-site .v-bouton--marine:hover { background: var(--marine-fonce); color: var(--blanc); }
+.v-bouton--petit { padding: .55rem 1rem; font-size: .98rem; }
 
 /* ---------- En-tête ---------- */
-.v-entete { background: #fff; border-bottom: 1px solid var(--filet); position: sticky; top: 0; z-index: 5; }
+.v-entete { background: var(--blanc); border-bottom: 1px solid var(--filet); position: sticky; top: 0; z-index: 5; }
 .v-entete__ligne { display: flex; align-items: center; gap: 1.5rem; min-height: 4.25rem; }
-.v-site .v-marque { display: flex; align-items: center; gap: .7rem; font-weight: 800; font-size: 1.2rem; color: var(--encre); text-decoration: none; letter-spacing: -.01em; }
-/* Panneau losange « route prioritaire », aux couleurs du site */
-.v-marque__panneau { width: 1.15rem; height: 1.15rem; transform: rotate(45deg); background: var(--orange); box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--asphalte); margin: 0 .35rem; flex: none; }
+.v-site .v-marque { display: flex; align-items: center; gap: .65rem; font-weight: 800; font-size: 1.45rem; line-height: 1; color: var(--marine); text-decoration: none; white-space: nowrap; }
+/* Panneau de danger triangulaire, repris du logo de l'école */
+.v-panneau { position: relative; width: 2rem; height: 1.75rem; flex: none; background: var(--rouge); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.v-panneau::after { content: ""; position: absolute; inset: .42rem .3rem .2rem; background: var(--blanc); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 .v-nav { display: flex; gap: 1.25rem; margin-left: auto; }
-.v-site .v-nav a { color: var(--encre); text-decoration: none; font-weight: 600; font-size: .95rem; }
-.v-site .v-nav a:hover { color: var(--vert); text-decoration: underline; }
+.v-site .v-nav a { color: var(--encre); text-decoration: none; font-weight: 600; font-size: .98rem; }
+.v-site .v-nav a:hover { color: var(--marine); text-decoration: underline; text-decoration-color: var(--jaune); text-decoration-thickness: 3px; }
 
 /* ---------- Bandeau d'accueil ---------- */
-.v-bandeau { background: var(--asphalte); color: var(--marquage); padding-top: clamp(3rem, 8vw, 6rem); }
-.v-bandeau__titre {
-    font-weight: 800; font-size: clamp(2.4rem, 6.2vw, 4.6rem); line-height: 1.02; letter-spacing: -.025em;
-    max-width: 15ch; margin: 0 0 1.5rem;
+.v-bandeau { background: var(--marine); color: var(--blanc); padding-top: clamp(2.5rem, 7vw, 5rem); overflow-x: clip; }
+/* ---------- Slider du bandeau ---------- */
+/* Toutes les diapositives occupent la même cellule : la hauteur est celle de la plus haute, sans saut. */
+.v-slider__piste { display: grid; }
+.v-diapo {
+    grid-area: 1 / 1; display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; align-items: center;
+    opacity: 0; visibility: hidden; transform: translateX(2rem);
+    transition: opacity .55s ease, transform .55s ease, visibility 0s linear .55s;
 }
-.v-bandeau__texte { max-width: 38rem; font-size: 1.15rem; color: rgba(245, 246, 244, .86); margin-bottom: 2rem; }
-.v-bandeau__texte strong { color: #fff; }
+.v-diapo.est-active { opacity: 1; visibility: visible; transform: none; transition: opacity .55s ease, transform .55s ease, visibility 0s; }
+.v-slider__commandes { display: flex; align-items: center; gap: .5rem; margin-top: 2.25rem; }
+.v-slider__bouton {
+    width: 2.6rem; height: 2.6rem; display: grid; place-items: center; border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, .55); background: transparent; color: var(--blanc); font-size: 1.15rem; padding: 0;
+}
+.v-slider__bouton:hover { border-color: var(--blanc); background: rgba(255, 255, 255, .1); }
+.v-slider__bouton:last-child { margin-left: .5rem; }
+.v-slider__points { display: flex; gap: .45rem; margin: 0 .35rem; }
+.v-slider__point { width: .8rem; height: .8rem; border-radius: 50%; border: 2px solid var(--blanc); background: transparent; padding: 0; }
+.v-slider__point[aria-current="true"] { background: var(--jaune); border-color: var(--jaune); width: 2rem; border-radius: .4rem; }
+
+/* Diapo 2 : les catégories de permis */
+.v-plaques-diapo { list-style: none; padding: 0; margin: 0; display: grid; gap: .6rem; }
+.v-site .v-plaques-diapo a {
+    display: grid; grid-template-columns: auto 1fr auto; column-gap: 1rem; align-items: center;
+    background: var(--blanc); color: var(--encre); text-decoration: none; border-radius: 10px; padding: .7rem 1.1rem .7rem .8rem;
+}
+.v-site .v-plaques-diapo a:hover { box-shadow: 0 0 0 4px var(--jaune); }
+.v-plaque--grande { width: 3.2rem; height: 3.2rem; font-size: 2.1rem; }
+.v-plaques-diapo__libelle { font-weight: 600; font-size: 1.1rem; line-height: 1.2; }
+.v-plaques-diapo__prix { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 1.4rem; color: var(--marine); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+
+/* Diapo 3 : panneaux de direction vers l'agence */
+.v-direction { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: .6rem; padding-left: 2.5rem; padding-bottom: 4rem; }
+.v-direction__panneau {
+    position: relative; z-index: 1; display: flex; align-items: center; gap: 1rem;
+    background: var(--blanc); color: var(--marine); border: 4px solid var(--marine);
+    border-radius: 8px; padding: .8rem 1.2rem; font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: clamp(1.4rem, 2.6vw, 2rem); line-height: 1.05;
+    clip-path: polygon(0 0, calc(100% - 1.6rem) 0, 100% 50%, calc(100% - 1.6rem) 100%, 0 100%);
+    padding-right: 2.6rem;
+}
+.v-direction__panneau--jaune { background: var(--jaune); color: var(--marine-fonce); border-color: var(--marine-fonce); flex-direction: column; align-items: flex-start; gap: .15rem; clip-path: none; padding-right: 1.2rem; margin-left: 1.5rem; }
+.v-direction__fleche { font-size: 1.6em; -webkit-text-stroke: 1px currentColor; }
+.v-direction__tel { font-family: "Barlow", sans-serif; font-weight: 700; font-size: 1.05rem; }
+.v-direction__mat { position: absolute; left: 4.2rem; top: 1rem; bottom: 0; width: .7rem; background: #9aa3b5; border-radius: .2rem; }
+
+/* La voiture de l'école qui roule sur le goudron, dans la voie de droite */
+.v-voiture {
+    /* Centrée dans la voie du bas (75 % de la hauteur de la route) ; la hauteur suit le viewBox 132 × 64 */
+    position: absolute; left: 0; top: 75%; width: 7rem; height: 3.4rem; margin-top: -1.7rem;
+    animation: v-voiture-roule 11s linear infinite;
+    will-change: transform;
+}
+@keyframes v-voiture-roule {
+    from { transform: translateX(-7rem); }
+    to { transform: translateX(calc(100vw + 7rem)); }
+}
+.v-bandeau__titre {
+    font-weight: 800; font-size: clamp(2.9rem, 7vw, 5.4rem); line-height: .95; letter-spacing: -.01em;
+    margin: 0 0 1.25rem;
+}
+.v-bandeau__titre span { display: block; }
+.v-bandeau__texte { max-width: 36rem; font-size: 1.18rem; color: rgba(255, 255, 255, .88); margin-bottom: 1.75rem; }
+.v-bandeau__texte strong { color: var(--blanc); }
 .v-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
 
+/* Les trois engagements de l'école, en étiquettes jaunes comme sur l'affiche */
+.v-etiquettes { list-style: none; display: flex; flex-wrap: wrap; gap: .6rem; padding: 0; margin: 0 0 1.75rem; }
+.v-etiquettes li {
+    background: var(--jaune); color: var(--marine-fonce); font-weight: 700; font-size: 1rem; line-height: 1.15;
+    padding: .4rem .75rem .3rem; border-radius: 3px; transform: rotate(-2deg);
+}
+.v-etiquettes li:nth-child(2) { transform: rotate(1.5deg); }
+
+.v-bandeau__visuel { margin: 0; }
+.v-bandeau__visuel img { display: block; width: 100%; height: auto; border-radius: 10px; border: 6px solid var(--blanc); box-shadow: 0 1.25rem 2.5rem rgba(10, 18, 48, .35); }
+.v-bandeau__visuel figcaption { font-size: .9rem; color: rgba(255, 255, 255, .75); margin-top: .75rem; }
+
 /* La chaussée : bande d'asphalte et ligne médiane discontinue */
-.v-chaussee { margin-top: clamp(3rem, 7vw, 5rem); height: 4.5rem; background: var(--asphalte-clair); display: flex; align-items: center; overflow: hidden; border-top: 4px solid var(--marquage); }
+.v-chaussee { position: relative; margin-top: clamp(2rem, 5vw, 3.5rem); height: 8rem; background: var(--asphalte); display: flex; align-items: center; overflow: hidden; border-top: 4px solid var(--blanc); border-bottom: 4px solid var(--blanc); }
 .v-chaussee__ligne {
     display: block; width: 100%; height: 6px;
-    background: repeating-linear-gradient(90deg, var(--marquage) 0 3.5rem, transparent 3.5rem 7rem);
+    background: repeating-linear-gradient(90deg, var(--blanc) 0 3.5rem, transparent 3.5rem 7rem);
     animation: v-rouler 1.6s cubic-bezier(.2, .7, .2, 1) both;
 }
 @keyframes v-rouler { from { background-position-x: 42rem; } to { background-position-x: 0; } }
 
+/* ---------- En-tête des pages intérieures ---------- */
+.v-entete-page { background: var(--marine); color: var(--blanc); padding-top: clamp(2.5rem, 6vw, 4rem); }
+.v-entete-page__titre { font-family: "Barlow Condensed", "Barlow", sans-serif; font-weight: 800; font-size: clamp(2.6rem, 6vw, 4.2rem); line-height: 1; margin: 0 0 1rem; }
+.v-entete-page__intro { max-width: 40rem; font-size: 1.15rem; color: rgba(255, 255, 255, .86); margin: 0; }
+.v-entete-page .v-chaussee { margin-top: clamp(2rem, 5vw, 3rem); }
+
+/* Route moins haute, voiture plus petite */
+.v-chaussee--fine { height: 6.5rem; }
+.v-chaussee--fine .v-voiture { width: 5.4rem; height: 2.6rem; margin-top: -1.3rem; }
+
 /* ---------- Sections ---------- */
 .v-section { padding: clamp(3.5rem, 8vw, 6rem) 0; }
-.v-section--asphalte { background: var(--asphalte); color: var(--marquage); }
-.v-section--beton { background: var(--beton); }
-.v-titre { font-weight: 800; font-size: clamp(1.9rem, 4vw, 2.75rem); line-height: 1.1; letter-spacing: -.02em; margin: 0 0 1rem; }
+.v-section--marine { background: var(--marine); color: var(--blanc); }
+.v-section--fond { background: var(--fond); }
+.v-titre { font-weight: 800; font-size: clamp(2.2rem, 4.5vw, 3.1rem); line-height: 1.02; margin: 0 0 1rem; }
 .v-intro { max-width: 40rem; color: var(--gris); margin-bottom: 2.5rem; }
-.v-section--asphalte .v-intro { color: rgba(245, 246, 244, .8); }
+.v-section--marine .v-intro { color: rgba(255, 255, 255, .82); }
+
+/* ---------- Atouts (contenu de l'affiche) ---------- */
+.v-atouts { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.25rem 2.5rem; }
+.v-atout { border-top: 3px solid var(--marine); padding-top: 1rem; }
+.v-atout i { font-size: 1.6rem; color: var(--rouge); }
+.v-atout h3 { font-weight: 700; font-size: 1.5rem; line-height: 1.1; margin: .4rem 0 .35rem; }
+.v-atout p { margin: 0; color: var(--gris); }
+@media (max-width: 900px) { .v-atouts { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .v-atouts { grid-template-columns: 1fr; gap: 1.5rem; } }
+
+/* Titre de section accompagné d'un lien vers la page détaillée */
+.v-titre-ligne { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 2rem; margin-bottom: 2rem; }
+.v-titre-ligne .v-titre { margin: 0; }
+
+/* ---------- Accueil : aperçu des formations ---------- */
+.v-apercu { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+.v-site .v-apercu a {
+    display: flex; flex-direction: column; gap: .2rem; height: 100%;
+    background: var(--blanc); color: var(--encre); text-decoration: none;
+    border-top: 4px solid var(--marine); border-radius: 0 0 10px 10px; padding: 1.25rem 1.25rem 1.4rem;
+}
+.v-site .v-apercu a:hover { border-top-color: var(--jaune); box-shadow: 0 .6rem 1.5rem rgba(31, 47, 110, .12); }
+.v-apercu .v-plaque { margin-bottom: .75rem; }
+.v-apercu__titre { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 1.7rem; line-height: 1.05; }
+.v-apercu__libelle { color: var(--gris); }
+.v-apercu__prix { margin-top: auto; padding-top: .9rem; font-weight: 700; color: var(--marine); font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) { .v-apercu { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 480px) { .v-apercu { grid-template-columns: 1fr; } }
 
 /* ---------- Formations : barème par catégorie ---------- */
-.v-categorie { border-top: 3px solid var(--asphalte); padding: 1.75rem 0 2.5rem; }
+.v-categorie { border-top: 3px solid var(--marine); padding: 1.75rem 0 2.5rem; }
 .v-categorie__entete { display: flex; gap: 1.1rem; align-items: flex-start; margin-bottom: 1.25rem; }
 /* Lettre de catégorie, à la manière des catégories imprimées sur le permis */
 .v-plaque {
     flex: none; width: 3.5rem; height: 3.5rem; display: grid; place-items: center;
-    font-weight: 800; font-size: 2rem; line-height: 1; padding-top: .2rem;
-    border: 3px solid var(--asphalte); border-radius: 8px; background: #fff;
+    font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 2.2rem; line-height: 1;
+    border: 3px solid var(--marine); border-radius: 8px; background: var(--blanc); color: var(--marine);
 }
-.v-categorie__titre { font-weight: 800; font-size: 1.6rem; margin: .1rem 0 .15rem; }
-.v-categorie__titre span { font-weight: 400; color: var(--gris); }
+.v-categorie__titre { font-weight: 800; font-size: 1.9rem; line-height: 1.1; margin: .1rem 0 .15rem; }
+.v-categorie__titre span { font-weight: 500; color: var(--gris); }
 .v-categorie__conditions { color: var(--gris); margin: 0; max-width: 44rem; }
 .v-sur-demande { margin: 0 0 0 4.6rem; }
 
 .v-bareme { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.v-bareme thead th { font-size: .85rem; font-weight: 600; color: var(--gris); padding: .4rem .75rem; border-bottom: 1px solid var(--filet); text-align: left; }
+.v-bareme thead th { font-size: .88rem; font-weight: 600; color: var(--gris); padding: .4rem .75rem; border-bottom: 1px solid var(--filet); text-align: left; }
 .v-bareme tbody th, .v-bareme td { padding: 1rem .75rem; border-bottom: 1px solid var(--filet); vertical-align: top; text-align: left; font-weight: 400; }
 .v-bareme .v-num { text-align: right; white-space: nowrap; }
-.v-bareme__nom { display: block; font-weight: 800; font-size: 1.1rem; }
-.v-bareme__desc { display: block; color: var(--gris); font-size: .95rem; }
-.v-bareme__agence { display: inline-block; margin-top: .3rem; font-size: .85rem; font-weight: 600; color: var(--vert); }
-.v-bareme__prix { font-weight: 800; font-size: 1.25rem; color: var(--encre); }
+.v-bareme__nom { display: block; font-weight: 700; font-size: 1.12rem; }
+.v-bareme__desc { display: block; color: var(--gris); font-size: .96rem; }
+.v-bareme__agence { display: inline-block; margin-top: .3rem; font-size: .86rem; font-weight: 600; color: var(--marine); }
+.v-bareme .v-bareme__prix { font-weight: 700; font-size: 1.3rem; color: var(--encre); }
 .v-bareme__action { text-align: right; white-space: nowrap; }
-.v-site .v-lien-action { font-weight: 800; color: var(--encre); text-decoration-color: var(--orange); text-decoration-thickness: 3px; }
-.v-site .v-lien-action:hover { color: var(--vert); }
+.v-site .v-lien-action { font-weight: 700; color: var(--marine); text-decoration-color: var(--jaune); text-decoration-thickness: 3px; }
+.v-site .v-lien-action:hover { color: var(--rouge); }
 
 @media (max-width: 760px) {
     .v-bareme thead { position: absolute; left: -9999px; }
@@ -124,28 +240,41 @@
     .v-sur-demande { margin-left: 0; }
 }
 
+/* ---------- Contact ---------- */
+.v-contact { display: grid; grid-template-columns: 1fr 1.25fr; gap: 3rem; align-items: start; }
+.v-contact + .v-contact { margin-top: 4rem; padding-top: 3rem; border-top: 1px solid var(--filet); }
+.v-contact__ville { font-size: 1.15rem; margin: -.5rem 0 1rem; color: var(--gris); }
+.v-contact__liste { margin: 0 0 1.75rem; }
+.v-contact__liste dt { font-weight: 600; color: var(--gris); font-size: .95rem; margin-top: .9rem; }
+.v-contact__liste dd { margin: 0; font-size: 1.1rem; }
+.v-site .v-contact__tel { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 2rem; line-height: 1.1; text-decoration: none; }
+.v-contact__carte-lien { margin: 1.25rem 0 0; }
+.v-contact__carte { border-radius: 10px; overflow: hidden; border: 1px solid var(--filet); background: var(--fond); aspect-ratio: 4 / 3; }
+.v-contact__carte iframe { display: block; width: 100%; height: 100%; border: 0; }
+@media (max-width: 860px) { .v-contact { grid-template-columns: 1fr; gap: 2rem; } }
+
 /* ---------- Parcours : la route et ses bornes ---------- */
-.v-route { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.5rem; position: relative; counter-reset: none; }
+.v-route { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.5rem; position: relative; }
 /* La route qui relie les bornes */
 .v-route::before {
     content: ""; position: absolute; left: -1.25rem; right: -1.25rem; top: 2.6rem; height: 1.6rem;
     background:
-        repeating-linear-gradient(90deg, rgba(245, 246, 244, .75) 0 1.6rem, transparent 1.6rem 3.2rem) center / 100% 3px no-repeat,
-        var(--asphalte-clair);
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, .8) 0 1.6rem, transparent 1.6rem 3.2rem) center / 100% 3px no-repeat,
+        var(--asphalte);
 }
 .v-borne { position: relative; }
-/* Borne kilométrique : corps blanc, tête arrondie colorée portant le numéro d'étape */
+/* Borne kilométrique : corps blanc, tête rouge portant le numéro d'étape */
 .v-borne__pierre {
     display: block; position: relative; width: 3.4rem; height: 4.6rem; margin-bottom: 1.25rem;
-    background: var(--marquage); border-radius: 1.7rem 1.7rem .35rem .35rem; overflow: hidden;
-    box-shadow: 0 .35rem 0 rgba(0, 0, 0, .25);
+    background: var(--blanc); border-radius: 1.7rem 1.7rem .35rem .35rem; overflow: hidden;
+    box-shadow: 0 .35rem 0 rgba(0, 0, 0, .28);
 }
 .v-borne__tete {
-    display: grid; place-items: center; height: 2.1rem; padding-top: .2rem;
-    background: var(--orange); color: var(--encre); font-weight: 800; font-size: 1.15rem;
+    display: grid; place-items: center; height: 2.1rem; padding-top: .15rem;
+    background: var(--rouge); color: var(--blanc); font-weight: 700; font-size: 1.2rem;
 }
-.v-borne h3 { font-weight: 800; font-size: 1.2rem; margin: 0 0 .4rem; }
-.v-borne p, .v-borne ul { color: rgba(245, 246, 244, .82); font-size: .98rem; margin: 0 0 .5rem; }
+.v-borne h3 { font-weight: 700; font-size: 1.45rem; line-height: 1.1; margin: 0 0 .4rem; }
+.v-borne p, .v-borne ul { color: rgba(255, 255, 255, .85); font-size: 1rem; margin: 0 0 .5rem; }
 .v-borne ul { padding-left: 1.1rem; }
 
 @media (max-width: 900px) {
@@ -153,69 +282,120 @@
     .v-route::before {
         left: .9rem; right: auto; top: 0; bottom: 0; width: 1.6rem; height: auto;
         background:
-            repeating-linear-gradient(180deg, rgba(245, 246, 244, .75) 0 1.6rem, transparent 1.6rem 3.2rem) center / 3px 100% no-repeat,
-            var(--asphalte-clair);
+            repeating-linear-gradient(180deg, rgba(255, 255, 255, .8) 0 1.6rem, transparent 1.6rem 3.2rem) center / 3px 100% no-repeat,
+            var(--asphalte);
     }
     .v-borne__pierre { position: absolute; left: -4.75rem; top: 0; margin: 0; }
 }
 
 /* ---------- Paiement ---------- */
 .v-deux-colonnes { display: grid; grid-template-columns: 1.3fr 1fr; gap: 3rem; align-items: start; }
-.v-modes { list-style: none; padding: 0; margin: 0; border-top: 3px solid var(--asphalte); }
-.v-modes li { display: flex; align-items: center; gap: .85rem; padding: 1rem 0; border-bottom: 1px solid var(--filet); font-weight: 600; font-size: 1.1rem; }
-.v-modes i { font-size: 1.35rem; color: var(--vert); }
+.v-modes { list-style: none; padding: 0; margin: 0; border-top: 3px solid var(--marine); }
+.v-modes li { display: flex; align-items: center; gap: .85rem; padding: 1rem 0; border-bottom: 1px solid var(--filet); font-weight: 600; font-size: 1.12rem; }
+.v-modes i { font-size: 1.35rem; color: var(--marine); }
 @media (max-width: 760px) { .v-deux-colonnes { grid-template-columns: 1fr; gap: 1rem; } }
 
 /* ---------- Agences ---------- */
 .v-agences { display: grid; grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr)); gap: 2rem 3rem; }
-.v-agence h3 { font-weight: 800; font-size: 1.3rem; margin: 0 0 .4rem; }
+.v-agence h3 { font-weight: 800; font-size: 1.7rem; line-height: 1.1; margin: 0 0 .4rem; }
 .v-agence p { margin: 0 0 .75rem; }
 .v-agence__liens { display: flex; flex-direction: column; gap: .3rem; }
+.v-agence__tel { font-weight: 700; font-size: 1.3rem; }
 
 /* ---------- Questions ---------- */
 .v-question { border-bottom: 1px solid var(--filet); }
-.v-question:first-of-type { border-top: 3px solid var(--asphalte); }
-.v-question summary { cursor: pointer; font-weight: 800; font-size: 1.15rem; padding: 1.1rem 2rem 1.1rem 0; list-style: none; position: relative; }
+.v-question:first-of-type { border-top: 3px solid var(--marine); }
+.v-question summary { cursor: pointer; font-weight: 700; font-size: 1.15rem; padding: 1.1rem 2rem 1.1rem 0; list-style: none; position: relative; }
 .v-question summary::-webkit-details-marker { display: none; }
-.v-question summary::after { content: "+"; position: absolute; right: .25rem; top: .9rem; font-size: 1.5rem; font-weight: 400; color: var(--vert); }
+.v-question summary::after { content: "+"; position: absolute; right: .25rem; top: .85rem; font-size: 1.5rem; font-weight: 400; color: var(--rouge); }
 .v-question[open] summary::after { content: "−"; }
 .v-question > p, .v-question > ul { margin: 0 0 1.25rem; color: var(--gris); }
 
 /* ---------- Appel final ---------- */
-.v-appel { background: var(--orange); padding: 2.5rem 0; }
+.v-appel { background: var(--jaune); padding: 2.5rem 0; color: var(--marine-fonce); }
 .v-appel__ligne { display: flex; flex-wrap: wrap; gap: 1.25rem 2rem; align-items: center; justify-content: space-between; }
-.v-appel__texte { margin: 0; font-weight: 800; font-size: clamp(1.2rem, 2.4vw, 1.5rem); line-height: 1.3; max-width: 36rem; }
-.v-site .v-appel .v-bouton--orange { background: var(--asphalte); color: var(--marquage); }
-.v-site .v-appel .v-bouton--orange:hover { background: var(--encre); color: #fff; }
+.v-appel__texte { margin: 0; font-weight: 800; font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.1; max-width: 38rem; }
 
 /* ---------- Pied de page ---------- */
-.v-pied { background: var(--asphalte); color: rgba(245, 246, 244, .8); padding: 3rem 0 1.5rem; font-size: .95rem; }
+.v-pied { background: var(--marine-fonce); color: rgba(255, 255, 255, .8); padding: 3rem 0 1.5rem; font-size: .96rem; }
 .v-pied p { margin: 0 0 .5rem; }
-.v-site .v-pied a { color: var(--marquage); }
+.v-site .v-pied a { color: var(--blanc); }
 .v-pied__grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 2rem; }
-.v-pied__nom { font-weight: 800; font-size: 1.2rem; color: var(--marquage); }
-.v-pied__titre { font-weight: 800; color: var(--marquage); }
-.v-pied__bas { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid rgba(245, 246, 244, .18); margin-top: 2rem; padding-top: 1.25rem; font-size: .85rem; }
+.v-pied__nom { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 1.5rem; line-height: 1.1; color: var(--blanc); }
+.v-pied__slogan { font-style: italic; }
+.v-pied__liens { list-style: none; padding: 0; margin: 0; display: grid; gap: .35rem; }
+.v-pied__titre { font-weight: 700; color: var(--blanc); }
+.v-pied__bas { display: flex; justify-content: space-between; gap: 1rem; border-top: 1px solid rgba(255, 255, 255, .18); margin-top: 2rem; padding-top: 1.25rem; font-size: .88rem; }
 
 /* ---------- Pages simples (préinscription, confirmation) ---------- */
 .v-page-simple { padding-top: 2.5rem; padding-bottom: 4rem; }
-.v-page-simple h1 { font-weight: 800; letter-spacing: -.015em; }
-.v-site .btn-success { background: var(--orange); border-color: var(--orange); color: var(--encre); font-weight: 800; }
-.v-site .btn-success:hover { background: var(--orange-fonce); border-color: var(--orange-fonce); color: var(--encre); }
-.v-site .form-label.required::after { content: " *"; color: var(--erreur); }
+.v-page-simple h1 { font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 2.4rem; color: var(--marine); }
+.v-site .btn-success { background: var(--jaune); border-color: var(--jaune); color: var(--marine-fonce); font-weight: 700; }
+.v-site .btn-success:hover { background: var(--jaune-fonce); border-color: var(--jaune-fonce); color: var(--marine-fonce); }
+.v-site .btn-outline-success { color: var(--marine); border-color: var(--marine); }
+.v-site .btn-outline-success:hover { background: var(--marine); color: var(--blanc); }
+.v-site .text-success { color: var(--marine) !important; }
+.v-site .form-label.required::after, .v-site legend.required::after { content: " *"; color: var(--erreur); }
+/* Permis souhaités : cases à cocher présentées en tuiles cliquables */
+.v-cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin-top: .35rem; }
+.v-cases .form-check {
+    position: relative; margin: 0; padding: .75rem .9rem .75rem 2.6rem;
+    border: 2px solid var(--filet); border-radius: 8px; background: var(--blanc); cursor: pointer;
+}
+.v-cases .form-check:hover { border-color: var(--marine); }
+.v-cases .form-check:has(.form-check-input:checked) { border-color: var(--marine); background: #FFF8D9; box-shadow: inset 4px 0 0 var(--jaune); }
+.v-cases .form-check-input { position: absolute; left: .9rem; top: 50%; margin: -.55rem 0 0; width: 1.1rem; height: 1.1rem; cursor: pointer; }
+.v-cases .form-check-input:checked { background-color: var(--marine); border-color: var(--marine); }
+.v-cases .form-check-label { cursor: pointer; font-weight: 600; }
+/* Toute la tuile est cliquable */
+.v-cases .form-check-label::after { content: ""; position: absolute; inset: 0; }
+@media (max-width: 480px) { .v-cases { grid-template-columns: 1fr; } }
+
 /* Pot de miel anti-spam : hors écran pour les humains, visible pour les robots */
 .champ-piege { position: absolute !important; left: -10000px !important; width: 1px; height: 1px; overflow: hidden; }
 
 /* ---------- Mobile ---------- */
+.v-site .v-nav a[aria-current="page"] { color: var(--marine); text-decoration: underline; text-decoration-color: var(--jaune); text-decoration-thickness: 3px; text-underline-offset: .45em; }
+.v-menu-bouton { display: none; width: 2.75rem; height: 2.75rem; place-items: center; border: 2px solid var(--marine); border-radius: 6px; background: var(--blanc); color: var(--marine); font-size: 1.4rem; padding: 0; }
+
 @media (max-width: 980px) {
-    .v-nav { display: none; }
-    .v-entete__ligne { justify-content: space-between; }
+    .v-entete__ligne { flex-wrap: wrap; gap: .75rem; }
+    .v-entete__ligne > .v-bouton { margin-left: auto; }
+    .v-menu-bouton { display: grid; }
+    .v-nav { display: none; order: 10; width: 100%; flex-direction: column; gap: 0; margin: 0 0 .75rem; border-top: 1px solid var(--filet); }
+    .v-nav.est-ouvert { display: flex; }
+    .v-site .v-nav a { padding: .8rem .25rem; border-bottom: 1px solid var(--filet); font-size: 1.05rem; }
+    .v-site .v-nav a[aria-current="page"] { text-decoration: none; box-shadow: inset 4px 0 0 var(--jaune); padding-left: .9rem; }
+}
+/* Le lien « Me préinscrire » du menu ne sert que sur petit écran, où le bouton de l'en-tête est masqué */
+.v-nav__preinscription { display: none; }
+@media (max-width: 520px) {
+    .v-entete__preinscription { display: none; }
+    .v-menu-bouton { margin-left: auto; }
+    .v-site .v-nav .v-nav__preinscription { display: block; margin-top: .75rem; border: 0; border-radius: 6px; background: var(--jaune); color: var(--marine-fonce); font-weight: 700; text-align: center; }
+}
+@media (max-width: 860px) {
+    .v-diapo { grid-template-columns: 1fr; gap: 2rem; align-items: start; align-content: start; }
+    .v-bandeau__visuel { max-width: 30rem; }
+    .v-direction { padding-left: 0; }
+    .v-direction__mat { left: 1.7rem; }
 }
 @media (max-width: 420px) {
-    .v-site .v-marque { font-size: 1.05rem; }
+    .v-site .v-plaques-diapo a { padding: .55rem .8rem .55rem .6rem; column-gap: .65rem; }
+    .v-plaque--grande { width: 2.6rem; height: 2.6rem; font-size: 1.7rem; }
+    .v-plaques-diapo__libelle { font-size: 1rem; }
+    .v-plaques-diapo__prix { font-size: 1.2rem; }
+}
+@media (max-width: 420px) {
+    .v-site .v-marque { font-size: 1.2rem; gap: .5rem; }
+    .v-panneau { width: 1.6rem; height: 1.4rem; }
+    .v-panneau::after { inset: .34rem .25rem .17rem; }
     .v-actions .v-bouton { width: 100%; justify-content: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .v-chaussee__ligne { animation: none; }
+    /* La voiture reste garée et les diapositives changent sans glissement */
+    .v-voiture { animation: none; transform: translateX(12vw); }
+    .v-diapo, .v-diapo.est-active { transition: none; transform: none; }
 }

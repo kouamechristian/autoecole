@@ -12,6 +12,7 @@ twig:
         # Identité du site public (voir .env)
         ecole:
             nom: '%env(ECOLE_NOM)%'
+            slogan: '%env(ECOLE_SLOGAN)%'
             whatsapp: '%env(ECOLE_WHATSAPP)%'
 
 when@test:

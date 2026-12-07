@@ -69,7 +69,6 @@ Pour chaque point, l'option la plus simple a été retenue ; à valider avec la 
   de l'en-tête Origin).
 - Case de consentement obligatoire pour être recontacté (protection des données personnelles).
 - Pas de contrôle de doublon sur le téléphone : deux demandes du même numéro créent deux prospects.
-
 ## Paiements et caisse
 
 - Encaissement : secrétaire, comptable, gérant et super admin. Le moniteur voit l'historique des paiements sur
@@ -94,10 +93,18 @@ Pour chaque point, l'option la plus simple a été retenue ; à valider avec la 
 
 ## Site vitrine
 
-- Le site public est servi à la racine `/` (page unique : formations et tarifs, parcours, paiement, agences,
-  questions fréquentes). Un utilisateur connecté y a aussi accès ; l'espace équipe reste sur `/login` et `/admin`.
-- Nom de l'auto-école et numéro WhatsApp : variables `ECOLE_NOM` et `ECOLE_WHATSAPP` (`.env.local`), faute d'entité
-  dédiée. Sans numéro WhatsApp, le bouton n'est pas affiché.
+- Site public en plusieurs pages : accueil `/` (slider, atouts, aperçu des formations), `/formations` (barème et
+  paiement en plusieurs fois), `/parcours`, `/questions`, `/contact` (coordonnées et carte Google Maps intégrée).
+  Un utilisateur connecté y a aussi accès ; l'espace équipe reste sur `/login` et `/admin`.
+- Slider de l'accueil : 3 diapositives, défilement toutes les 5 s, pause au survol, au clavier et par bouton ;
+  pas de défilement automatique si l'utilisateur a demandé à réduire les animations.
+- Identité reprise de l'affiche de l'école : « Nouvelle Auto-École », slogan « Apprendre aujourd'hui… conduire
+  demain ! », Université de Bondoukou, +225 07 10 26 67 64 ; couleurs bleu marine, jaune et rouge ; les trois
+  engagements et les six arguments de l'affiche. Nom, slogan et WhatsApp : variables `ECOLE_NOM`, `ECOLE_SLOGAN`,
+  `ECOLE_WHATSAPP` (surcharger dans `.env.local`). Sans numéro WhatsApp, le bouton n'est pas affiché.
+- La photo de la voiture et de la moto (`assets/images/vehicules-nae.jpg`) est recadrée depuis une photo de
+  l'affiche : à remplacer par les fichiers d'origine (logo, photos) quand ils seront disponibles.
+- L'agence AG01 des données de démo porte les coordonnées réelles (Université de Bondoukou, Bondoukou).
 - Tarifs affichés en direct depuis le référentiel : forfaits actifs des catégories actives. Un forfait propre à une
   agence est affiché avec la mention « Uniquement à l'agence … ». Une catégorie sans forfait propose d'être rappelé.
 - « Choisir cette formule » ouvre la préinscription avec le forfait et la catégorie pré-sélectionnés

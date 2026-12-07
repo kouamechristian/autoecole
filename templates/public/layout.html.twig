@@ -1,10 +1,12 @@
 {% extends 'base.html.twig' %}
 
 {% block stylesheets %}
-    <meta name="description" content="{% block description %}{{ ecole.nom }} à Abidjan : formations au permis A, B, C et D, tarifs, préinscription en ligne.{% endblock %}">
+    {% set _principale = agences_actives()|first %}
+    {% set _ville = _principale and _principale.ville ? _principale.ville : null %}
+    <meta name="description" content="{% block description %}{{ ecole.nom }}{{ _ville ? ' à ' ~ _ville }} : formation au permis de conduire toutes catégories, code de la route et conduite pratique, tarifs et préinscription en ligne.{% endblock %}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700;800&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" crossorigin="anonymous">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" crossorigin="anonymous">
     <link rel="stylesheet" href="{{ asset('styles/vitrine.css') }}">
@@ -15,20 +17,30 @@
 {% set principale = agences|first %}
 <div class="v-site" data-turbo="false">
     <a class="v-evitement" href="#contenu">Aller au contenu</a>
-    <header class="v-entete">
+    <header class="v-entete" data-controller="menu" data-action="keydown.esc->menu#fermer">
         <div class="v-conteneur v-entete__ligne">
             <a class="v-marque" href="{{ path('app_home') }}">
-                <span class="v-marque__panneau" aria-hidden="true"></span>
+                <span class="v-panneau" aria-hidden="true"></span>
                 {{ ecole.nom }}
             </a>
-            <nav class="v-nav" aria-label="Navigation principale">
-                <a href="{{ path('app_home') }}#formations">Formations et tarifs</a>
-                <a href="{{ path('app_home') }}#parcours">Le parcours</a>
-                <a href="{{ path('app_home') }}#paiement">Paiement</a>
-                <a href="{{ path('app_home') }}#agences">{{ agences|length > 1 ? 'Nos agences' : 'Nous trouver' }}</a>
-                <a href="{{ path('app_home') }}#questions">Questions</a>
+            {% set route = app.request.attributes.get('_route') %}
+            {% set pages = {
+                app_home: 'Accueil',
+                app_formations: 'Formations et tarifs',
+                app_parcours: 'Le parcours',
+                app_questions: 'Questions',
+                app_contact: agences|length > 1 ? 'Nos agences' : 'Contact'
+            } %}
+            <nav class="v-nav" id="menu-principal" aria-label="Navigation principale" data-menu-target="panneau">
+                {% for nomRoute, libelle in pages %}
+                    <a href="{{ path(nomRoute) }}" {{ route == nomRoute ? 'aria-current="page"' }}>{{ libelle }}</a>
+                {% endfor %}
+                <a class="v-nav__preinscription" href="{{ path('app_preinscription') }}" {{ route == 'app_preinscription' ? 'aria-current="page"' }}>Inscription</a>
             </nav>
-            <a class="v-bouton v-bouton--orange v-bouton--petit" href="{{ path('app_preinscription') }}">Me préinscrire</a>
+            <a class="v-bouton v-bouton--jaune v-bouton--petit v-entete__preinscription" href="{{ path('app_preinscription') }}">Inscription</a>
+            <button type="button" class="v-menu-bouton" aria-controls="menu-principal" aria-expanded="false" data-menu-target="bouton" data-action="menu#basculer">
+                <i class="bi bi-list" aria-hidden="true"></i><span class="visually-hidden">Menu</span>
+            </button>
         </div>
     </header>
 
@@ -44,14 +56,20 @@
         <div class="v-conteneur v-pied__grille">
             <div>
                 <p class="v-pied__nom">{{ ecole.nom }}</p>
-                <p>Formation au permis de conduire à {{ principale and principale.ville ? principale.ville : 'Abidjan' }}.</p>
-                <p><a href="{{ path('app_preinscription') }}">Préinscription en ligne</a></p>
+                {% if ecole.slogan %}<p class="v-pied__slogan">{{ ecole.slogan }}</p>{% endif %}
+            </div>
+            <div>
+                <p class="v-pied__titre">Le site</p>
+                <ul class="v-pied__liens">
+                    {% for nomRoute, libelle in pages %}<li><a href="{{ path(nomRoute) }}">{{ libelle }}</a></li>{% endfor %}
+                    <li><a href="{{ path('app_preinscription') }}">Préinscription en ligne</a></li>
+                </ul>
             </div>
             {% for a in agences %}
                 <div>
                     <p class="v-pied__titre">{{ a.nom }}</p>
-                    <p>{{ a.adresse }}{% if a.ville %}<br>{{ a.ville }}{% endif %}</p>
-                    {% if a.telephone %}<p><a href="tel:{{ a.telephone|tel_lien }}">{{ a.telephone }}</a></p>{% endif %}
+                    <p>{{ a.adresse }}{% if a.ville and a.ville not in (a.adresse ?? '') %}<br>{{ a.ville }}{% endif %}</p>
+                    {% if a.telephone %}<p>Inscriptions et renseignements :<br><a href="tel:{{ a.telephone|tel_lien }}">{{ a.telephone }}</a></p>{% endif %}
                     {% if a.email %}<p><a href="mailto:{{ a.email }}">{{ a.email }}</a></p>{% endif %}
                 </div>
             {% endfor %}

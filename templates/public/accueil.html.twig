@@ -1,198 +1,182 @@
 {% extends 'public/layout.html.twig' %}
 
-{% block title %}{{ ecole.nom }} à Abidjan : permis A, B, C et D{% endblock %}
+{% block title %}{% set _p = agences_actives()|first %}{{ ecole.nom }}{{ _p and _p.ville ? ' à ' ~ _p.ville }} : permis de conduire toutes catégories{% endblock %}
 
 {% block page %}
+{% set agences = agences_actives() %}
 {% set principale = agences|first %}
 {% set tousForfaits = forfaits|reduce((acc, liste) => acc|merge(liste), []) %}
 {% set prixMin = tousForfaits is empty ? null : min(tousForfaits|map(f => f.prix)) %}
 {% set heuresSup = tousForfaits|map(f => f.prixHeureSupConduite)|filter(p => p > 0) %}
 {% set codes = categories|map(c => c.code) %}
 
-{# ---------- Bandeau ---------- #}
+{# ---------- Bandeau : slider ---------- #}
+{% set lienTel = principale and principale.telephone ? principale.telephone|tel_lien : null %}
 <section class="v-bandeau">
-    <div class="v-conteneur">
-        <h1 class="v-bandeau__titre">Passez votre permis à Abidjan, du code jusqu'à l'examen.</h1>
-        <p class="v-bandeau__texte">
-            Permis {{ codes|length > 1 ? codes|slice(0, -1)|join(', ') ~ ' et ' ~ codes|last : codes|first }}.
-            Cours de code en salle, leçons de conduite avec un moniteur et suivi de votre dossier à l'agence.
-            {% if prixMin %}Formules à partir de <strong>{{ prixMin|fcfa }}</strong>, payables en plusieurs versements.{% endif %}
-        </p>
-        <div class="v-actions">
-            <a class="v-bouton v-bouton--orange" href="{{ path('app_preinscription') }}"><i class="bi bi-pencil-square" aria-hidden="true"></i> Me préinscrire en ligne</a>
-            {% if principale and principale.telephone %}
-                <a class="v-bouton v-bouton--contour" href="tel:{{ principale.telephone|tel_lien }}"><i class="bi bi-telephone" aria-hidden="true"></i> {{ principale.telephone }}</a>
-            {% endif %}
-            {% if ecole.whatsapp %}
-                <a class="v-bouton v-bouton--contour" href="https://wa.me/{{ ecole.whatsapp|tel_lien|replace({'+': ''}) }}?text={{ ('Bonjour, je souhaite des informations sur le permis de conduire.')|url_encode }}" rel="noopener" target="_blank"><i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp</a>
-            {% endif %}
-        </div>
-    </div>
-    <div class="v-chaussee" aria-hidden="true"><span class="v-chaussee__ligne"></span></div>
-</section>
+    <div class="v-conteneur v-slider" data-controller="carrousel"
+         data-action="mouseenter->carrousel#suspendre mouseleave->carrousel#reprendre focusin->carrousel#suspendre focusout->carrousel#reprendre keydown->carrousel#clavier"
+         role="region" aria-roledescription="carrousel" aria-label="Présentation de la {{ ecole.nom }}">
+        <div class="v-slider__piste">
 
-{# ---------- Formations et tarifs ---------- #}
-<section class="v-section" id="formations">
-    <div class="v-conteneur">
-        <h2 class="v-titre">Formations et tarifs</h2>
-        <p class="v-intro">Chaque formule comprend la préparation au code et un nombre d'heures de conduite. Le prix couvre toute la formation ; si vous avez besoin de plus de conduite, les heures supplémentaires sont facturées à l'heure.</p>
-
-        {% for c in categories %}
-            <article class="v-categorie" id="permis-{{ c.code|lower }}">
-                <header class="v-categorie__entete">
-                    <span class="v-plaque" aria-hidden="true">{{ c.code }}</span>
-                    <div>
-                        <h3 class="v-categorie__titre">Permis {{ c.code }} <span>{{ c.libelle }}</span></h3>
-                        <p class="v-categorie__conditions">Dès {{ c.ageMinimum }} ans.{% if c.conditions %} {{ c.conditions }}{% endif %}</p>
+            {# Diapo 1 : le slogan et les véhicules de l'école #}
+            <div class="v-diapo est-active" data-carrousel-target="diapo" role="group" aria-roledescription="diapositive" aria-label="1 sur 3">
+                <div>
+                    <h1 class="v-bandeau__titre"><span>Apprendre aujourd'hui…</span><span>conduire demain !</span></h1>
+                    <ul class="v-etiquettes" aria-label="Nos engagements">
+                        <li>Formation de qualité</li>
+                        <li>Sécurité routière</li>
+                        <li>Conduite responsable</li>
+                    </ul>
+                    <p class="v-bandeau__texte">
+                        {{ ecole.nom }}{{ principale and principale.adresse ? ', ' ~ principale.adresse }} : permis
+                        {{ codes|length > 1 ? codes|slice(0, -1)|join(', ') ~ ' et ' ~ codes|last : codes|first }},
+                        code de la route et conduite pratique.
+                        {% if prixMin %}Formules à partir de <strong>{{ prixMin|fcfa }}</strong>, payables en plusieurs versements.{% endif %}
+                    </p>
+                    <div class="v-actions">
+                        <a class="v-bouton v-bouton--jaune" href="{{ path('app_preinscription') }}"><i class="bi bi-pencil-square" aria-hidden="true"></i> Inscription en ligne</a>
+                        {% if lienTel %}
+                            <a class="v-bouton v-bouton--contour" href="tel:{{ lienTel }}"><i class="bi bi-telephone" aria-hidden="true"></i> {{ principale.telephone }}</a>
+                        {% endif %}
+                        {% if ecole.whatsapp %}
+                            <a class="v-bouton v-bouton--contour" href="https://wa.me/{{ ecole.whatsapp|tel_lien|replace({'+': ''}) }}?text={{ ('Bonjour, je souhaite des informations sur le permis de conduire.')|url_encode }}" rel="noopener" target="_blank"><i class="bi bi-whatsapp" aria-hidden="true"></i> WhatsApp</a>
+                        {% endif %}
                     </div>
-                </header>
+                </div>
+                <figure class="v-bandeau__visuel">
+                    <img src="{{ asset('images/vehicules-nae.jpg') }}" width="488" height="420"
+                         alt="Voiture et moto d'apprentissage aux couleurs de la {{ ecole.nom }}">
+                    <figcaption>Nos véhicules d'apprentissage : voiture pour le permis B, moto pour le permis A.</figcaption>
+                </figure>
+            </div>
 
-                {% set liste = forfaits[c.id] ?? [] %}
-                {% if liste is empty %}
-                    <p class="v-sur-demande">Formation organisée sur demande, tarif communiqué par l'agence.
-                        <a href="{{ path('app_preinscription', {categorie: c.code}) }}">Être rappelé pour le permis {{ c.code }}</a></p>
-                {% else %}
-                    <table class="v-bareme">
-                        <caption class="visually-hidden">Formules du permis {{ c.code }}</caption>
-                        <thead>
-                            <tr>
-                                <th scope="col">Formule</th>
-                                <th scope="col" class="v-num">Code</th>
-                                <th scope="col" class="v-num">Conduite</th>
-                                <th scope="col" class="v-num">Heure en plus</th>
-                                <th scope="col" class="v-num">Prix</th>
-                                <th scope="col"><span class="visually-hidden">Choisir</span></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                        {% for f in liste %}
-                            <tr>
-                                <th scope="row">
-                                    <span class="v-bareme__nom">{{ f.libelle }}</span>
-                                    {% if f.description %}<span class="v-bareme__desc">{{ f.description }}</span>{% endif %}
-                                    {% if f.agence %}<span class="v-bareme__agence">Uniquement à l'agence {{ f.agence.nom }}</span>{% endif %}
-                                </th>
-                                <td class="v-num" data-libelle="Code">{{ f.nbHeuresCode }} h</td>
-                                <td class="v-num" data-libelle="Conduite">{{ f.nbHeuresConduite }} h</td>
-                                <td class="v-num" data-libelle="Heure en plus">{{ f.prixHeureSupConduite ? f.prixHeureSupConduite|fcfa : '—' }}</td>
-                                <td class="v-num v-bareme__prix" data-libelle="Prix">{{ f.prix|fcfa }}</td>
-                                <td class="v-bareme__action"><a class="v-lien-action" href="{{ path('app_preinscription', {forfait: f.id}) }}" aria-label="Choisir la formule {{ f.libelle }}">Choisir cette formule</a></td>
-                            </tr>
-                        {% endfor %}
-                        </tbody>
-                    </table>
-                {% endif %}
-            </article>
-        {% endfor %}
-    </div>
-</section>
+            {# Diapo 2 : les catégories de permis et leurs prix d'entrée #}
+            <div class="v-diapo" data-carrousel-target="diapo" role="group" aria-roledescription="diapositive" aria-label="2 sur 3" aria-hidden="true">
+                <div>
+                    <h2 class="v-bandeau__titre"><span>Moto, voiture,</span><span>poids lourd, car.</span></h2>
+                    <p class="v-bandeau__texte">Une formation pour chaque permis, de la moto au transport en commun. Chaque formule comprend la préparation au code et des heures de conduite.</p>
+                    <div class="v-actions">
+                        <a class="v-bouton v-bouton--jaune" href="{{ path('app_formations') }}"><i class="bi bi-list-check" aria-hidden="true"></i> Voir les formations et tarifs</a>
+                    </div>
+                </div>
+                <ul class="v-plaques-diapo" aria-label="Prix d'entrée par permis">
+                    {% for c in categories %}
+                        {% set liste = forfaits[c.id] ?? [] %}
+                        <li>
+                            <a href="{{ path('app_formations') }}#permis-{{ c.code|lower }}">
+                                <span class="v-plaque v-plaque--grande" aria-hidden="true">{{ c.code }}</span>
+                                <span class="v-plaques-diapo__libelle">{{ c.libelle }}</span>
+                                <span class="v-plaques-diapo__prix">{{ liste is empty ? 'Sur demande' : 'dès ' ~ min(liste|map(f => f.prix))|fcfa }}</span>
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
 
-{# ---------- Parcours : une route jalonnée de bornes ---------- #}
-<section class="v-section v-section--asphalte" id="parcours">
-    <div class="v-conteneur">
-        <h2 class="v-titre">Le parcours, étape par étape</h2>
-        <p class="v-intro">De la première prise de contact jusqu'au permis, voici comment se déroule votre formation.</p>
-        <ol class="v-route">
-            <li class="v-borne">
-                <span class="v-borne__pierre" aria-hidden="true"><span class="v-borne__tete">1</span></span>
-                <h3>Préinscription</h3>
-                <p>En ligne ou à l'agence. Un conseiller vous rappelle pour fixer un rendez-vous et répondre à vos questions.</p>
-            </li>
-            <li class="v-borne">
-                <span class="v-borne__pierre" aria-hidden="true"><span class="v-borne__tete">2</span></span>
-                <h3>Dossier et inscription</h3>
-                <p>Vous choisissez votre formule et apportez :</p>
-                <ul>{% for p in pieces %}<li>{{ p.label|replace({' (CNI)': ''}) }}</li>{% endfor %}</ul>
-            </li>
-            <li class="v-borne">
-                <span class="v-borne__pierre" aria-hidden="true"><span class="v-borne__tete">3</span></span>
-                <h3>Code de la route</h3>
-                <p>Cours en salle pour apprendre la signalisation et les règles, jusqu'à l'examen du code.</p>
-            </li>
-            <li class="v-borne">
-                <span class="v-borne__pierre" aria-hidden="true"><span class="v-borne__tete">4</span></span>
-                <h3>Leçons de conduite</h3>
-                <p>Avec un moniteur, selon le nombre d'heures de votre formule. Des heures en plus si besoin.</p>
-            </li>
-            <li class="v-borne">
-                <span class="v-borne__pierre" aria-hidden="true"><span class="v-borne__tete">5</span></span>
-                <h3>Examen</h3>
-                <p>L'auto-école vous présente à l'examen de conduite quand votre moniteur vous juge prêt.</p>
-            </li>
-        </ol>
-    </div>
-</section>
-
-{# ---------- Paiement ---------- #}
-<section class="v-section" id="paiement">
-    <div class="v-conteneur v-deux-colonnes">
-        <div>
-            <h2 class="v-titre">Payer en plusieurs fois</h2>
-            <p class="v-intro">Vous pouvez régler votre formule en un seul paiement ou en plusieurs versements, selon l'échéancier convenu avec l'agence. Chaque versement vous donne un reçu numéroté, et l'agence vous indique à tout moment ce qu'il reste à payer.</p>
+            {# Diapo 3 : horaires adaptés, panneau de direction vers l'agence #}
+            <div class="v-diapo" data-carrousel-target="diapo" role="group" aria-roledescription="diapositive" aria-label="3 sur 3" aria-hidden="true">
+                <div>
+                    <h2 class="v-bandeau__titre"><span>Étudiant ou</span><span>salarié ?</span></h2>
+                    <p class="v-bandeau__texte">Les horaires de code et de conduite sont adaptés aux étudiants et aux travailleurs : on les fixe avec vous à l'inscription, selon votre emploi du temps.</p>
+                    <div class="v-actions">
+                        <a class="v-bouton v-bouton--jaune" href="{{ path('app_preinscription') }}"><i class="bi bi-pencil-square" aria-hidden="true"></i> Inscription en ligne</a>
+                        {% if lienTel %}
+                            <a class="v-bouton v-bouton--contour" href="tel:{{ lienTel }}"><i class="bi bi-telephone" aria-hidden="true"></i> Appeler l'agence</a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="v-direction" aria-hidden="true">
+                    <div class="v-direction__panneau">
+                        <span class="v-direction__lieu">{{ principale and principale.adresse ? principale.adresse : ecole.nom }}</span>
+                        <i class="bi bi-arrow-right v-direction__fleche"></i>
+                    </div>
+                    <div class="v-direction__panneau v-direction__panneau--jaune">
+                        <span class="v-direction__lieu">{{ ecole.nom }}</span>
+                        {% if principale and principale.telephone %}<span class="v-direction__tel">{{ principale.telephone }}</span>{% endif %}
+                    </div>
+                    <span class="v-direction__mat"></span>
+                </div>
+            </div>
         </div>
-        <ul class="v-modes">
-            {% set icones = {especes: 'cash', mobile_money: 'phone', virement: 'bank', cheque: 'pen'} %}
-            {% for m in modes %}
-                <li><i class="bi bi-{{ icones[m.value] ?? 'wallet2' }}" aria-hidden="true"></i> {{ m.label }}</li>
+
+        <div class="v-slider__commandes">
+            <button type="button" class="v-slider__bouton" data-action="carrousel#precedente" aria-label="Diapositive précédente"><i class="bi bi-chevron-left" aria-hidden="true"></i></button>
+            <div class="v-slider__points">
+                {% for i in 0..2 %}
+                    <button type="button" class="v-slider__point" data-carrousel-target="point" data-index="{{ i }}" data-action="carrousel#aller"
+                            aria-label="Afficher la diapositive {{ i + 1 }}" aria-current="{{ i == 0 ? 'true' : 'false' }}"></button>
+                {% endfor %}
+            </div>
+            <button type="button" class="v-slider__bouton" data-action="carrousel#suivante" aria-label="Diapositive suivante"><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+            <button type="button" class="v-slider__bouton" data-carrousel-target="pause" data-action="carrousel#basculerPause" aria-label="Mettre le défilement en pause"><i class="bi bi-pause-fill" aria-hidden="true"></i></button>
+        </div>
+    </div>
+
+    {% include 'public/_chaussee.html.twig' %}
+</section>
+
+{# ---------- Atouts (repris de l'affiche de l'école) ---------- #}
+<section class="v-section" id="atouts">
+    <div class="v-conteneur">
+        <h2 class="v-titre">Pourquoi choisir la {{ ecole.nom }}</h2>
+        <p class="v-intro">Une formation complète, du code de la route jusqu'au permis, pensée pour s'organiser avec vos cours ou votre travail.</p>
+        <ul class="v-atouts">
+            <li class="v-atout">
+                <i class="bi bi-card-checklist" aria-hidden="true"></i>
+                <h3>Toutes catégories de permis</h3>
+                <p>Moto, voiture, poids lourd et transport en commun : permis {{ codes|join(', ') }}.</p>
+            </li>
+            <li class="v-atout">
+                <i class="bi bi-signpost-split" aria-hidden="true"></i>
+                <h3>Code et conduite pratique</h3>
+                <p>Cours de code de la route en salle, puis leçons de conduite sur nos véhicules.</p>
+            </li>
+            <li class="v-atout">
+                <i class="bi bi-clock" aria-hidden="true"></i>
+                <h3>Horaires adaptés</h3>
+                <p>Des créneaux qui s'organisent avec les cours des étudiants et les horaires des travailleurs.</p>
+            </li>
+            <li class="v-atout">
+                <i class="bi bi-person-check" aria-hidden="true"></i>
+                <h3>Moniteurs qualifiés</h3>
+                <p>Des moniteurs qualifiés et expérimentés vous accompagnent à chaque leçon.</p>
+            </li>
+            <li class="v-atout">
+                <i class="bi bi-shield-check" aria-hidden="true"></i>
+                <h3>Sécurité routière</h3>
+                <p>Une sensibilisation à la sécurité routière pour une conduite responsable, au-delà de l'examen.</p>
+            </li>
+            <li class="v-atout">
+                <i class="bi bi-flag" aria-hidden="true"></i>
+                <h3>Jusqu'à l'obtention du permis</h3>
+                <p>Nous suivons votre dossier et vous accompagnons jusqu'à ce que vous ayez votre permis.</p>
+            </li>
+        </ul>
+    </div>
+</section>
+
+{# ---------- Aperçu des formations ---------- #}
+<section class="v-section v-section--fond">
+    <div class="v-conteneur">
+        <div class="v-titre-ligne">
+            <h2 class="v-titre">Nos formations</h2>
+            <a class="v-lien-action" href="{{ path('app_formations') }}">Voir tous les tarifs</a>
+        </div>
+        <ul class="v-apercu">
+            {% for c in categories %}
+                {% set liste = forfaits[c.id] ?? [] %}
+                <li>
+                    <a href="{{ path('app_formations') }}#permis-{{ c.code|lower }}">
+                        <span class="v-plaque" aria-hidden="true">{{ c.code }}</span>
+                        <span class="v-apercu__titre">Permis {{ c.code }}</span>
+                        <span class="v-apercu__libelle">{{ c.libelle }} · dès {{ c.ageMinimum }} ans</span>
+                        <span class="v-apercu__prix">{{ liste is empty ? 'Tarif sur demande' : 'À partir de ' ~ min(liste|map(f => f.prix))|fcfa }}</span>
+                    </a>
+                </li>
             {% endfor %}
         </ul>
     </div>
 </section>
 
-{# ---------- Agences ---------- #}
-<section class="v-section v-section--beton" id="agences">
-    <div class="v-conteneur">
-        <h2 class="v-titre">{{ agences|length > 1 ? 'Nos agences' : 'Nous trouver' }}</h2>
-        <div class="v-agences">
-            {% for a in agences %}
-                <div class="v-agence">
-                    <h3>{{ a.nom }}</h3>
-                    <p>{{ a.adresse }}{% if a.ville %}<br>{{ a.ville }}{% endif %}</p>
-                    <p class="v-agence__liens">
-                        {% if a.telephone %}<a href="tel:{{ a.telephone|tel_lien }}"><i class="bi bi-telephone" aria-hidden="true"></i> {{ a.telephone }}</a>{% endif %}
-                        {% if a.email %}<a href="mailto:{{ a.email }}"><i class="bi bi-envelope" aria-hidden="true"></i> {{ a.email }}</a>{% endif %}
-                        <a href="https://www.google.com/maps/search/?api=1&amp;query={{ (a.adresse ~ ' ' ~ a.ville ~ ' Côte d\'Ivoire')|url_encode }}" target="_blank" rel="noopener"><i class="bi bi-signpost-2" aria-hidden="true"></i> Itinéraire</a>
-                    </p>
-                </div>
-            {% endfor %}
-        </div>
-    </div>
-</section>
-
-{# ---------- Questions fréquentes ---------- #}
-<section class="v-section" id="questions">
-    <div class="v-conteneur v-etroit">
-        <h2 class="v-titre">Questions fréquentes</h2>
-        <details class="v-question">
-            <summary>À partir de quel âge peut-on passer le permis ?</summary>
-            <ul>{% for c in categories %}<li>Permis {{ c.code }} ({{ c.libelle|lower }}) : {{ c.ageMinimum }} ans</li>{% endfor %}</ul>
-        </details>
-        <details class="v-question">
-            <summary>Quels documents faut-il apporter ?</summary>
-            <p>{{ pieces|map(p => p.label)|join(', ') }}. Les copies sont conservées dans votre dossier à l'agence.</p>
-        </details>
-        <details class="v-question">
-            <summary>Peut-on payer en plusieurs fois ?</summary>
-            <p>Oui. Vous versez un premier montant à l'inscription, puis le reste selon l'échéancier convenu avec l'agence, en {{ modes|map(m => m.label|lower)|join(', ') }}.</p>
-        </details>
-        {% if heuresSup is not empty %}
-        <details class="v-question">
-            <summary>Et si j'ai besoin de plus d'heures de conduite ?</summary>
-            <p>Vous pouvez ajouter des heures à tout moment. Elles sont facturées à l'heure, à partir de {{ min(heuresSup)|fcfa }} selon la formule choisie (voir la colonne « Heure en plus » des tarifs).</p>
-        </details>
-        {% endif %}
-        <details class="v-question">
-            <summary>La préinscription en ligne m'engage-t-elle ?</summary>
-            <p>Non. Elle sert à être rappelé par l'agence. Votre inscription n'est définitive qu'une fois votre formule choisie et votre dossier déposé.</p>
-        </details>
-    </div>
-</section>
-
-{# ---------- Appel à l'action ---------- #}
-<section class="v-appel">
-    <div class="v-conteneur v-appel__ligne">
-        <p class="v-appel__texte">Laissez vos coordonnées en deux minutes : l'agence vous rappelle pour fixer votre rendez-vous d'inscription.</p>
-        <a class="v-bouton v-bouton--orange" href="{{ path('app_preinscription') }}">Me préinscrire en ligne</a>
-    </div>
-</section>
+{% include 'public/_appel.html.twig' %}
 {% endblock %}
