@@ -31,9 +31,9 @@ class PreinscriptionController extends AbstractController
         if ($request->isMethod('GET')) {
             if ($id = $request->query->getInt('forfait')) {
                 $forfait = $forfaits->qbActifs($agence)->andWhere('f.id = :id')->setParameter('id', $id)->getQuery()->getOneOrNullResult();
-                $prospect->setForfait($forfait)->setCategoriePermis($forfait?->getCategoriePermis());
+                $prospect->setForfait($forfait)->addCategoriePermis($forfait?->getCategoriePermis());
             } elseif ($code = $request->query->getString('categorie')) {
-                $prospect->setCategoriePermis($categories->findOneBy(['code' => $code, 'actif' => true]));
+                $prospect->addCategoriePermis($categories->findOneBy(['code' => $code, 'actif' => true]));
             }
         }
 
@@ -49,9 +49,6 @@ class PreinscriptionController extends AbstractController
             }
 
             if ($form->isValid()) {
-                if ($prospect->getForfait() && !$prospect->getCategoriePermis()) {
-                    $prospect->setCategoriePermis($prospect->getForfait()->getCategoriePermis());
-                }
                 $prospect->ajouterNote('Préinscription en ligne.'.(($m = trim((string) $form->get('message')->getData())) ? ' Message : '.$m : ''));
                 $em->persist($prospect);
                 $em->flush();

@@ -19,6 +19,8 @@ use Symfony\Component\Form\Extension\Core\Type\TelType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\NotNull;
 
@@ -34,9 +36,11 @@ class ProspectType extends AbstractType
             ->add('prenom', TextType::class, ['label' => 'Prénoms'])
             ->add('telephone', TelType::class, ['label' => 'Téléphone'])
             ->add('email', EmailType::class, ['label' => 'E-mail', 'required' => false])
-            ->add('categoriePermis', EntityType::class, [
-                'label' => 'Catégorie souhaitée', 'class' => CategoriePermis::class, 'required' => false,
-                'query_builder' => fn (CategoriePermisRepository $r) => $r->qbActives(), 'placeholder' => '— Non précisée —',
+            ->add('categoriesPermis', EntityType::class, [
+                'label' => 'Permis souhaité(s)', 'class' => CategoriePermis::class, 'required' => false,
+                'query_builder' => fn (CategoriePermisRepository $r) => $r->qbActives(),
+                'multiple' => true, 'expanded' => true,
+                'choice_label' => fn (CategoriePermis $c) => $c->getCode().' – '.$c->getLibelle(),
             ])
             ->add('forfait', EntityType::class, [
                 'label' => 'Forfait souhaité', 'class' => Forfait::class, 'required' => false,
@@ -56,6 +60,14 @@ class ProspectType extends AbstractType
             ])
             ->add('dateRappel', DateType::class, ['label' => 'Date de rappel', 'required' => false, 'widget' => 'single_text', 'input' => 'datetime_immutable'])
             ->add('nouvelleNote', TextareaType::class, ['label' => 'Ajouter une note', 'mapped' => false, 'required' => false, 'attr' => ['rows' => 3]]);
+
+        // Une formule choisie sans permis coché : on coche le permis de la formule.
+        $builder->addEventListener(FormEvents::SUBMIT, static function (FormEvent $event): void {
+            $prospect = $event->getData();
+            if ($prospect instanceof Prospect && $prospect->getForfait() && $prospect->getCategoriesPermis()->isEmpty()) {
+                $prospect->addCategoriePermis($prospect->getForfait()->getCategoriePermis());
+            }
+        });
 
         if ($options['choix_agence']) {
             $builder->add('agence', EntityType::class, ['label' => 'Agence', 'class' => Agence::class]);

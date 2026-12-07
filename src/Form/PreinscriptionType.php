@@ -16,10 +16,12 @@ use Symfony\Component\Form\Extension\Core\Type\TelType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormEvent;
+use Symfony\Component\Form\FormEvents;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Validator\Constraints\Count;
 use Symfony\Component\Validator\Constraints\IsTrue;
 use Symfony\Component\Validator\Constraints\Length;
-use Symfony\Component\Validator\Constraints\NotNull;
 
 /**
  * Formulaire public de préinscription (sans connexion).
@@ -39,11 +41,15 @@ class PreinscriptionType extends AbstractType
             ->add('prenom', TextType::class, ['label' => 'Prénoms', 'attr' => ['autocomplete' => 'given-name']])
             ->add('telephone', TelType::class, ['label' => 'Téléphone (WhatsApp de préférence)', 'attr' => ['autocomplete' => 'tel', 'placeholder' => '+225 07 00 00 00 00']])
             ->add('email', EmailType::class, ['label' => 'E-mail', 'required' => false, 'attr' => ['autocomplete' => 'email']])
-            ->add('categoriePermis', EntityType::class, [
-                'label' => 'Permis souhaité', 'class' => CategoriePermis::class,
+            ->add('categoriesPermis', EntityType::class, [
+                'label' => 'Permis souhaité(s)', 'class' => CategoriePermis::class,
                 'query_builder' => fn (CategoriePermisRepository $r) => $r->qbActives(),
-                'placeholder' => '— Choisir —',
-                'constraints' => [new NotNull(message: 'Choisissez le permis souhaité.')],
+                'multiple' => true, 'expanded' => true,
+                'choice_label' => fn (CategoriePermis $c) => 'Permis '.$c->getCode().' – '.$c->getLibelle(),
+                'help' => 'Cochez un ou plusieurs permis.',
+                'attr' => ['class' => 'v-cases'],
+                'label_attr' => ['class' => 'required'],
+                'constraints' => [new Count(min: 1, minMessage: 'Cochez au moins un permis.')],
             ])
             ->add('forfait', EntityType::class, [
                 'label' => 'Formule qui vous intéresse', 'class' => Forfait::class, 'required' => false,
@@ -66,6 +72,14 @@ class PreinscriptionType extends AbstractType
                 'attr' => ['autocomplete' => 'off', 'tabindex' => '-1'],
                 'row_attr' => ['class' => 'champ-piege', 'aria-hidden' => 'true'],
             ]);
+
+        // Une formule choisie sans permis coché : on coche le permis de la formule (avant la validation).
+        $builder->addEventListener(FormEvents::SUBMIT, static function (FormEvent $event): void {
+            $prospect = $event->getData();
+            if ($prospect instanceof Prospect && $prospect->getForfait() && $prospect->getCategoriesPermis()->isEmpty()) {
+                $prospect->addCategoriePermis($prospect->getForfait()->getCategoriePermis());
+            }
+        });
     }
 
     public function configureOptions(OptionsResolver $resolver): void

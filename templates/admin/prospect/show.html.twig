@@ -31,7 +31,7 @@
             <dl class="row mb-0">
                 <dt class="col-5">Téléphone</dt><dd class="col-7"><a href="tel:{{ prospect.telephone|replace({' ': ''}) }}">{{ prospect.telephone }}</a></dd>
                 <dt class="col-5">E-mail</dt><dd class="col-7">{{ prospect.email ?: '—' }}</dd>
-                <dt class="col-5">Permis souhaité</dt><dd class="col-7">{{ prospect.categoriePermis ?: '—' }}</dd>
+                <dt class="col-5">Permis souhaité(s)</dt><dd class="col-7">{{ prospect.categoriesPermis is empty ? '—' : prospect.categoriesPermis|map(c => c.code ~ ' – ' ~ c.libelle)|join(', ') }}</dd>
                 <dt class="col-5">Forfait souhaité</dt><dd class="col-7">{{ prospect.forfait ? prospect.forfait.libelle : '—' }}</dd>
                 <dt class="col-5">Date de rappel</dt><dd class="col-7">{{ prospect.dateRappel ? prospect.dateRappel|date('d/m/Y') : '—' }}</dd>
                 <dt class="col-5">Agence</dt><dd class="col-7">{{ prospect.agence.nom }}</dd>

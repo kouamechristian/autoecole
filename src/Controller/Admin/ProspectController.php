@@ -142,9 +142,6 @@ class ProspectController extends AbstractController
         ]);
         $form->handleRequest($request);
         if ($form->isSubmitted() && $form->isValid()) {
-            if ($prospect->getForfait() && !$prospect->getCategoriePermis()) {
-                $prospect->setCategoriePermis($prospect->getForfait()->getCategoriePermis());
-            }
             $prospect->ajouterNote((string) $form->get('nouvelleNote')->getData(), $this->utilisateur());
             $this->em->persist($prospect);
             $this->em->flush();

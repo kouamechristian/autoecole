@@ -76,7 +76,7 @@ class EleveController extends AbstractController
             }
             $eleve->setAgence($prospect->getAgence())->setNom($prospect->getNom())->setPrenom($prospect->getPrenom())
                 ->setTelephone($prospect->getTelephone())->setEmail($prospect->getEmail())
-                ->setCategoriePermis($prospect->getCategoriePermis() ?? $prospect->getForfait()?->getCategoriePermis());
+                ->setCategoriePermis($prospect->getCategoriePrincipale());
         }
 
         $form = $this->createForm(EleveType::class, $eleve, ['choix_agence' => $this->contexte->estSuperAdmin() && !$prospect]);

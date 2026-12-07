@@ -26,7 +26,7 @@ class ProspectRepository extends ServiceEntityRepository
     public function rechercher(?Agence $agence, ?string $q, ?StatutProspect $statut, ?SourceProspect $source, bool $rappelsDus, int $page): Paginator
     {
         $qb = $this->createQueryBuilder('p')
-            ->leftJoin('p.categoriePermis', 'c')->addSelect('c')
+            ->leftJoin('p.categoriesPermis', 'c')->addSelect('c')
             ->leftJoin('p.forfait', 'f')->addSelect('f')
             ->join('p.agence', 'a')->addSelect('a')
             ->orderBy('p.createdAt', 'DESC');
@@ -53,7 +53,7 @@ class ProspectRepository extends ServiceEntityRepository
 
         $qb->setFirstResult((max(1, $page) - 1) * self::PAR_PAGE)->setMaxResults(self::PAR_PAGE);
 
-        return new Paginator($qb, fetchJoinCollection: false);
+        return new Paginator($qb, fetchJoinCollection: true);
     }
 
     /** @return array<string, int> nombre de prospects par statut */

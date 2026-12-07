@@ -215,7 +215,7 @@ class DonneesDemoCommand extends Command
                 continue;
             }
             $this->em->persist((new Prospect())->setAgence($agence)->setNom($nom)->setPrenom($prenom)->setTelephone($tel)
-                ->setEmail($email)->setCategoriePermis($categories[$cat])->setSource($source)->setStatut($statut)
+                ->setEmail($email)->addCategoriePermis($categories[$cat])->setSource($source)->setStatut($statut)
                 ->setDateRappel($rappel ? new \DateTimeImmutable($rappel) : null)->ajouterNote($note));
             $this->io->writeln('+ Prospect '.$nom.' '.$prenom);
         }

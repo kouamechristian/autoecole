@@ -5,6 +5,8 @@ namespace App\Entity;
 use App\Enum\SourceProspect;
 use App\Enum\StatutProspect;
 use App\Repository\ProspectRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -46,9 +48,15 @@ class Prospect
     #[Assert\Length(max: 180)]
     private ?string $email = null;
 
-    #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
-    private ?CategoriePermis $categoriePermis = null;
+    /**
+     * Permis souhaités (un prospect peut en viser plusieurs, ex. A et B).
+     *
+     * @var Collection<int, CategoriePermis>
+     */
+    #[ORM\ManyToMany(targetEntity: CategoriePermis::class)]
+    #[ORM\JoinTable(name: 'prospect_categorie_permis')]
+    #[ORM\OrderBy(['code' => 'ASC'])]
+    private Collection $categoriesPermis;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
@@ -85,6 +93,7 @@ class Prospect
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
+        $this->categoriesPermis = new ArrayCollection();
     }
 
     #[ORM\PreUpdate]
@@ -136,8 +145,48 @@ class Prospect
     public function getEmail(): ?string { return $this->email; }
     public function setEmail(?string $email): static { $this->email = $email; return $this; }
 
-    public function getCategoriePermis(): ?CategoriePermis { return $this->categoriePermis; }
-    public function setCategoriePermis(?CategoriePermis $categoriePermis): static { $this->categoriePermis = $categoriePermis; return $this; }
+    /** @return Collection<int, CategoriePermis> */
+    public function getCategoriesPermis(): Collection { return $this->categoriesPermis; }
+
+    public function addCategoriePermis(?CategoriePermis $categorie): static
+    {
+        if (null !== $categorie && !$this->categoriesPermis->contains($categorie)) {
+            $this->categoriesPermis->add($categorie);
+        }
+
+        return $this;
+    }
+
+    public function removeCategoriePermis(CategoriePermis $categorie): static
+    {
+        $this->categoriesPermis->removeElement($categorie);
+
+        return $this;
+    }
+
+    /** Codes des permis souhaités, ex. « A, B » (chaîne vide si aucun). */
+    public function getCodesPermis(): string
+    {
+        $codes = $this->categoriesPermis->map(fn (CategoriePermis $c) => $c->getCode())->toArray();
+        sort($codes);
+
+        return implode(', ', $codes);
+    }
+
+    /**
+     * Catégorie à reporter sur la fiche élève lors de la conversion : celle du forfait choisi,
+     * sinon le premier permis souhaité (ordre alphabétique des codes).
+     */
+    public function getCategoriePrincipale(): ?CategoriePermis
+    {
+        if ($this->forfait) {
+            return $this->forfait->getCategoriePermis();
+        }
+        $categories = $this->categoriesPermis->toArray();
+        usort($categories, fn (CategoriePermis $a, CategoriePermis $b) => strcmp((string) $a->getCode(), (string) $b->getCode()));
+
+        return $categories[0] ?? null;
+    }
 
     public function getForfait(): ?Forfait { return $this->forfait; }
     public function setForfait(?Forfait $forfait): static { $this->forfait = $forfait; return $this; }
