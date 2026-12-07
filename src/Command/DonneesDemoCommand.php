@@ -4,11 +4,16 @@ namespace App\Command;
 
 use App\Entity\Agence;
 use App\Entity\CategoriePermis;
+use App\Entity\Eleve;
 use App\Entity\Forfait;
+use App\Entity\Inscription;
 use App\Entity\Remise;
 use App\Entity\Utilisateur;
+use App\Enum\Sexe;
+use App\Enum\StatutParcours;
 use App\Enum\TypeRemise;
 use App\Repository\AgenceRepository;
+use App\Service\MatriculeGenerateur;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -36,6 +41,7 @@ class DonneesDemoCommand extends Command
         private readonly EntityManagerInterface $em,
         private readonly AgenceRepository $agences,
         private readonly UserPasswordHasherInterface $hasher,
+        private readonly MatriculeGenerateur $matricules,
     ) {
         parent::__construct();
     }
@@ -50,6 +56,7 @@ class DonneesDemoCommand extends Command
         $this->remises();
         $this->utilisateurs($agence);
         $this->em->flush();
+        $this->eleves($agence, $categories);
 
         $this->io->success('Données de démonstration à jour.');
 
@@ -153,6 +160,34 @@ class DonneesDemoCommand extends Command
             $u->setPassword($this->hasher->hashPassword($u, self::MOT_DE_PASSE_DEMO));
             $this->em->persist($u);
             $this->io->writeln('+ Compte '.$email);
+        }
+    }
+
+    /** @param array<string, CategoriePermis> $categories */
+    private function eleves(Agence $agence, array $categories): void
+    {
+        $donnees = [
+            ["N'GUESSAN", 'Koffi Jean-Marc', Sexe::M, '2001-03-14', 'Bouaké', '+225 07 08 11 22 33', 'B', StatutParcours::FORMATION_CODE, 'Permis B – Essentiel'],
+            ['DIALLO', 'Aminata', Sexe::F, '1998-11-02', 'Abidjan', '+225 05 44 55 66 77', 'B', StatutParcours::FORMATION_CONDUITE, 'Permis B – Confort'],
+            ['YAO', 'Akissi Marie', Sexe::F, '2005-07-21', 'Yamoussoukro', '+225 01 02 03 04 05', 'A', StatutParcours::INSCRIT, null],
+        ];
+        $repo = $this->em->getRepository(Eleve::class);
+        $forfaits = $this->em->getRepository(Forfait::class);
+        foreach ($donnees as [$nom, $prenom, $sexe, $naissance, $lieu, $tel, $cat, $statut, $forfait]) {
+            if ($repo->findOneBy(['telephone' => $tel])) {
+                continue;
+            }
+            $eleve = (new Eleve())->setAgence($agence)->setNom($nom)->setPrenom($prenom)->setSexe($sexe)
+                ->setDateNaissance(new \DateTimeImmutable($naissance))->setLieuNaissance($lieu)->setTelephone($tel)
+                ->setAdresse('Abidjan')->setTypePiece('CNI')->setNumeroPiece('CI'.random_int(100000000, 999999999))
+                ->setCategoriePermis($categories[$cat])->setStatutParcours($statut);
+            $eleve->setMatricule($this->matricules->generer($agence));
+            $this->em->persist($eleve);
+            if ($forfait && $f = $forfaits->findOneBy(['libelle' => $forfait])) {
+                $this->em->persist((new Inscription())->setEleve($eleve)->setAgence($agence)->appliquerForfait($f, null, true));
+            }
+            $this->em->flush();
+            $this->io->writeln('+ Élève '.$eleve->getMatricule().' '.$eleve->getNomComplet());
         }
     }
 }

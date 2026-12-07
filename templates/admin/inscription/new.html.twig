@@ -1,0 +1,59 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Nouvelle inscription{% endblock %}
+
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Nouvelle inscription – {{ eleve.nomComplet }}</h1>
+    <a href="{{ path('admin_eleve_show', {id: eleve.id}) }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Retour</a>
+</div>
+<p class="text-muted">Matricule {{ eleve.matricule }} · Catégorie {{ eleve.categoriePermis ?: 'non renseignée' }}</p>
+
+<div class="row">
+    <div class="col-lg-7">
+        <div class="card"><div class="card-body">
+            {{ form_start(form, {attr: {id: 'form-inscription'}}) }}
+                {{ form_row(form.forfait) }}
+                {{ form_row(form.remise) }}
+                {{ form_row(form.dateInscription) }}
+                <button class="btn btn-success"><i class="bi bi-check-lg"></i> Enregistrer l'inscription</button>
+            {{ form_end(form) }}
+        </div></div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card bg-light"><div class="card-body">
+            <h2 class="h6">Récapitulatif</h2>
+            <dl class="row mb-0">
+                <dt class="col-7">Prix du forfait</dt><dd class="col-5 text-end" id="recap-prix">—</dd>
+                <dt class="col-7">Remise</dt><dd class="col-5 text-end" id="recap-remise">—</dd>
+                <dt class="col-7 fs-5">Prix final</dt><dd class="col-5 text-end fs-5 fw-bold text-success" id="recap-final">—</dd>
+            </dl>
+            <p class="small text-muted mb-0 mt-2">Les heures de code et de conduite restantes sont initialisées à partir du forfait.</p>
+        </div></div>
+    </div>
+</div>
+
+<script>
+    (() => {
+        const forfait = document.getElementById('{{ form.forfait.vars.id }}');
+        const remise = document.getElementById('{{ form.remise.vars.id }}');
+        const fcfa = n => new Intl.NumberFormat('fr-FR').format(n) + ' FCFA';
+        const maj = () => {
+            const prix = parseInt(forfait.selectedOptions[0]?.dataset.prix || '0', 10);
+            const o = remise.selectedOptions[0];
+            let r = 0;
+            if (o && o.dataset.type) {
+                const v = parseInt(o.dataset.valeur, 10);
+                r = o.dataset.type === 'pourcentage' ? Math.round(prix * v / 100) : v;
+                r = Math.min(r, prix);
+            }
+            document.getElementById('recap-prix').textContent = prix ? fcfa(prix) : '—';
+            document.getElementById('recap-remise').textContent = r ? '- ' + fcfa(r) : '—';
+            document.getElementById('recap-final').textContent = prix ? fcfa(prix - r) : '—';
+        };
+        forfait.addEventListener('change', maj);
+        remise.addEventListener('change', maj);
+        maj();
+    })();
+</script>
+{% endblock %}
