@@ -1,23 +1,23 @@
-{% extends 'base.html.twig' %}
+{% extends 'admin/layout.html.twig' %}
 
 {% block title %}Tableau de bord{% endblock %}
 
-{% block body %}
-<header class="entete">
-    <strong>Gestion auto-école</strong>
-    <span>
-        {{ utilisateur.nomComplet }} ·
-        <a href="{{ path('app_logout') }}">Déconnexion</a>
-    </span>
-</header>
-
-<main class="contenu">
-    <div class="carte">
-        <h1>Bienvenue, {{ utilisateur.prenom }}</h1>
-        <p>
-            Rôle : <strong>{{ utilisateur.rolePrincipalLibelle }}</strong> –
-            Agence : <strong>{{ utilisateur.agence ? utilisateur.agence.nom : 'Toutes les agences' }}</strong>
-        </p>
-    </div>
-</main>
+{% block contenu %}
+<h1 class="h3">Bienvenue, {{ utilisateur.prenom }}</h1>
+<p class="text-muted">
+    Rôle : <strong>{{ utilisateur.rolePrincipalLibelle }}</strong> –
+    Agence : <strong>{{ utilisateur.agence ? utilisateur.agence.nom : 'Toutes les agences' }}</strong>
+</p>
+{% if stats is defined %}
+<div class="row g-3">
+    {% for libelle, valeur in stats %}
+        <div class="col-6 col-md-3">
+            <div class="card"><div class="card-body">
+                <div class="text-muted small">{{ libelle }}</div>
+                <div class="fs-3 fw-bold">{{ valeur }}</div>
+            </div></div>
+        </div>
+    {% endfor %}
+</div>
+{% endif %}
 {% endblock %}

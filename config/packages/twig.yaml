@@ -1,5 +1,13 @@
 twig:
     file_name_pattern: '*.twig'
+    form_themes: ['bootstrap_5_layout.html.twig']
+    date:
+        timezone: 'Africa/Abidjan'
+        format: 'd/m/Y H:i'
+    number_format:
+        decimals: 0
+        decimal_point: ','
+        thousands_separator: ' '
 
 when@test:
     twig:

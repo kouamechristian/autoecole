@@ -1,0 +1,158 @@
+<?php
+
+namespace App\Command;
+
+use App\Entity\Agence;
+use App\Entity\CategoriePermis;
+use App\Entity\Forfait;
+use App\Entity\Remise;
+use App\Entity\Utilisateur;
+use App\Enum\TypeRemise;
+use App\Repository\AgenceRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Style\SymfonyStyle;
+use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+
+/**
+ * Données de démonstration idempotentes : peut être relancée sans créer de doublons.
+ * Les tarifs et âges sont des hypothèses (voir docs/hypotheses.md).
+ */
+#[AsCommand(
+    name: 'app:donnees-demo',
+    description: 'Charge les données de démonstration (catégories, forfaits, remises, comptes, élèves, prospects) sans doublons.',
+)]
+class DonneesDemoCommand extends Command
+{
+    /** Mot de passe des comptes de démonstration (voir docs/comptes-demo.md). */
+    public const MOT_DE_PASSE_DEMO = 'Demo@2026';
+
+    private SymfonyStyle $io;
+
+    public function __construct(
+        private readonly EntityManagerInterface $em,
+        private readonly AgenceRepository $agences,
+        private readonly UserPasswordHasherInterface $hasher,
+    ) {
+        parent::__construct();
+    }
+
+    protected function execute(InputInterface $input, OutputInterface $output): int
+    {
+        $this->io = new SymfonyStyle($input, $output);
+
+        $agence = $this->agence();
+        $categories = $this->categories();
+        $this->forfaits($categories);
+        $this->remises();
+        $this->utilisateurs($agence);
+        $this->em->flush();
+
+        $this->io->success('Données de démonstration à jour.');
+
+        return Command::SUCCESS;
+    }
+
+    private function agence(): Agence
+    {
+        $agence = $this->agences->findOneBy(['code' => 'AG01']);
+        if (!$agence) {
+            $agence = (new Agence())->setNom('Agence principale')->setCode('AG01')->setVille('Abidjan');
+            $this->em->persist($agence);
+            $this->io->writeln('+ Agence AG01');
+        }
+        if (!$agence->getTelephone()) {
+            $agence->setTelephone('+225 27 22 00 00 00')->setAdresse('Cocody, Boulevard Latrille');
+        }
+
+        return $agence;
+    }
+
+    /** @return array<string, CategoriePermis> */
+    private function categories(): array
+    {
+        // Hypothèse : âges minimaux à confirmer avec la réglementation ivoirienne.
+        $donnees = [
+            'A' => ['Motocyclettes', 18, 'Deux-roues motorisés. Âge minimum supposé : 18 ans (hypothèse).'],
+            'B' => ['Véhicules légers', 18, 'Voitures de tourisme jusqu\'à 3,5 t et 8 places assises en plus du conducteur.'],
+            'C' => ['Poids lourds', 21, 'Véhicules de transport de marchandises de plus de 3,5 t. Permis B requis.'],
+            'D' => ['Transport en commun', 21, 'Véhicules de transport de personnes de plus de 8 places. Permis B requis.'],
+        ];
+        $repo = $this->em->getRepository(CategoriePermis::class);
+        $resultat = [];
+        foreach ($donnees as $code => [$libelle, $age, $conditions]) {
+            $cat = $repo->findOneBy(['code' => $code]);
+            if (!$cat) {
+                $cat = (new CategoriePermis())->setCode($code)->setLibelle($libelle)->setAgeMinimum($age)->setConditions($conditions);
+                $this->em->persist($cat);
+                $this->io->writeln('+ Catégorie '.$code);
+            }
+            $resultat[$code] = $cat;
+        }
+
+        return $resultat;
+    }
+
+    /** @param array<string, CategoriePermis> $categories */
+    private function forfaits(array $categories): void
+    {
+        // Hypothèse : tarifs indicatifs du marché abidjanais (FCFA).
+        $donnees = [
+            ['Permis B – Essentiel', 'B', 150000, 20, 15, 7000, 'Formule de base : code + 15 h de conduite.'],
+            ['Permis B – Confort', 'B', 200000, 25, 20, 7000, 'Code illimité en salle + 20 h de conduite.'],
+            ['Permis B – Accéléré', 'B', 260000, 25, 25, 8000, 'Formation intensive, créneaux prioritaires.'],
+            ['Permis A – Moto', 'A', 100000, 20, 10, 5000, null],
+        ];
+        $repo = $this->em->getRepository(Forfait::class);
+        foreach ($donnees as [$libelle, $code, $prix, $hCode, $hConduite, $prixSup, $desc]) {
+            if ($repo->findOneBy(['libelle' => $libelle])) {
+                continue;
+            }
+            $this->em->persist((new Forfait())
+                ->setLibelle($libelle)->setCategoriePermis($categories[$code])->setPrix($prix)
+                ->setNbHeuresCode($hCode)->setNbHeuresConduite($hConduite)->setPrixHeureSupConduite($prixSup)
+                ->setDescription($desc));
+            $this->io->writeln('+ Forfait '.$libelle);
+        }
+    }
+
+    private function remises(): void
+    {
+        $donnees = [
+            ['Réduction étudiants', TypeRemise::POURCENTAGE, 10, null, null],
+            ['Parrainage', TypeRemise::MONTANT, 15000, null, null],
+            ['Promo rentrée', TypeRemise::POURCENTAGE, 15, new \DateTimeImmutable('first day of september this year'), new \DateTimeImmutable('last day of october this year')],
+        ];
+        $repo = $this->em->getRepository(Remise::class);
+        foreach ($donnees as [$libelle, $type, $valeur, $debut, $fin]) {
+            if ($repo->findOneBy(['libelle' => $libelle])) {
+                continue;
+            }
+            $this->em->persist((new Remise())->setLibelle($libelle)->setType($type)->setValeur($valeur)->setDateDebut($debut)->setDateFin($fin));
+            $this->io->writeln('+ Remise '.$libelle);
+        }
+    }
+
+    private function utilisateurs(Agence $agence): void
+    {
+        $comptes = [
+            ['gerant@autoecole.local', 'KOUASSI', 'Aya', Utilisateur::ROLE_GERANT],
+            ['secretaire@autoecole.local', 'TRAORE', 'Mariam', Utilisateur::ROLE_SECRETAIRE],
+            ['moniteur@autoecole.local', 'KONAN', 'Yao', Utilisateur::ROLE_MONITEUR],
+            ['comptable@autoecole.local', 'BAMBA', 'Seydou', Utilisateur::ROLE_COMPTABLE],
+        ];
+        $repo = $this->em->getRepository(Utilisateur::class);
+        foreach ($comptes as [$email, $nom, $prenom, $role]) {
+            if ($repo->findOneBy(['email' => $email])) {
+                continue;
+            }
+            $u = (new Utilisateur())->setEmail($email)->setNom($nom)->setPrenom($prenom)->setRoles([$role])->setAgence($agence);
+            $u->setPassword($this->hasher->hashPassword($u, self::MOT_DE_PASSE_DEMO));
+            $this->em->persist($u);
+            $this->io->writeln('+ Compte '.$email);
+        }
+    }
+}

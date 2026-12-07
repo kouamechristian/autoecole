@@ -40,8 +40,8 @@ a { color: var(--primaire); }
 .connexion { max-width: 380px; margin: 4rem auto; }
 .connexion h1 { margin-top: 0; font-size: 1.4rem; }
 
-label { display: block; margin: 0.75rem 0 0.25rem; font-weight: 600; }
-input[type=email], input[type=password], input[type=text] {
+.connexion label { display: block; margin: 0.75rem 0 0.25rem; font-weight: 600; }
+.connexion input[type=email], .connexion input[type=password], .connexion input[type=text] {
     width: 100%;
     padding: 0.55rem 0.7rem;
     border: 1px solid var(--bordure);
@@ -70,3 +70,12 @@ input[type=email], input[type=password], input[type=text] {
     color: var(--erreur);
     border: 1px solid #fecdca;
 }
+
+/* ---- Back-office (Bootstrap 5) ---- */
+.bo-sidebar { width: 240px; min-height: 100vh; background: var(--primaire-fonce); }
+.bo-sidebar .nav-link { color: rgba(255,255,255,.85); border-radius: 6px; padding: .45rem .75rem; }
+.bo-sidebar .nav-link:hover, .bo-sidebar .nav-link.active { background: rgba(255,255,255,.12); color: #fff; }
+.bo-sidebar .titre-section { color: rgba(255,255,255,.5); font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; margin: 1rem .75rem .25rem; }
+.bo-main { min-width: 0; }
+.photo-eleve { width: 120px; height: 140px; object-fit: cover; border-radius: 6px; border: 1px solid var(--bordure); }
+@media (max-width: 991px) { .bo-sidebar { width: 100%; min-height: auto; } }

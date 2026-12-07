@@ -1,0 +1,38 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Forfaits{% endblock %}
+
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Forfaits et tarifs</h1>
+    {% if is_granted('ROLE_GERANT') %}
+        <a href="{{ path('admin_forfait_new') }}" class="btn btn-success"><i class="bi bi-plus-lg"></i> Nouveau forfait</a>
+    {% endif %}
+</div>
+<div class="card"><div class="table-responsive">
+<table class="table table-hover align-middle mb-0">
+    <thead class="table-light"><tr><th>Catégorie</th><th>Libellé</th><th class="text-end">Prix</th><th class="text-center">H. code</th><th class="text-center">H. conduite</th><th class="text-end">Heure sup.</th><th>Agence</th><th>Statut</th><th></th></tr></thead>
+    <tbody>
+    {% for f in forfaits %}
+        <tr>
+            <td><span class="badge text-bg-dark">{{ f.categoriePermis.code }}</span></td>
+            <td>{{ f.libelle }}{% if f.description %}<div class="small text-muted">{{ f.description }}</div>{% endif %}</td>
+            <td class="text-end fw-semibold text-nowrap">{{ f.prix|fcfa }}</td>
+            <td class="text-center">{{ f.nbHeuresCode }}</td>
+            <td class="text-center">{{ f.nbHeuresConduite }}</td>
+            <td class="text-end text-nowrap">{{ f.prixHeureSupConduite|fcfa }}</td>
+            <td>{{ f.agence ? f.agence.code : '<span class="badge text-bg-info">Global</span>' }}</td>
+            <td>{{ f.actif ? '<span class="badge text-bg-success">Actif</span>' : '<span class="badge text-bg-secondary">Inactif</span>' }}</td>
+            <td class="text-end">
+                {% if is_granted('ROLE_GERANT') and (is_granted('ROLE_SUPER_ADMIN') or f.agence) %}
+                    <a href="{{ path('admin_forfait_edit', {id: f.id}) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                {% endif %}
+            </td>
+        </tr>
+    {% else %}
+        <tr><td colspan="9" class="text-center text-muted py-4">Aucun forfait.</td></tr>
+    {% endfor %}
+    </tbody>
+</table>
+</div></div>
+{% endblock %}

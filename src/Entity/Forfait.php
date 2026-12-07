@@ -2,8 +2,8 @@
 
 namespace App\Entity;
 
-use App\Enum\CategoriePermis;
 use App\Repository\ForfaitRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -25,7 +25,9 @@ class Forfait
     #[Assert\NotBlank]
     private ?string $libelle = null;
 
-    #[ORM\Column(length: 1, enumType: CategoriePermis::class)]
+    #[ORM\ManyToOne]
+    #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: 'Choisissez une catégorie de permis.')]
     private ?CategoriePermis $categoriePermis = null;
 
     #[ORM\Column(options: ['default' => 0])]
@@ -40,6 +42,14 @@ class Forfait
     #[ORM\Column]
     #[Assert\PositiveOrZero]
     private int $prix = 0;
+
+    /** Prix d'une heure de conduite supplémentaire au-delà du forfait, en FCFA. */
+    #[ORM\Column(options: ['default' => 0])]
+    #[Assert\PositiveOrZero]
+    private int $prixHeureSupConduite = 0;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $description = null;
 
     #[ORM\Column(options: ['default' => true])]
     private bool $actif = true;
@@ -63,7 +73,7 @@ class Forfait
 
     public function __toString(): string
     {
-        return (string) $this->libelle;
+        return $this->libelle.' – '.number_format($this->prix, 0, ',', ' ').' FCFA';
     }
 
     public function getId(): ?int { return $this->id; }
@@ -75,7 +85,7 @@ class Forfait
     public function setLibelle(string $libelle): static { $this->libelle = $libelle; return $this; }
 
     public function getCategoriePermis(): ?CategoriePermis { return $this->categoriePermis; }
-    public function setCategoriePermis(CategoriePermis $categoriePermis): static { $this->categoriePermis = $categoriePermis; return $this; }
+    public function setCategoriePermis(?CategoriePermis $categoriePermis): static { $this->categoriePermis = $categoriePermis; return $this; }
 
     public function getNbHeuresCode(): int { return $this->nbHeuresCode; }
     public function setNbHeuresCode(int $nbHeuresCode): static { $this->nbHeuresCode = $nbHeuresCode; return $this; }
@@ -85,6 +95,12 @@ class Forfait
 
     public function getPrix(): int { return $this->prix; }
     public function setPrix(int $prix): static { $this->prix = $prix; return $this; }
+
+    public function getPrixHeureSupConduite(): int { return $this->prixHeureSupConduite; }
+    public function setPrixHeureSupConduite(int $prixHeureSupConduite): static { $this->prixHeureSupConduite = $prixHeureSupConduite; return $this; }
+
+    public function getDescription(): ?string { return $this->description; }
+    public function setDescription(?string $description): static { $this->description = $description; return $this; }
 
     public function isActif(): bool { return $this->actif; }
     public function setActif(bool $actif): static { $this->actif = $actif; return $this; }

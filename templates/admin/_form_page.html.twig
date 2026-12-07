@@ -1,0 +1,22 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}{{ titre }}{% endblock %}
+
+{% block contenu %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">{{ titre }}</h1>
+    <a href="{{ retour }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Retour</a>
+</div>
+<div class="card">
+    <div class="card-body">
+        {{ form_start(form) }}
+            <div class="row">
+                {% for champ in form.children|filter(c => c.vars.name != '_token') %}
+                    <div class="{{ champ.vars.block_prefixes[1] in ['textarea'] ? 'col-12' : 'col-md-6' }}">{{ form_row(champ) }}</div>
+                {% endfor %}
+            </div>
+            <button class="btn btn-success"><i class="bi bi-check-lg"></i> Enregistrer</button>
+        {{ form_end(form) }}
+    </div>
+</div>
+{% endblock %}
