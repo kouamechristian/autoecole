@@ -36,6 +36,10 @@
         {libelle: 'Forfaits', icone: 'box-seam', route: 'admin_forfait_index', actif: route starts with 'admin_forfait'},
         {libelle: 'Remises', icone: 'percent', route: 'admin_remise_index', actif: route starts with 'admin_remise'},
     ]},
+    {titre: 'Administration', visible: is_granted('ROLE_GERANT'), liens: [
+        {libelle: 'Équipe', icone: 'person-badge', route: 'admin_equipe_index', actif: route starts with 'admin_equipe'},
+        {libelle: is_granted('ROLE_SUPER_ADMIN') ? 'Agences' : 'Mon agence', icone: 'building', route: 'admin_agence_index', actif: route starts with 'admin_agence'},
+    ]},
 ] %}
 
 <div class="bo" data-turbo="false">
@@ -83,6 +87,7 @@
                 <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                     <li><span class="dropdown-item-text small text-muted">{{ u.email }}</span></li>
                     <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="{{ path('admin_mon_compte') }}"><i class="bi bi-person-gear me-2" aria-hidden="true"></i>Mon compte</a></li>
                     <li><a class="dropdown-item" href="{{ path('app_home') }}" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-2" aria-hidden="true"></i>Voir le site public</a></li>
                     <li><a class="dropdown-item" href="{{ path('app_logout') }}"><i class="bi bi-box-arrow-right me-2" aria-hidden="true"></i>Déconnexion</a></li>
                 </ul>

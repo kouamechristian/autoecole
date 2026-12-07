@@ -1,0 +1,39 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Accès de {{ compte.nomComplet }}{% endblock %}
+
+{% block contenu %}
+<div class="bo-entete">
+    <h1 class="bo-titre">Accès de {{ compte.nomComplet }}</h1>
+    <a href="{{ path('admin_equipe_index') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-arrow-left"></i> Équipe</a>
+</div>
+
+<div class="card bo-acces">
+    <div class="card-body">
+        <p class="mb-3">Transmettez ces informations à {{ compte.prenom }} (de vive voix ou par message privé). <strong>Ce mot de passe ne sera plus affiché</strong> après avoir quitté cette page.</p>
+        <dl class="bo-acces__liste">
+            <dt>Adresse de connexion</dt>
+            <dd>{{ url('app_login') }}</dd>
+            <dt>Identifiant (e-mail)</dt>
+            <dd>{{ compte.email }}</dd>
+            <dt>Mot de passe provisoire</dt>
+            <dd>
+                <code class="bo-acces__mdp" id="mdp">{{ motDePasse }}</code>
+                <button type="button" class="btn btn-sm btn-outline-primary" data-copier="mdp"><i class="bi bi-clipboard" aria-hidden="true"></i> Copier</button>
+            </dd>
+        </dl>
+        <p class="small text-muted mb-0"><i class="bi bi-info-circle" aria-hidden="true"></i> À sa première connexion, {{ compte.prenom }} devra choisir son propre mot de passe.</p>
+    </div>
+</div>
+
+<script>
+    document.querySelectorAll('[data-copier]').forEach((bouton) => bouton.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(document.getElementById(bouton.dataset.copier).textContent.trim());
+            bouton.innerHTML = '<i class="bi bi-check-lg" aria-hidden="true"></i> Copié';
+        } catch (e) {
+            bouton.textContent = 'Sélectionnez et copiez le mot de passe';
+        }
+    }));
+</script>
+{% endblock %}

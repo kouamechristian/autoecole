@@ -270,6 +270,18 @@
 .bo-examen-actions .btn { white-space: nowrap; --bs-btn-padding-y: .15rem; --bs-btn-padding-x: .5rem; --bs-btn-font-size: .82rem; }
 @media (max-width: 575px) { .bo-sessions { grid-template-columns: 1fr; } }
 
+/* ---------- Équipe et agences ---------- */
+.bo-avatar--petit { width: 2rem; height: 2rem; font-size: .8rem; flex: none; }
+.bo-acces { max-width: 44rem; border-top: 4px solid var(--jaune); }
+.bo-acces__liste { display: grid; grid-template-columns: max-content 1fr; gap: .6rem 1.5rem; align-items: center; margin-bottom: 1.25rem; }
+.bo-acces__liste dt { font-weight: 600; color: var(--gris); }
+.bo-acces__liste dd { margin: 0; display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.bo-acces__mdp { font-size: 1.35rem; padding: .3rem .7rem; background: var(--jaune-pale); color: var(--marine-fonce); border-radius: .4rem; letter-spacing: .06em; }
+.bo-logo-agence { width: 2.6rem; height: 2.6rem; object-fit: contain; border-radius: .4rem; border: 1px solid var(--filet); background: #fff; flex: none; }
+.bo-logo-agence--lettre { display: grid; place-items: center; background: var(--marine); color: var(--jaune); font-weight: 700; border: 0; }
+.bo-logo-apercu { max-width: 100%; max-height: 10rem; object-fit: contain; border: 1px solid var(--filet); border-radius: .5rem; padding: .5rem; background: #fff; }
+@media (max-width: 575px) { .bo-acces__liste { grid-template-columns: 1fr; gap: .2rem; } .bo-acces__liste dd { margin-bottom: .6rem; } }
+
 /* ---------- Connexion ---------- */
 .bo-connexion { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; background: #fff; font-family: "Barlow", system-ui, sans-serif; color: var(--encre); }
 .bo-connexion__visuel {

@@ -8,8 +8,8 @@
     body { font-family: "DejaVu Sans", sans-serif; font-size: 9.5pt; color: #1f2933; }
     .entete { border-bottom: 3px solid #0b6e4f; padding-bottom: 8px; margin-bottom: 14px; }
     .entete td { vertical-align: top; }
-    .logo { width: 46px; height: 46px; background: #0b6e4f; color: #fff; font-size: 20pt; font-weight: bold; text-align: center; vertical-align: middle; }
-    .agence { font-size: 15pt; font-weight: bold; color: #0b6e4f; }
+    .logo { width: 46px; height: 46px; background: #1F2F6E; color: #fff; font-size: 20pt; font-weight: bold; text-align: center; vertical-align: middle; }
+    .agence { font-size: 15pt; font-weight: bold; color: #1F2F6E; }
     h1 { font-size: 13pt; text-align: center; margin: 4px 0 2px; text-transform: uppercase; letter-spacing: 1px; }
     .numero { text-align: center; font-size: 10.5pt; margin-bottom: 10px; }
     h2 { font-size: 10pt; background: #e6f2ee; color: #08533b; padding: 3px 8px; margin: 9px 0 4px; }
@@ -30,7 +30,7 @@
 <body>
 <table class="entete">
     <tr>
-        <td style="width: 56px;"><table><tr><td class="logo">{{ agence.nom|first|upper }}</td></tr></table></td>
+        <td style="width: 56px;">{% if logo is defined and logo %}<img src="{{ logo }}" style="width: 50px; height: 50px; object-fit: contain;" alt="">{% else %}<table><tr><td class="logo">{{ agence.nom|first|upper }}</td></tr></table>{% endif %}</td>
         <td>
             <div class="agence">{{ agence.nom }}</div>
             <div class="petit">

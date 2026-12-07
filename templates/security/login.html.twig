@@ -25,6 +25,9 @@
             <h1>Connexion</h1>
             <p class="intro">Accès réservé à l'équipe de l'auto-école.</p>
 
+            {% if app.request.query.get('compte') == 'desactive' %}
+                <p class="alerte-erreur" role="alert">Votre compte ou votre agence a été désactivé : vous avez été déconnecté. Contactez votre gérant.</p>
+            {% endif %}
             {% if error %}
                 <p class="alerte-erreur" role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</p>
             {% endif %}

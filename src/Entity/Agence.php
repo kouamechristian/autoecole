@@ -19,25 +19,35 @@ class Agence
     private ?int $id = null;
 
     #[ORM\Column(length: 150)]
-    #[Assert\NotBlank]
+    #[Assert\NotBlank(message: 'Indiquez le nom de l\'agence.')]
+    #[Assert\Length(max: 150)]
     private ?string $nom = null;
 
+    /** Code court utilisé dans les matricules et les numéros de reçu (ex. AG01) : non modifiable après création. */
     #[ORM\Column(length: 20, unique: true)]
-    #[Assert\NotBlank]
+    #[Assert\NotBlank(message: 'Indiquez le code de l\'agence.')]
+    #[Assert\Regex('/^[A-Z0-9]{2,10}$/', message: 'Le code doit contenir de 2 à 10 lettres majuscules ou chiffres, sans espace (ex. AG02).')]
     private ?string $code = null;
 
     #[ORM\Column(length: 255, nullable: true)]
+    #[Assert\Length(max: 255)]
     private ?string $adresse = null;
 
     #[ORM\Column(length: 100, nullable: true)]
+    #[Assert\Length(max: 100)]
     private ?string $ville = null;
 
     #[ORM\Column(length: 30, nullable: true)]
+    #[Assert\Regex('/^[+0-9 ().-]{8,20}$/', message: 'Numéro de téléphone invalide.')]
     private ?string $telephone = null;
 
     #[ORM\Column(length: 180, nullable: true)]
-    #[Assert\Email]
+    #[Assert\Email(message: 'Adresse e-mail invalide.')]
     private ?string $email = null;
+
+    /** Logo (chemin relatif dans var/uploads), utilisé sur les fiches et reçus PDF. */
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $logo = null;
 
     #[ORM\Column(options: ['default' => true])]
     private bool $actif = true;
@@ -70,7 +80,7 @@ class Agence
     public function setNom(string $nom): static { $this->nom = $nom; return $this; }
 
     public function getCode(): ?string { return $this->code; }
-    public function setCode(string $code): static { $this->code = $code; return $this; }
+    public function setCode(?string $code): static { $this->code = null !== $code ? mb_strtoupper(trim($code)) : null; return $this; }
 
     public function getAdresse(): ?string { return $this->adresse; }
     public function setAdresse(?string $adresse): static { $this->adresse = $adresse; return $this; }
@@ -83,6 +93,9 @@ class Agence
 
     public function getEmail(): ?string { return $this->email; }
     public function setEmail(?string $email): static { $this->email = $email; return $this; }
+
+    public function getLogo(): ?string { return $this->logo; }
+    public function setLogo(?string $logo): static { $this->logo = $logo; return $this; }
 
     public function isActif(): bool { return $this->actif; }
     public function setActif(bool $actif): static { $this->actif = $actif; return $this; }

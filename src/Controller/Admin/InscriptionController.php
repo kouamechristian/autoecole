@@ -118,6 +118,7 @@ class InscriptionController extends AbstractController
             'eleve' => $eleve,
             'agence' => $inscription->getAgence(),
             'photo' => $stockage->dataUri($eleve->getPhoto()),
+            'logo' => $stockage->dataUri($inscription->getAgence()->getLogo()),
         ], sprintf('fiche-inscription-%s.pdf', $eleve->getMatricule()));
     }
 }

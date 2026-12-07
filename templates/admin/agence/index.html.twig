@@ -1,0 +1,50 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Agences{% endblock %}
+
+{% block contenu %}
+<div class="bo-entete">
+    <div>
+        <h1 class="bo-titre">Agences</h1>
+        <p class="bo-sous-titre">Les agences actives apparaissent sur le site public ; leurs coordonnées et leur logo figurent sur les fiches et reçus.</p>
+    </div>
+    <div class="bo-entete__actions">
+        <a href="{{ path('admin_agence_new') }}" class="btn btn-success"><i class="bi bi-building-add"></i> Nouvelle agence</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead><tr><th>Agence</th><th>Coordonnées</th><th class="text-end">Comptes</th><th class="text-end">Élèves</th><th>Statut</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+            {% for a in agences %}
+                <tr class="{{ a.actif ? '' : 'text-muted' }}">
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            {% if a.logo %}
+                                <img src="{{ path('admin_agence_logo', {id: a.id}) }}" alt="" class="bo-logo-agence">
+                            {% else %}
+                                <span class="bo-logo-agence bo-logo-agence--lettre" aria-hidden="true">{{ a.nom|first|upper }}</span>
+                            {% endif %}
+                            <div><strong>{{ a.nom }}</strong><div class="small font-monospace">{{ a.code }}</div></div>
+                        </div>
+                    </td>
+                    <td class="small">{{ a.adresse }}{{ a.ville and a.ville not in (a.adresse ?? '') ? ', ' ~ a.ville }}<br>{{ a.telephone ?: '—' }}{{ a.email ? ' · ' ~ a.email }}</td>
+                    <td class="text-end">{{ comptes[a.id] ?? 0 }}</td>
+                    <td class="text-end">{{ eleves[a.id] ?? 0 }}</td>
+                    <td><span class="badge text-bg-{{ a.actif ? 'success' : 'secondary' }}">{{ a.actif ? 'Active' : 'Désactivée' }}</span></td>
+                    <td class="text-end text-nowrap">
+                        <a href="{{ path('admin_agence_edit', {id: a.id}) }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil" aria-hidden="true"></i> Modifier</a>
+                        <form method="post" action="{{ path('admin_agence_actif', {id: a.id}) }}" class="d-inline" {% if a.actif %}onsubmit="return confirm('Désactiver l\'agence {{ a.code }} ? Ses comptes ne pourront plus se connecter.')"{% endif %}>
+                            <input type="hidden" name="_token" value="{{ csrf_token('agence-' ~ a.id) }}">
+                            <button class="btn btn-sm {{ a.actif ? 'btn-outline-danger' : 'btn-outline-success' }}">{{ a.actif ? 'Désactiver' : 'Réactiver' }}</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

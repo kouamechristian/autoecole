@@ -12,6 +12,7 @@ use App\Repository\PaiementRepository;
 use App\Service\AgenceContexte;
 use App\Service\NumeroRecuGenerateur;
 use App\Service\PdfGenerateur;
+use App\Service\StockageFichiers;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -75,7 +76,7 @@ class PaiementController extends AbstractController
     }
 
     #[Route('/admin/paiements/{id}/recu', name: 'admin_paiement_recu', requirements: ['id' => '\d+'], methods: ['GET'])]
-    public function recu(Paiement $paiement, PdfGenerateur $pdf): Response
+    public function recu(Paiement $paiement, PdfGenerateur $pdf, StockageFichiers $stockage): Response
     {
         $this->contexte->verifierAcces($paiement->getAgence());
 
@@ -84,6 +85,7 @@ class PaiementController extends AbstractController
             'inscription' => $paiement->getInscription(),
             'eleve' => $paiement->getInscription()->getEleve(),
             'agence' => $paiement->getAgence(),
+            'logo' => $stockage->dataUri($paiement->getAgence()->getLogo()),
         ], sprintf('recu-%s.pdf', $paiement->getNumeroRecu()));
     }
 

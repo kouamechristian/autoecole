@@ -47,7 +47,7 @@ Pour chaque point, l'option la plus simple a été retenue ; à valider avec la 
 - Les forfaits proposés à l'inscription sont ceux de la catégorie de permis de l'élève (globaux + agence).
 - Droits : secrétaire, gérant et super admin créent et modifient ; moniteur et comptable consultent la liste
   et les fiches (lecture seule, documents compris).
-- Fiche d'inscription PDF : pas encore de logo image par agence (le champ n'existe pas) ; un pictogramme avec
+- Fiche d'inscription PDF : logo de l'agence s'il est renseigné (voir « Comptes de l'équipe et agences ») ; sinon un pictogramme avec
   l'initiale de l'agence en tient lieu.
 
 ## M2 – Prospects et préinscriptions
@@ -161,3 +161,21 @@ Pour chaque point, l'option la plus simple a été retenue ; à valider avec la 
   réglementation).
 - Centre d'examen en texte libre, avec suggestion des centres déjà saisis. Pas encore de convocation PDF ni de
   gestion des frais d'examen.
+
+## Comptes de l'équipe et agences
+
+- Gestion des comptes (menu Administration → Équipe) : le **gérant** gère les secrétaires, moniteurs et comptables
+  de son agence ; le **super admin** gère tous les comptes et attribue tous les rôles. Un compte n'a qu'un rôle.
+  Personne ne modifie son propre rôle ni ne se désactive : son compte se gère dans « Mon compte ».
+- Pas d'envoi d'e-mail pour l'instant : à la création (ou réinitialisation), un **mot de passe provisoire** de
+  10 caractères lisibles est généré et affiché une seule fois à l'administrateur, qui le transmet à la personne.
+  Tant qu'il n'est pas remplacé, la personne n'a accès qu'à « Mon compte ».
+- Mot de passe choisi : 8 caractères minimum, au moins une lettre et un chiffre, différent de l'actuel.
+- Les comptes ne sont jamais supprimés (historique des encaissements, séances, notes) : on les désactive.
+  Un compte désactivé, ou rattaché à une agence désactivée, est déconnecté à sa requête suivante.
+- L'e-mail sert d'identifiant ; il est enregistré en minuscules. La date de dernière connexion est conservée.
+- Agences : le super admin crée, modifie et désactive ; le gérant modifie les coordonnées et le logo de la sienne.
+  Le code agence (majuscules et chiffres, 2 à 10 caractères) n'est plus modifiable après création car il figure
+  dans les matricules et les numéros de reçu. La dernière agence active ne peut pas être désactivée.
+- Logo d'agence : PNG, JPG ou WebP, 1 Mo maximum, stocké dans `var/uploads/agences` ; il remplace l'initiale sur
+  les fiches d'inscription et les reçus PDF.

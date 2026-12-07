@@ -1,0 +1,42 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}{{ titre }}{% endblock %}
+
+{% block contenu %}
+<div class="bo-entete">
+    <h1 class="bo-titre">{{ titre }}</h1>
+    <a href="{{ path('admin_equipe_index') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-arrow-left"></i> Équipe</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card"><div class="card-body">
+            {{ form_start(form) }}
+                {{ form_errors(form) }}
+                <div class="row">
+                    <div class="col-md-6">{{ form_row(form.prenom) }}</div>
+                    <div class="col-md-6">{{ form_row(form.nom) }}</div>
+                    <div class="col-md-7">{{ form_row(form.email) }}</div>
+                    <div class="col-md-5">{{ form_row(form.telephone) }}</div>
+                </div>
+                {{ form_row(form.rolePrincipal) }}
+                {% if form.agence is defined %}{{ form_row(form.agence) }}{% endif %}
+                <button class="btn btn-success"><i class="bi bi-check-lg"></i> {{ compte.id ? 'Enregistrer' : 'Créer le compte' }}</button>
+            {{ form_end(form) }}
+        </div></div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card"><div class="card-body">
+            <h2 class="bo-carte__titre mb-3"><i class="bi bi-shield-lock" aria-hidden="true"></i> Connexion</h2>
+            {% if compte.id %}
+                <p class="small text-muted mb-0">Pour un mot de passe oublié, utilisez « Réinitialiser le mot de passe » dans la liste de l'équipe : un nouveau mot de passe provisoire sera généré.</p>
+            {% else %}
+                <ul class="small text-muted ps-3 mb-0">
+                    <li>Un mot de passe provisoire est généré à la création et affiché une seule fois : transmettez-le à la personne.</li>
+                    <li>À sa première connexion, elle devra choisir son propre mot de passe.</li>
+                </ul>
+            {% endif %}
+        </div></div>
+    </div>
+</div>
+{% endblock %}

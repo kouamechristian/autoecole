@@ -1,0 +1,47 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}{{ titre }}{% endblock %}
+
+{% block contenu %}
+<div class="bo-entete">
+    <div>
+        <h1 class="bo-titre">{{ titre }}</h1>
+        {% if agence.id %}<p class="bo-sous-titre">{{ agence.nom }} · code {{ agence.code }}</p>{% endif %}
+    </div>
+    {% if is_granted('ROLE_SUPER_ADMIN') %}
+        <a href="{{ path('admin_agence_index') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-arrow-left"></i> Agences</a>
+    {% endif %}
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card"><div class="card-body">
+            {{ form_start(form) }}
+                {{ form_errors(form) }}
+                <div class="row">
+                    <div class="col-md-8">{{ form_row(form.nom) }}</div>
+                    <div class="col-md-4">{{ form_row(form.code) }}</div>
+                    <div class="col-md-8">{{ form_row(form.adresse) }}</div>
+                    <div class="col-md-4">{{ form_row(form.ville) }}</div>
+                    <div class="col-md-6">{{ form_row(form.telephone) }}</div>
+                    <div class="col-md-6">{{ form_row(form.email) }}</div>
+                </div>
+                {{ form_row(form.logoFichier) }}
+                {% if form.supprimerLogo is defined %}{{ form_row(form.supprimerLogo) }}{% endif %}
+                <button class="btn btn-success"><i class="bi bi-check-lg"></i> {{ agence.id ? 'Enregistrer' : 'Créer l\'agence' }}</button>
+            {{ form_end(form) }}
+        </div></div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card"><div class="card-body">
+            <h2 class="bo-carte__titre mb-3"><i class="bi bi-image" aria-hidden="true"></i> Logo</h2>
+            {% if agence.id and agence.logo %}
+                <img src="{{ path('admin_agence_logo', {id: agence.id}) }}" alt="Logo de {{ agence.nom }}" class="bo-logo-apercu">
+                <p class="small text-muted mt-2 mb-0">Il figure en en-tête des fiches d'inscription et des reçus.</p>
+            {% else %}
+                <p class="small text-muted mb-0">Aucun logo : les fiches et reçus affichent l'initiale de l'agence dans un carré de couleur.</p>
+            {% endif %}
+        </div></div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Mon compte{% endblock %}
+
+{% block contenu %}
+<div class="bo-entete">
+    <div>
+        <h1 class="bo-titre">Mon compte</h1>
+        <p class="bo-sous-titre">{{ moi.nomComplet }} · {{ moi.rolePrincipalLibelle }}{{ moi.agence ? ' · ' ~ moi.agence.nom }}</p>
+    </div>
+</div>
+
+{% if moi.motDePasseProvisoire %}
+    <div class="alert alert-warning d-flex gap-2"><i class="bi bi-shield-exclamation mt-1" aria-hidden="true"></i>
+        <div>Vous utilisez un mot de passe provisoire donné par un administrateur. Choisissez votre propre mot de passe pour accéder au reste de l'application.</div>
+    </div>
+{% endif %}
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card"><div class="card-body">
+            <h2 class="bo-carte__titre mb-3"><i class="bi bi-key" aria-hidden="true"></i> Changer mon mot de passe</h2>
+            {{ form_start(form) }}
+                {{ form_errors(form) }}
+                {{ form_row(form.actuel) }}
+                {{ form_row(form.nouveau.first) }}
+                {{ form_row(form.nouveau.second) }}
+                <button class="btn btn-success"><i class="bi bi-check-lg"></i> Enregistrer le nouveau mot de passe</button>
+            {{ form_end(form) }}
+        </div></div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card"><div class="card-body">
+            <h2 class="bo-carte__titre mb-3"><i class="bi bi-person" aria-hidden="true"></i> Mes informations</h2>
+            <dl class="row mb-0 small">
+                <dt class="col-5">Identifiant</dt><dd class="col-7">{{ moi.email }}</dd>
+                <dt class="col-5">Téléphone</dt><dd class="col-7">{{ moi.telephone ?: '—' }}</dd>
+                <dt class="col-5">Rôle</dt><dd class="col-7">{{ moi.rolePrincipalLibelle }}</dd>
+                <dt class="col-5">Agence</dt><dd class="col-7">{{ moi.agence ? moi.agence.nom : 'Toutes les agences' }}</dd>
+                <dt class="col-5">Dernière connexion</dt><dd class="col-7">{{ moi.derniereConnexion ? moi.derniereConnexion|date('d/m/Y H:i') : '—' }}</dd>
+            </dl>
+            <p class="small text-muted mt-3 mb-0">Pour corriger votre nom, votre e-mail ou votre rôle, adressez-vous à votre gérant ou à l'administrateur.</p>
+        </div></div>
+    </div>
+</div>
+{% endblock %}

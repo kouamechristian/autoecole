@@ -35,8 +35,9 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     private ?int $id = null;
 
     #[ORM\Column(length: 180)]
-    #[Assert\NotBlank]
-    #[Assert\Email]
+    #[Assert\NotBlank(message: 'Indiquez l\'adresse e-mail.')]
+    #[Assert\Email(message: 'Adresse e-mail invalide.')]
+    #[Assert\Length(max: 180)]
     private ?string $email = null;
 
     /**
@@ -49,14 +50,17 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     private ?string $password = null;
 
     #[ORM\Column(length: 100)]
-    #[Assert\NotBlank]
+    #[Assert\NotBlank(message: 'Indiquez le nom.')]
+    #[Assert\Length(max: 100)]
     private ?string $nom = null;
 
     #[ORM\Column(length: 100)]
-    #[Assert\NotBlank]
+    #[Assert\NotBlank(message: 'Indiquez le prénom.')]
+    #[Assert\Length(max: 100)]
     private ?string $prenom = null;
 
     #[ORM\Column(length: 30, nullable: true)]
+    #[Assert\Regex('/^[+0-9 ().-]{8,20}$/', message: 'Numéro de téléphone invalide.')]
     private ?string $telephone = null;
 
     #[ORM\Column(options: ['default' => true])]
@@ -72,6 +76,13 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $updatedAt = null;
+
+    /** Mot de passe donné par un administrateur : à changer à la prochaine connexion. */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $motDePasseProvisoire = false;
+
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $derniereConnexion = null;
 
     public function __construct()
     {
@@ -105,6 +116,37 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
 
         return 'Utilisateur';
     }
+
+    /** Rôle principal (le plus élevé), ex. ROLE_SECRETAIRE ; null si aucun rôle métier. */
+    public function getRolePrincipal(): ?string
+    {
+        foreach (array_keys(self::ROLES_LIBELLES) as $role) {
+            if (in_array($role, $this->roles, true)) {
+                return $role;
+            }
+        }
+
+        return null;
+    }
+
+    /** Un compte n'a qu'un rôle métier. */
+    public function setRolePrincipal(?string $role): static
+    {
+        $this->roles = $role ? [$role] : [];
+
+        return $this;
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return in_array(self::ROLE_SUPER_ADMIN, $this->roles, true);
+    }
+
+    public function isMotDePasseProvisoire(): bool { return $this->motDePasseProvisoire; }
+    public function setMotDePasseProvisoire(bool $provisoire): static { $this->motDePasseProvisoire = $provisoire; return $this; }
+
+    public function getDerniereConnexion(): ?\DateTimeImmutable { return $this->derniereConnexion; }
+    public function setDerniereConnexion(?\DateTimeImmutable $date): static { $this->derniereConnexion = $date; return $this; }
 
     public function getId(): ?int { return $this->id; }
 
