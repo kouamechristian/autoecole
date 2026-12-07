@@ -18,4 +18,15 @@ enum ResultatExamen: string
             self::ABSENT => 'Absent',
         };
     }
+
+    /** Couleur Bootstrap du badge. */
+    public function couleur(): string
+    {
+        return match ($this) {
+            self::EN_ATTENTE => 'primary',
+            self::ADMIS => 'success',
+            self::AJOURNE => 'danger',
+            self::ABSENT => 'secondary',
+        };
+    }
 }

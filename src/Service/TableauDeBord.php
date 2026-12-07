@@ -14,6 +14,7 @@ use App\Enum\StatutParcours;
 use App\Enum\StatutProspect;
 use App\Enum\StatutSeance;
 use App\Enum\TypeDocument;
+use App\Repository\ExamenRepository;
 use App\Repository\InscriptionRepository;
 use App\Repository\SeanceRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -29,6 +30,7 @@ class TableauDeBord
         private readonly EntityManagerInterface $em,
         private readonly InscriptionRepository $inscriptions,
         private readonly SeanceRepository $seances,
+        private readonly ExamenRepository $examens,
     ) {
     }
 
@@ -140,6 +142,18 @@ class TableauDeBord
         $seances = $this->seances->periode($agence, $jour, $jour->modify('+1 day'), $moniteur);
 
         return array_values(array_filter($seances, fn (Seance $s) => StatutSeance::ANNULEE !== $s->getStatut()));
+    }
+
+    /** @return list<\App\Entity\Examen> examens passés dont le résultat reste à saisir */
+    public function examensASaisir(?Agence $agence): array
+    {
+        return $this->examens->resultatsASaisir($agence);
+    }
+
+    /** @return list<\App\Entity\Examen> prochains examens */
+    public function prochainsExamens(?Agence $agence, int $limite = 6): array
+    {
+        return $this->examens->aVenir($agence, $limite);
     }
 
     /** @return list<Eleve> */

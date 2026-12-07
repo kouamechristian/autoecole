@@ -1,0 +1,46 @@
+{# Actions sur un examen : saisie du résultat, modification, suppression. Variables : x (Examen), retour (URL). #}
+{% if is_granted('ROLE_SECRETAIRE') %}
+    {% set passe = x.dateExamen <= date() %}
+    {% set enAttente = x.resultat.value == 'en_attente' %}
+    <div class="bo-examen-actions">
+        {% if enAttente and passe %}
+            {% for r, style in {admis: 'success', ajourne: 'outline-danger', absent: 'outline-secondary'} %}
+                <form method="post" action="{{ path('admin_examen_resultat', {id: x.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('examen-' ~ x.id) }}">
+                    <input type="hidden" name="retour" value="{{ retour }}">
+                    <input type="hidden" name="resultat" value="{{ r }}">
+                    <button class="btn btn-sm btn-{{ style }}">{{ {admis: 'Admis', ajourne: 'Ajourné', absent: 'Absent'}[r] }}</button>
+                </form>
+            {% endfor %}
+        {% endif %}
+        <div class="dropdown">
+            <button class="btn btn-sm btn-outline-primary" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Autres actions pour l'examen de {{ x.inscription.eleve.nomComplet }}">
+                <i class="bi bi-three-dots" aria-hidden="true"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                {% if enAttente %}
+                    <li><a class="dropdown-item" href="{{ path('admin_examen_edit', {id: x.id}) }}"><i class="bi bi-pencil me-2" aria-hidden="true"></i>Modifier la date ou le centre</a></li>
+                    <li>
+                        <form method="post" action="{{ path('admin_examen_supprimer', {id: x.id}) }}" onsubmit="return confirm('Supprimer l\'inscription de {{ x.inscription.eleve.nomComplet|e('js') }} à cet examen ?')">
+                            <input type="hidden" name="_token" value="{{ csrf_token('examen-' ~ x.id) }}">
+                            <input type="hidden" name="retour" value="{{ retour }}">
+                            <button class="dropdown-item text-danger"><i class="bi bi-trash me-2" aria-hidden="true"></i>Supprimer l'inscription</button>
+                        </form>
+                    </li>
+                {% else %}
+                    <li><span class="dropdown-item-text small text-muted">Corriger le résultat :</span></li>
+                    {% for r in enum_cases('App\\Enum\\ResultatExamen')|filter(r => r != x.resultat) %}
+                        <li>
+                            <form method="post" action="{{ path('admin_examen_resultat', {id: x.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('examen-' ~ x.id) }}">
+                                <input type="hidden" name="retour" value="{{ retour }}">
+                                <input type="hidden" name="resultat" value="{{ r.value }}">
+                                <button class="dropdown-item">{{ r.label }}</button>
+                            </form>
+                        </li>
+                    {% endfor %}
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+{% endif %}

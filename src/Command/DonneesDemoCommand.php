@@ -5,6 +5,7 @@ namespace App\Command;
 use App\Entity\Agence;
 use App\Entity\CategoriePermis;
 use App\Entity\Eleve;
+use App\Entity\Examen;
 use App\Entity\Forfait;
 use App\Entity\Inscription;
 use App\Entity\Paiement;
@@ -13,6 +14,8 @@ use App\Entity\Remise;
 use App\Entity\Seance;
 use App\Entity\Utilisateur;
 use App\Enum\ModePaiement;
+use App\Enum\ResultatExamen;
+use App\Enum\TypeExamen;
 use App\Enum\Sexe;
 use App\Enum\SourceProspect;
 use App\Enum\StatutProspect;
@@ -72,6 +75,7 @@ class DonneesDemoCommand extends Command
         $this->prospects($agence, $categories);
         $this->paiements();
         $this->seances();
+        $this->examens();
 
         $this->io->success('Données de démonstration à jour.');
 
@@ -285,6 +289,32 @@ class DonneesDemoCommand extends Command
             }
             $this->em->flush();
             $this->io->writeln('+ Séances de '.$inscription->getEleve()->getNomComplet());
+        }
+    }
+
+    /** Quelques examens (passés et à venir) pour les élèves de démonstration qui n'en ont pas. */
+    private function examens(): void
+    {
+        $centre = "Centre d'examen du permis de Bondoukou";
+        $donnees = [
+            // téléphone de l'élève => [[type, date relative, heure, résultat], ...]
+            '+225 05 44 55 66 77' => [[TypeExamen::CODE, '-21 days', '07:30', ResultatExamen::ADMIS]],
+            '+225 07 08 11 22 33' => [[TypeExamen::CODE, '-14 days', '07:30', ResultatExamen::AJOURNE], [TypeExamen::CODE, '+10 days', '07:30', ResultatExamen::EN_ATTENTE]],
+        ];
+        foreach ($donnees as $tel => $liste) {
+            $inscription = $this->em->getRepository(Eleve::class)->findOneBy(['telephone' => $tel])?->getInscriptions()->first();
+            if (!$inscription || !$inscription->getExamens()->isEmpty()) {
+                continue;
+            }
+            foreach ($liste as [$type, $quand, $heure, $resultat]) {
+                [$h, $m] = array_map('intval', explode(':', $heure));
+                $examen = (new Examen())->setType($type)->setCentre($centre)
+                    ->setDateExamen((new \DateTimeImmutable($quand))->setTime($h, $m))->setResultat($resultat);
+                $inscription->addExamen($examen);
+                $this->em->persist($examen);
+            }
+            $this->em->flush();
+            $this->io->writeln('+ Examens de '.$inscription->getEleve()->getNomComplet());
         }
     }
 }

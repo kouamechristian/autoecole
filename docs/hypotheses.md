@@ -141,3 +141,23 @@ Pour chaque point, l'option la plus simple a été retenue ; à valider avec la 
   créneau est toujours libre.
 - Le planning affiche la semaine du lundi au samedi ; le dimanche n'apparaît que s'il porte des séances.
 - Pas encore de référentiel de véhicules ni de disponibilités des moniteurs (congés, horaires).
+
+## Examens
+
+- Un examen (code ou conduite) est rattaché à une inscription **en cours**. Inscription aux examens, saisie et
+  correction des résultats : secrétaire, gérant, super admin. Le moniteur consulte ; le comptable n'a pas accès.
+- L'examen de conduite n'est possible qu'après la réussite du code : examen de code « admis » sur l'inscription,
+  ou élève déjà au statut « Code obtenu », « En formation conduite » ou « Permis obtenu » (code passé avant
+  l'utilisation de l'application).
+- Un seul examen « en attente » de résultat par type et par inscription ; pas de nouvel examen d'un type déjà réussi.
+  Après un ajournement ou une absence, on inscrit l'élève à une nouvelle date.
+- Le résultat (admis, ajourné, absent) ne se saisit qu'une fois la date et l'heure de l'examen passées.
+- Code admis : l'élève passe à « Code obtenu » (s'il était « Inscrit » ou « En formation code »). Conduite admise :
+  « Permis obtenu » et l'inscription passe « Terminée ». Corriger un résultat « admis » annule ces changements.
+- Un examen ne peut être modifié (date, heure, centre) ou supprimé que tant que son résultat est « en attente ».
+- Taux de réussite = admis / présentés, où présentés = admis + ajournés ; les absents sont comptés à part.
+  Période par défaut : du 1er janvier de l'année en cours à aujourd'hui.
+- Âge minimum de la catégorie non atteint à la date de l'examen : avertissement, sans blocage (à confirmer avec la
+  réglementation).
+- Centre d'examen en texte libre, avec suggestion des centres déjà saisis. Pas encore de convocation PDF ni de
+  gestion des frais d'examen.

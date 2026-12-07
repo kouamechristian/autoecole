@@ -1,0 +1,44 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}{{ titre }}{% endblock %}
+
+{% block contenu %}
+{% set retourUrl = inscription ? path('admin_eleve_show', {id: inscription.eleve.id, _fragment: 'examens'}) : path('admin_examen_index') %}
+<div class="bo-entete">
+    <div>
+        <h1 class="bo-titre">{{ titre }}</h1>
+        {% if inscription %}<p class="bo-sous-titre">{{ inscription.eleve.nomComplet }} · {{ inscription.forfait.libelle }} · {{ inscription.eleve.statutParcours.label }}</p>{% endif %}
+    </div>
+    <a href="{{ retourUrl }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-arrow-left"></i> Retour</a>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card"><div class="card-body">
+            {{ form_start(form) }}
+                {{ form_errors(form) }}
+                {{ form_row(form.inscription) }}
+                {{ form_row(form.type) }}
+                <div class="row">
+                    <div class="col-sm-6">{{ form_row(form.date) }}</div>
+                    <div class="col-sm-6">{{ form_row(form.heure) }}</div>
+                </div>
+                {{ form_row(form.centre) }}
+                <datalist id="centres-examen">{% for c in centres %}<option value="{{ c }}">{% endfor %}</datalist>
+                {{ form_row(form.observations) }}
+                <button class="btn btn-success"><i class="bi bi-clipboard-check"></i> {{ examen.id ? 'Enregistrer les modifications' : 'Inscrire à l\'examen' }}</button>
+            {{ form_end(form) }}
+        </div></div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card"><div class="card-body">
+            <h2 class="bo-carte__titre mb-3"><i class="bi bi-info-circle" aria-hidden="true"></i> Bon à savoir</h2>
+            <ul class="small text-muted ps-3 mb-0">
+                <li>L'examen de conduite n'est possible qu'après la réussite du code.</li>
+                <li>Un élève ne peut avoir qu'un examen en attente de résultat par type ; après un ajournement, on l'inscrit à une nouvelle date.</li>
+                <li>Le résultat se saisit une fois l'examen passé. Code réussi : l'élève passe à « Code obtenu ». Conduite réussie : « Permis obtenu » et l'inscription est terminée.</li>
+            </ul>
+        </div></div>
+    </div>
+</div>
+{% endblock %}

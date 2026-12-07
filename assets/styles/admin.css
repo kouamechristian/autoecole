@@ -258,6 +258,18 @@
 
 .bo-seances-jour { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .75rem; }
 
+/* ---------- Examens ---------- */
+.bo-section-titre { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 1.5rem; color: var(--marine); margin: 0 0 .75rem; }
+.bo-carte--alerte { border-top: 4px solid var(--rouge); }
+.bo-kpi--periode { border-top-color: var(--filet) !important; background: transparent !important; grid-template-areas: "libelle" "detail" !important; grid-template-columns: 1fr !important; align-content: center; }
+.bo-sessions { display: grid; grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr)); gap: 1rem; }
+.bo-session .card-header { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .8rem 1.1rem; }
+.bo-session__date { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 1.25rem; color: var(--marine); line-height: 1.1; }
+.bo-examen-actions { display: inline-flex; flex-wrap: wrap; gap: .3rem; justify-content: flex-end; align-items: center; }
+.bo-examen-actions form { margin: 0; }
+.bo-examen-actions .btn { white-space: nowrap; --bs-btn-padding-y: .15rem; --bs-btn-padding-x: .5rem; --bs-btn-font-size: .82rem; }
+@media (max-width: 575px) { .bo-sessions { grid-template-columns: 1fr; } }
+
 /* ---------- Connexion ---------- */
 .bo-connexion { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; background: #fff; font-family: "Barlow", system-ui, sans-serif; color: var(--encre); }
 .bo-connexion__visuel {

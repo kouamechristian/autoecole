@@ -24,6 +24,7 @@
     ]},
     {titre: 'Élèves', liens: [
         {libelle: 'Élèves', icone: 'people', route: 'admin_eleve_index', actif: route starts with 'admin_eleve' or route starts with 'admin_inscription'},
+        {libelle: 'Examens', icone: 'clipboard-check', route: 'admin_examen_index', actif: route starts with 'admin_examen', visible: is_granted('ROLE_SECRETAIRE') or is_granted('ROLE_MONITEUR')},
         {libelle: is_granted('ROLE_SECRETAIRE') ? 'Planning' : 'Mon planning', icone: 'calendar-week', route: 'admin_planning', actif: route == 'admin_planning' or route starts with 'admin_seance', visible: is_granted('ROLE_SECRETAIRE') or is_granted('ROLE_MONITEUR')},
     ]},
     {titre: 'Caisse', visible: is_granted('ROLE_SECRETAIRE') or is_granted('ROLE_COMPTABLE'), liens: [

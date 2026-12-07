@@ -47,6 +47,8 @@ class DashboardController extends AbstractController
             'derniersEleves' => $tdb->derniersEleves($agence),
             'planning' => $planning,
             'moniteurSeul' => $moniteurSeul,
+            'examensASaisir' => $accueil ? $tdb->examensASaisir($agence) : [],
+            'prochainsExamens' => $planning ? $tdb->prochainsExamens($agence) : [],
             'seancesDuJour' => $planning ? $tdb->seancesDuJour($agence, $moniteurSeul ? $utilisateur : null) : [],
         ]);
     }

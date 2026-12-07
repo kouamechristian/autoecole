@@ -14,4 +14,12 @@ enum TypeExamen: string
             self::CONDUITE => 'Conduite',
         };
     }
+
+    public function icone(): string
+    {
+        return match ($this) {
+            self::CODE => 'signpost-split',
+            self::CONDUITE => 'car-front',
+        };
+    }
 }

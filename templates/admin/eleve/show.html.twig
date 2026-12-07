@@ -292,16 +292,51 @@
 
     {# ---------- Examens ---------- #}
     <div class="tab-pane fade" id="examens" role="tabpanel">
-        <table class="table table-sm">
-            <thead><tr><th>Date</th><th>Type</th><th>Centre</th><th>Résultat</th></tr></thead>
-            <tbody>
-            {% for x in examens %}
-                <tr><td>{{ x.dateExamen|date('d/m/Y') }}</td><td>{{ x.type.label }}</td><td>{{ x.centre ?: '—' }}</td><td>{{ x.resultat.label }}</td></tr>
-            {% else %}
-                <tr><td colspan="4" class="text-muted">Aucun examen pour le moment.</td></tr>
-            {% endfor %}
-            </tbody>
-        </table>
+        {% set retourExamens = path('admin_eleve_show', {id: eleve.id, _fragment: 'examens'}) %}
+        {% for i in eleve.inscriptions %}
+            {% set reussi = i.examens|filter(x => x.resultat.value == 'admis')|map(x => x.type.value) %}
+            {% set enAttente = i.examens|filter(x => x.resultat.value == 'en_attente')|map(x => x.type.value) %}
+            {% set codeAcquis = 'code' in reussi or eleve.statutParcours.value in ['code_obtenu', 'formation_conduite', 'permis_obtenu'] %}
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <div>
+                    <strong>{{ i.forfait.libelle }}</strong>
+                    <span class="small text-muted">·
+                        code {{ codeAcquis ? 'obtenu' : 'à obtenir' }},
+                        conduite {{ 'conduite' in reussi ? 'réussie' : 'à passer' }}
+                    </span>
+                </div>
+                {% if peutModifier and i.statut.value == 'en_cours' %}
+                    <div class="d-flex gap-2">
+                        {% if not codeAcquis and 'code' not in enAttente %}
+                            <a href="{{ path('admin_examen_new', {inscription: i.id, type: 'code'}) }}" class="btn btn-sm btn-success"><i class="bi bi-clipboard-plus"></i> Inscrire au code</a>
+                        {% endif %}
+                        {% if codeAcquis and 'conduite' not in reussi and 'conduite' not in enAttente %}
+                            <a href="{{ path('admin_examen_new', {inscription: i.id, type: 'conduite'}) }}" class="btn btn-sm btn-success"><i class="bi bi-clipboard-plus"></i> Inscrire à la conduite</a>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+            <div class="table-responsive mb-3">
+            <table class="table table-sm align-middle">
+                <thead><tr><th>Date</th><th>Examen</th><th>Centre</th><th>Résultat</th><th></th></tr></thead>
+                <tbody>
+                {% for x in i.examens|sort((a, b) => b.dateExamen <=> a.dateExamen) %}
+                    <tr>
+                        <td class="text-nowrap">{{ x.dateExamen|date('d/m/Y H:i') }}</td>
+                        <td><i class="bi bi-{{ x.type.icone }}" aria-hidden="true"></i> {{ x.type.label }}</td>
+                        <td>{{ x.centre ?: '—' }}{% if x.observations %}<div class="small text-muted">{{ x.observations }}</div>{% endif %}</td>
+                        <td><span class="badge text-bg-{{ x.resultat.couleur }}">{{ x.resultat.label }}</span></td>
+                        <td class="text-end">{% include 'admin/examen/_actions.html.twig' with {x: x, retour: retourExamens} %}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="text-muted">Aucun examen pour cette inscription.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        {% else %}
+            <p class="text-muted mb-0">Aucune inscription : inscrivez d'abord l'élève à un forfait.</p>
+        {% endfor %}
     </div>
 </div>
 

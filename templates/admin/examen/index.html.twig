@@ -1,0 +1,139 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Examens{% endblock %}
+
+{% block contenu %}
+{% set retour = app.request.requestUri %}
+{% set filtres = {du: du|date('Y-m-d'), au: au|date('Y-m-d')} %}
+<div class="bo-entete">
+    <div>
+        <h1 class="bo-titre">Examens</h1>
+        <p class="bo-sous-titre">Inscriptions aux examens du code et de la conduite, résultats et taux de réussite.</p>
+    </div>
+    {% if is_granted('ROLE_SECRETAIRE') %}
+        <div class="bo-entete__actions">
+            <a href="{{ path('admin_examen_new') }}" class="btn btn-success"><i class="bi bi-clipboard-plus"></i> Inscrire à un examen</a>
+        </div>
+    {% endif %}
+</div>
+
+{# ---------- Taux de réussite ---------- #}
+<div class="bo-kpis">
+    {% for t in enum_cases('App\\Enum\\TypeExamen') %}
+        {% set s = stats[t.value] %}
+        <a class="bo-kpi" href="{{ path('admin_examen_index', filtres|merge({type: t.value}) ) }}#historique">
+            <span class="bo-kpi__icone"><i class="bi bi-{{ t.icone }}" aria-hidden="true"></i></span>
+            <span class="bo-kpi__valeur">{{ s.taux is null ? '—' : s.taux|number_format(s.taux == s.taux|round ? 0 : 1) ~ ' %' }}</span>
+            <span class="bo-kpi__libelle">réussite au {{ t.label|lower }}</span>
+            <span class="bo-kpi__detail">{{ s.admis }} admis sur {{ s.presentes }} présenté{{ s.presentes > 1 ? 's' }}{{ s.absents ? ' · ' ~ s.absents ~ ' absent' ~ (s.absents > 1 ? 's') }}</span>
+        </a>
+    {% endfor %}
+    <div class="bo-kpi bo-kpi--periode">
+        <span class="bo-kpi__libelle">Période des statistiques</span>
+        <span class="bo-kpi__detail">du {{ du|date('d/m/Y') }} au {{ au|date('d/m/Y') }} · présentés = admis + ajournés</span>
+    </div>
+</div>
+
+{# ---------- Résultats à saisir ---------- #}
+{% if aSaisir is not empty %}
+<section class="card bo-carte mb-4 bo-carte--alerte">
+    <div class="card-header"><h2 class="bo-carte__titre"><i class="bi bi-pencil-square" aria-hidden="true"></i> Résultats à saisir ({{ aSaisir|length }})</h2></div>
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead><tr><th>Date</th><th>Élève</th><th>Examen</th><th>Centre</th><th class="text-end">Résultat</th></tr></thead>
+            <tbody>
+            {% for x in aSaisir %}
+                <tr>
+                    <td class="text-nowrap">{{ x.dateExamen|date('d/m/Y H:i') }}</td>
+                    <td><a href="{{ path('admin_eleve_show', {id: x.inscription.eleve.id, _fragment: 'examens'}) }}">{{ x.inscription.eleve.nomComplet }}</a></td>
+                    <td><i class="bi bi-{{ x.type.icone }}" aria-hidden="true"></i> {{ x.type.label }}</td>
+                    <td class="small">{{ x.centre ?: '—' }}</td>
+                    <td class="text-end">{% include 'admin/examen/_actions.html.twig' with {x: x, retour: retour} %}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+
+{# ---------- Prochains examens, par session ---------- #}
+<section class="mb-4">
+    <h2 class="bo-section-titre">Prochains examens</h2>
+    {% if sessions is empty %}
+        <div class="card card-body bo-vide"><i class="bi bi-calendar" aria-hidden="true"></i> Aucun examen à venir.
+            {% if is_granted('ROLE_SECRETAIRE') %}<a href="{{ path('admin_examen_new') }}">Inscrire un élève à un examen</a>{% endif %}</div>
+    {% else %}
+        <div class="bo-sessions">
+            {% for s in sessions %}
+                <section class="card bo-session">
+                    <div class="card-header">
+                        <div>
+                            <div class="bo-session__date">{{ s.date|date_longue('EEEE d MMMM')|capitalize }} · {{ s.date|date('H:i') }}</div>
+                            <div class="small text-muted"><i class="bi bi-{{ s.type.icone }}" aria-hidden="true"></i> {{ s.type.label }} · <i class="bi bi-geo-alt" aria-hidden="true"></i> {{ s.centre ?: 'Centre non précisé' }}</div>
+                        </div>
+                        <span class="badge text-bg-light border">{{ s.candidats|length }} candidat{{ s.candidats|length > 1 ? 's' }}</span>
+                    </div>
+                    <ul class="list-group list-group-flush">
+                        {% for x in s.candidats %}
+                            <li class="list-group-item bo-ligne">
+                                <div>
+                                    <a href="{{ path('admin_eleve_show', {id: x.inscription.eleve.id, _fragment: 'examens'}) }}">{{ x.inscription.eleve.nomComplet }}</a>
+                                    <div class="small text-muted"><span class="font-monospace">{{ x.inscription.eleve.matricule }}</span> · {{ x.inscription.forfait.libelle }}</div>
+                                </div>
+                                {% include 'admin/examen/_actions.html.twig' with {x: x, retour: retour} %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            {% endfor %}
+        </div>
+    {% endif %}
+</section>
+
+{# ---------- Historique ---------- #}
+<section id="historique">
+    <h2 class="bo-section-titre">Historique</h2>
+    <form method="get" class="card card-body mb-3" action="#historique">
+        <div class="row g-2 align-items-end">
+            <div class="col-6 col-md-3"><label class="form-label small mb-1" for="du">Du</label><input type="date" id="du" name="du" value="{{ filtres.du }}" class="form-control"></div>
+            <div class="col-6 col-md-3"><label class="form-label small mb-1" for="au">Au</label><input type="date" id="au" name="au" value="{{ filtres.au }}" class="form-control"></div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small mb-1" for="type">Examen</label>
+                <select id="type" name="type" class="form-select"><option value="">Tous</option>
+                    {% for t in enum_cases('App\\Enum\\TypeExamen') %}<option value="{{ t.value }}" {{ type == t ? 'selected' }}>{{ t.label }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small mb-1" for="resultat">Résultat</label>
+                <select id="resultat" name="resultat" class="form-select"><option value="">Tous</option>
+                    {% for r in enum_cases('App\\Enum\\ResultatExamen') %}<option value="{{ r.value }}" {{ resultat == r ? 'selected' }}>{{ r.label }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2 d-grid"><button class="btn btn-primary"><i class="bi bi-funnel"></i> Filtrer</button></div>
+        </div>
+    </form>
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead><tr><th>Date</th><th>Élève</th><th>Examen</th><th>Centre</th><th>Résultat</th><th></th></tr></thead>
+                <tbody>
+                {% for x in historique %}
+                    <tr>
+                        <td class="text-nowrap">{{ x.dateExamen|date('d/m/Y H:i') }}</td>
+                        <td><a href="{{ path('admin_eleve_show', {id: x.inscription.eleve.id, _fragment: 'examens'}) }}">{{ x.inscription.eleve.nomComplet }}</a>
+                            <div class="small text-muted font-monospace">{{ x.inscription.eleve.matricule }}</div></td>
+                        <td><i class="bi bi-{{ x.type.icone }}" aria-hidden="true"></i> {{ x.type.label }}</td>
+                        <td class="small">{{ x.centre ?: '—' }}</td>
+                        <td><span class="badge text-bg-{{ x.resultat.couleur }}">{{ x.resultat.label }}</span></td>
+                        <td class="text-end">{% include 'admin/examen/_actions.html.twig' with {x: x, retour: retour} %}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="6" class="text-center text-muted py-4">Aucun examen sur cette période.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

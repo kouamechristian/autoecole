@@ -82,13 +82,13 @@
     {% endif %}
 
     {# ---------- À faire ---------- #}
-    {% set aFaire = aRappeler|length + remisesAValider|length + piecesAValider|length %}
+    {% set aFaire = aRappeler|length + remisesAValider|length + piecesAValider|length + examensASaisir|length %}
     {% if accueil or gerant %}
     <div class="col-xl-6">
         <section class="card bo-carte h-100">
             <div class="card-header"><h2 class="bo-carte__titre"><i class="bi bi-check2-square" aria-hidden="true"></i> À faire</h2></div>
             {% if aFaire == 0 %}
-                <div class="card-body bo-vide"><i class="bi bi-emoji-smile" aria-hidden="true"></i> Rien en attente : pas de rappel en retard, de remise ni de pièce à valider.</div>
+                <div class="card-body bo-vide"><i class="bi bi-emoji-smile" aria-hidden="true"></i> Rien en attente : pas de rappel en retard, de remise, de pièce à valider ni de résultat d'examen à saisir.</div>
             {% else %}
                 <ul class="list-group list-group-flush">
                     {% for p in aRappeler %}
@@ -97,6 +97,15 @@
                             <div class="bo-tache__texte">
                                 <a href="{{ path('admin_prospect_show', {id: p.id}) }}">Rappeler {{ p.nomComplet }}</a>
                                 <small>{{ p.telephone }} · prévu le {{ p.dateRappel|date('d/m/Y') }}{{ p.codesPermis ? ' · permis ' ~ p.codesPermis }}</small>
+                            </div>
+                        </li>
+                    {% endfor %}
+                    {% for x in examensASaisir %}
+                        <li class="list-group-item bo-tache">
+                            <span class="bo-tache__icone bo-tache__icone--rouge"><i class="bi bi-clipboard-check" aria-hidden="true"></i></span>
+                            <div class="bo-tache__texte">
+                                <a href="{{ path('admin_eleve_show', {id: x.inscription.eleve.id, _fragment: 'examens'}) }}">Saisir le résultat de {{ x.inscription.eleve.nomComplet }}</a>
+                                <small>Examen de {{ x.type.label|lower }} du {{ x.dateExamen|date('d/m/Y') }}{{ x.centre ? ' · ' ~ x.centre }}</small>
                             </div>
                         </li>
                     {% endfor %}
@@ -173,6 +182,33 @@
                                 <div class="small text-muted">{{ p.source.label }} · {{ p.createdAt|date('d/m/Y') }}{{ p.codesPermis ? ' · permis ' ~ p.codesPermis }}</div>
                             </div>
                             <span class="badge text-bg-{{ p.statut.couleur }}">{{ p.statut.label }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </section>
+    </div>
+    {% endif %}
+
+    {# ---------- Prochains examens ---------- #}
+    {% if planning %}
+    <div class="col-xl-6">
+        <section class="card bo-carte h-100">
+            <div class="card-header">
+                <h2 class="bo-carte__titre"><i class="bi bi-clipboard-check" aria-hidden="true"></i> Prochains examens</h2>
+                <a href="{{ path('admin_examen_index') }}" class="small">Tout voir</a>
+            </div>
+            {% if prochainsExamens is empty %}
+                <div class="card-body bo-vide">Aucun examen à venir.</div>
+            {% else %}
+                <ul class="list-group list-group-flush">
+                    {% for x in prochainsExamens %}
+                        <li class="list-group-item bo-ligne">
+                            <div>
+                                <a href="{{ path('admin_eleve_show', {id: x.inscription.eleve.id, _fragment: 'examens'}) }}">{{ x.inscription.eleve.nomComplet }}</a>
+                                <div class="small text-muted">{{ x.dateExamen|date_longue('EEE d MMM')|capitalize }} à {{ x.dateExamen|date('H:i') }}{{ x.centre ? ' · ' ~ x.centre }}</div>
+                            </div>
+                            <span class="badge text-bg-light border"><i class="bi bi-{{ x.type.icone }}" aria-hidden="true"></i> {{ x.type.label }}</span>
                         </li>
                     {% endfor %}
                 </ul>
