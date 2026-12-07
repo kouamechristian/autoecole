@@ -1,7 +1,8 @@
-{# Le goudron, avec une voiture de l'école qui roule dans la voie de droite. Variable : fine (route moins haute). #}
+{# Le goudron : une voiture de l'école dans la voie de droite, une autre qui la croise en sens inverse. Variable : fine (route moins haute). #}
 <div class="v-chaussee{{ fine|default(false) ? ' v-chaussee--fine' }}" aria-hidden="true">
     <span class="v-chaussee__ligne"></span>
-    <svg class="v-voiture" viewBox="0 0 132 64" width="132" height="64" focusable="false">
+    {% for sens in ['', ' v-voiture--inverse'] %}
+    <svg class="v-voiture{{ sens }}" viewBox="0 0 132 64" width="132" height="64" focusable="false">
         {# ombre portée #}
         <rect x="8" y="9" width="122" height="52" rx="18" fill="rgba(0,0,0,.35)"/>
         {# roues #}
@@ -13,7 +14,7 @@
         <ellipse cx="86" cy="6" rx="4" ry="3" fill="#dfe3ea"/>
         <ellipse cx="86" cy="58" rx="4" ry="3" fill="#dfe3ea"/>
         {# carrosserie : avant arrondi à droite (sens de la marche) #}
-        <path d="M14 6 H 104 Q 128 6 128 32 Q 128 58 104 58 H 14 Q 4 58 4 46 V 18 Q 4 6 14 6 Z" fill="#ffffff"/>
+        <path d="M14 6 H 104 Q 128 6 128 32 Q 128 58 104 58 H 14 Q 4 58 4 46 V 18 Q 4 6 14 6 Z" style="fill: var(--carrosserie, #ffffff)"/>
         {# bandes rouges de l'école sur les flancs #}
         <path d="M8 10 C 40 8, 70 14, 118 9 L 121 14 C 74 19, 40 13, 8 15 Z" fill="#D7262E"/>
         <path d="M8 54 C 40 56, 70 50, 118 55 L 121 50 C 74 45, 40 51, 8 49 Z" fill="#D7262E"/>
@@ -30,4 +31,5 @@
         <rect x="5" y="13" width="4" height="9" rx="2" fill="#D7262E"/>
         <rect x="5" y="42" width="4" height="9" rx="2" fill="#D7262E"/>
     </svg>
+    {% endfor %}
 </div>

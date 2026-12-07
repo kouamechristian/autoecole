@@ -421,7 +421,153 @@
     .v-actions .v-bouton { width: 100%; justify-content: center; }
 }
 
+/* ==========================================================================
+   Animations
+   ========================================================================== */
+:root { --sortie: cubic-bezier(.2, .75, .25, 1); }
+
+/* En-tête : se resserre et prend une ombre dès qu'on défile */
+.v-entete { transition: box-shadow .3s ease, border-color .3s ease; }
+.v-entete__ligne { transition: min-height .3s var(--sortie); }
+.v-site.est-defile .v-entete { box-shadow: 0 .4rem 1.2rem rgba(23, 35, 84, .1); border-bottom-color: transparent; }
+.v-site.est-defile .v-entete__ligne { min-height: 3.6rem; }
+
+/* Le panneau du logo vacille au survol, comme un panneau dans le vent */
+.v-marque:hover .v-panneau { animation: v-vaciller .6s ease; }
+@keyframes v-vaciller { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 60% { transform: rotate(8deg); } 85% { transform: rotate(-3deg); } }
+
+/* Menu : soulignement jaune qui se déroule */
+@media (min-width: 981px) {
+    .v-site .v-nav a { position: relative; }
+    .v-site .v-nav a:not([aria-current="page"])::after {
+        content: ""; position: absolute; left: 0; right: 0; bottom: -.3rem; height: 3px; background: var(--jaune);
+        transform: scaleX(0); transform-origin: left; transition: transform .25s var(--sortie);
+    }
+    .v-site .v-nav a:hover { text-decoration: none; }
+    .v-site .v-nav a:hover::after { transform: scaleX(1); }
+}
+.v-nav.est-ouvert { animation: v-deplier .3s var(--sortie); }
+@keyframes v-deplier { from { opacity: 0; transform: translateY(-.5rem); } }
+
+/* Boutons : légère montée et reflet qui traverse les boutons jaunes */
+.v-bouton { position: relative; overflow: hidden; transition: transform .2s var(--sortie), box-shadow .2s ease, background-color .2s ease, border-color .2s ease; }
+.v-bouton:hover { transform: translateY(-2px); box-shadow: 0 .5rem 1rem rgba(10, 18, 48, .22); }
+.v-bouton:active { transform: translateY(0); box-shadow: none; }
+.v-bouton i { transition: transform .25s var(--sortie); }
+.v-bouton:hover i { transform: scale(1.15) rotate(-6deg); }
+.v-bouton--jaune::before {
+    content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%;
+    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .6), transparent);
+    transform: skewX(-20deg); pointer-events: none;
+}
+.v-bouton--jaune:hover::before { animation: v-reflet .7s ease; }
+@keyframes v-reflet { to { left: 130%; } }
+/* Le bouton de l'appel final respire doucement pour attirer l'œil */
+.v-appel .v-bouton { animation: v-respirer 2.8s ease-in-out infinite; }
+.v-appel .v-bouton:hover { animation: none; }
+@keyframes v-respirer { 0%, 100% { box-shadow: 0 0 0 0 rgba(31, 47, 110, .35); } 50% { box-shadow: 0 0 0 .55rem rgba(31, 47, 110, 0); } }
+
+/* Slider : le contenu de la diapositive active entre ligne par ligne */
+.v-diapo.est-active .v-bandeau__titre span { animation: v-entrer-gauche .7s var(--sortie) both; }
+.v-diapo.est-active .v-bandeau__titre span + span { animation-delay: .12s; }
+.v-diapo.est-active .v-etiquettes li { animation: v-tampon .5s var(--sortie) both; animation-delay: calc(.3s + var(--n, 0) * .1s); }
+.v-etiquettes li:nth-child(2) { --n: 1; }
+.v-etiquettes li:nth-child(3) { --n: 2; }
+.v-diapo.est-active .v-bandeau__texte { animation: v-monter .6s var(--sortie) .3s both; }
+.v-diapo.est-active .v-actions { animation: v-monter .6s var(--sortie) .42s both; }
+.v-diapo.est-active .v-bandeau__visuel { animation: v-entrer-droite .8s var(--sortie) .15s both; }
+.v-diapo.est-active .v-plaques-diapo li { animation: v-entrer-droite .55s var(--sortie) both; animation-delay: calc(.15s + var(--n, 0) * .08s); }
+.v-plaques-diapo li:nth-child(2) { --n: 1; }
+.v-plaques-diapo li:nth-child(3) { --n: 2; }
+.v-plaques-diapo li:nth-child(4) { --n: 3; }
+.v-plaques-diapo li:nth-child(5) { --n: 4; }
+.v-plaques-diapo li:nth-child(n+6) { --n: 5; }
+.v-diapo.est-active .v-direction__panneau { animation: v-entrer-gauche .6s var(--sortie) .2s both; }
+.v-diapo.est-active .v-direction__panneau--jaune { animation-delay: .35s; }
+.v-diapo.est-active .v-direction__mat { animation: v-pousser .5s var(--sortie) both; transform-origin: bottom; }
+.v-direction__fleche { display: inline-block; animation: v-indiquer 1.4s ease-in-out infinite; }
+.v-bandeau__visuel img { transition: transform .5s var(--sortie); }
+.v-bandeau__visuel:hover img { transform: rotate(-1.2deg) scale(1.02); }
+.v-site .v-plaques-diapo a { transition: transform .2s var(--sortie), box-shadow .2s ease; }
+.v-site .v-plaques-diapo a:hover { transform: translateX(.4rem); }
+.v-slider__point { transition: width .35s var(--sortie), background-color .3s ease, border-color .3s ease; }
+.v-slider__bouton { transition: background-color .2s ease, border-color .2s ease, transform .2s var(--sortie); }
+.v-slider__bouton:hover { transform: scale(1.08); }
+
+@keyframes v-entrer-gauche { from { opacity: 0; transform: translateX(-2.5rem); } }
+@keyframes v-entrer-droite { from { opacity: 0; transform: translateX(2.5rem); } }
+@keyframes v-monter { from { opacity: 0; transform: translateY(1.25rem); } }
+@keyframes v-tampon { from { opacity: 0; transform: scale(1.6) rotate(-8deg); } }
+@keyframes v-pousser { from { transform: scaleY(0); } }
+@keyframes v-indiquer { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(.35rem); } }
+
+/* Titres des pages intérieures */
+.v-entete-page__titre { animation: v-entrer-gauche .7s var(--sortie) both; }
+.v-entete-page__intro { animation: v-monter .6s var(--sortie) .15s both; }
+
+/* La voiture d'en face, sur la voie du haut, roule en sens inverse */
+.v-voiture--inverse { --carrosserie: var(--jaune); top: 25%; animation: v-voiture-croise 8.5s linear 2.5s infinite both; }
+@keyframes v-voiture-croise {
+    from { transform: translateX(calc(100vw + 7rem)) scaleX(-1); }
+    to { transform: translateX(-7rem) scaleX(-1); }
+}
+/* La ligne médiane défile doucement sous les roues */
+.v-chaussee__ligne { animation: v-rouler 1.6s cubic-bezier(.2, .7, .2, 1) both, v-defiler 14s linear 1.6s infinite; }
+@keyframes v-defiler { to { background-position-x: -7rem; } }
+
+/* Apparition des blocs au défilement (classes posées par le contrôleur « animations ») */
+.v-anime .v-apparition {
+    opacity: 0; transform: translateY(1.75rem);
+    transition: opacity .65s var(--sortie), transform .65s var(--sortie);
+    transition-delay: calc(var(--rang, 0) * 90ms);
+}
+.v-anime .v-apparition.est-visible { opacity: 1; transform: none; }
+/* Les bornes du parcours se plantent une à une, puis la tête rouge s'allume */
+.v-anime .v-borne.v-apparition { transform: translateY(2.5rem) scale(.92); }
+.v-anime .v-borne.est-visible .v-borne__tete { animation: v-allumer .5s ease both; animation-delay: calc(var(--rang, 0) * 90ms + .35s); }
+@keyframes v-allumer { from { background: var(--marine); } 50% { background: var(--jaune); color: var(--marine-fonce); } }
+/* La route du parcours se trace de gauche à droite */
+.v-anime .v-route::before { transform: scaleX(0); transform-origin: left; transition: transform 1.2s var(--sortie); }
+.v-anime .v-route:has(.est-visible)::before { transform: scaleX(1); }
+@media (max-width: 900px) {
+    .v-anime .v-route::before { transform: scaleY(0); transform-origin: top; }
+    .v-anime .v-route:has(.est-visible)::before { transform: scaleY(1); }
+}
+
+/* Atouts : le filet se colore et l'icône sautille au survol */
+.v-atout { transition: border-color .3s ease; }
+.v-atout i { display: inline-block; transition: transform .3s var(--sortie); }
+.v-atout:hover { border-top-color: var(--jaune); }
+.v-atout:hover i { animation: v-sautiller .55s var(--sortie); }
+@keyframes v-sautiller { 40% { transform: translateY(-.45rem) rotate(-8deg); } 70% { transform: translateY(.1rem); } }
+
+/* Cartes des formations : montée et plaque qui pivote */
+.v-site .v-apercu a { transition: transform .3s var(--sortie), box-shadow .3s ease, border-color .3s ease; }
+.v-site .v-apercu a:hover { transform: translateY(-.4rem); }
+.v-plaque { transition: transform .4s var(--sortie), background-color .3s ease, color .3s ease; }
+.v-apercu a:hover .v-plaque, .v-plaques-diapo a:hover .v-plaque, .v-categorie:hover .v-plaque { transform: rotate(-8deg) scale(1.08); background: var(--marine); color: var(--jaune); }
+.v-bareme tbody tr { transition: background-color .2s ease; }
+.v-bareme tbody tr:hover { background: #FFFBEA; }
+.v-site .v-lien-action { transition: color .2s ease, text-underline-offset .2s ease; }
+.v-site .v-lien-action:hover { text-underline-offset: .35em; }
+
+/* Modes de paiement et questions */
+.v-modes i { transition: transform .3s var(--sortie); }
+.v-modes li:hover i { transform: scale(1.2) rotate(-8deg); }
+.v-question summary::after { transition: transform .3s var(--sortie); }
+.v-question[open] summary::after { transform: rotate(180deg); }
+.v-question summary:hover { color: var(--marine); }
+.v-question[open] > :not(summary) { animation: v-monter .35s var(--sortie); }
+
+/* Formulaire : tuiles cochées qui « s'enfoncent » */
+.v-cases .form-check, .v-formule { transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease, transform .15s ease; }
+.v-cases .form-check:active, .v-formule:active { transform: scale(.98); }
+
 @media (prefers-reduced-motion: reduce) {
+    /* Aucune animation ni transition décorative ; les blocs sont visibles d'emblée */
+    .v-site *, .v-site *::before, .v-site *::after { animation: none !important; transition: none !important; }
+    .v-bouton:hover, .v-site .v-apercu a:hover, .v-site .v-plaques-diapo a:hover, .v-bandeau__visuel:hover img { transform: none; }
+    .v-voiture--inverse { display: none; }
     .v-chaussee__ligne { animation: none; }
     /* La voiture reste garée et les diapositives changent sans glissement */
     .v-voiture { animation: none; transform: translateX(12vw); }

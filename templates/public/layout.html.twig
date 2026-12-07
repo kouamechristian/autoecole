@@ -15,7 +15,7 @@
 {% block body %}
 {% set agences = agences_actives() %}
 {% set principale = agences|first %}
-<div class="v-site" data-turbo="false">
+<div class="v-site" data-turbo="false" data-controller="animations">
     <a class="v-evitement" href="#contenu">Aller au contenu</a>
     <header class="v-entete" data-controller="menu" data-action="keydown.esc->menu#fermer">
         <div class="v-conteneur v-entete__ligne">
