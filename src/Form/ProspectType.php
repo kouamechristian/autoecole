@@ -42,10 +42,12 @@ class ProspectType extends AbstractType
                 'multiple' => true, 'expanded' => true,
                 'choice_label' => fn (CategoriePermis $c) => $c->getCode().' – '.$c->getLibelle(),
             ])
-            ->add('forfait', EntityType::class, [
-                'label' => 'Forfait souhaité', 'class' => Forfait::class, 'required' => false,
-                'query_builder' => fn (ForfaitRepository $r) => $r->qbActifs($agence), 'placeholder' => '— Aucun —',
-                'group_by' => fn (Forfait $f) => 'Permis '.$f->getCategoriePermis()->getCode(),
+            ->add('forfaits', EntityType::class, [
+                'label' => 'Formule(s) souhaitée(s)', 'class' => Forfait::class, 'required' => false,
+                'query_builder' => fn (ForfaitRepository $r) => $r->qbActifs($agence),
+                'multiple' => true, 'expanded' => true,
+                'choice_label' => fn (Forfait $f) => $f->getLibelle().' · '.number_format($f->getPrix(), 0, ',', ' ').' FCFA',
+                'help' => 'Une formule au plus par permis.',
             ])
             ->add('source', EnumType::class, [
                 'label' => 'Source', 'class' => SourceProspect::class, 'choice_label' => fn (SourceProspect $s) => $s->label(),
@@ -61,11 +63,13 @@ class ProspectType extends AbstractType
             ->add('dateRappel', DateType::class, ['label' => 'Date de rappel', 'required' => false, 'widget' => 'single_text', 'input' => 'datetime_immutable'])
             ->add('nouvelleNote', TextareaType::class, ['label' => 'Ajouter une note', 'mapped' => false, 'required' => false, 'attr' => ['rows' => 3]]);
 
-        // Une formule choisie sans permis coché : on coche le permis de la formule.
+        // Le permis de chaque formule choisie est coché.
         $builder->addEventListener(FormEvents::SUBMIT, static function (FormEvent $event): void {
             $prospect = $event->getData();
-            if ($prospect instanceof Prospect && $prospect->getForfait() && $prospect->getCategoriesPermis()->isEmpty()) {
-                $prospect->addCategoriePermis($prospect->getForfait()->getCategoriePermis());
+            if ($prospect instanceof Prospect) {
+                foreach ($prospect->getForfaits() as $forfait) {
+                    $prospect->addCategoriePermis($forfait->getCategoriePermis());
+                }
             }
         });
 

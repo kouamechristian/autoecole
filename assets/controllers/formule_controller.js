@@ -1,65 +1,53 @@
 import { Controller } from '@hotwired/stimulus';
 
 /*
- * Formulaire d'inscription en ligne : la liste « Formule qui vous intéresse » suit les permis cochés.
- * - seules les formules des permis cochés sont proposées (toutes si aucun permis n'est coché) ;
- * - s'il n'en reste qu'une, elle est choisie automatiquement ;
- * - choisir une formule coche son permis ;
- * - le résumé affiche le prix et les heures de la formule, ou une estimation pour les permis cochés.
+ * Formulaire d'inscription en ligne : une formule par permis coché.
+ * - chaque permis coché affiche le bloc de ses formules (les autres blocs sont masqués et décochés) ;
+ * - une seule formule par permis : en choisir une décoche les autres du même permis ;
+ * - un permis qui n'a qu'une formule la voit choisie automatiquement quand on le coche ;
+ * - le résumé détaille chaque permis (formule choisie, « à partir de » ou « sur demande ») et calcule le total.
  */
 export default class extends Controller {
-    static targets = ['formule', 'resume'];
+    static targets = ['groupe', 'resume', 'aide'];
 
     connect() {
-        // Copie de toutes les formules (groupées par permis) pour pouvoir reconstruire la liste.
-        this.groupes = [...this.formuleTarget.querySelectorAll('optgroup')].map((g) => g.cloneNode(true));
-        this.vide = this.formuleTarget.querySelector('option[value=""]')?.cloneNode(true);
-        this.miseAJour(false);
+        this.miseAJour(new Set());
     }
 
-    /** Une case de permis a changé. */
-    permis(event) {
-        if (event.target.matches('input[type=checkbox]')) {
-            this.miseAJour(true);
+    changement(event) {
+        const cible = event.target;
+        if (!cible.matches('input[type=checkbox]')) {
+            return;
+        }
+        if (this.estUnPermis(cible)) {
+            this.miseAJour(cible.checked ? new Set([cible.value]) : new Set());
+        } else {
+            // Une seule formule par permis.
+            if (cible.checked) {
+                this.formules(cible.dataset.categorie).forEach((f) => { if (f !== cible) { f.checked = false; } });
+            }
+            this.afficherResume();
         }
     }
 
-    /** La formule a changé : son permis est coché. */
-    formule() {
-        const option = this.formuleTarget.selectedOptions[0];
-        const case_ = option?.dataset.categorie && this.caseDuPermis(option.dataset.categorie);
-        if (case_ && !case_.checked) {
-            case_.checked = true;
-        }
-        this.afficherResume();
-    }
-
-    miseAJour(choixAuto) {
-        const coches = this.cases().filter((c) => c.checked).map((c) => c.value);
-        const choisie = this.formuleTarget.value;
-
-        this.formuleTarget.replaceChildren();
-        if (this.vide) {
-            this.formuleTarget.append(this.vide.cloneNode(true));
-        }
-        const proposees = [];
-        for (const groupe of this.groupes) {
-            const options = [...groupe.querySelectorAll('option')].filter((o) => coches.length === 0 || coches.includes(o.dataset.categorie));
-            if (options.length) {
-                const g = groupe.cloneNode(false);
-                options.forEach((o) => g.append(o.cloneNode(true)));
-                this.formuleTarget.append(g);
-                proposees.push(...options);
+    /** @param {Set<string>} nouveaux permis qui viennent d'être cochés (choix automatique de leur formule unique) */
+    miseAJour(nouveaux) {
+        const coches = this.permisCoches().map((c) => c.value);
+        for (const groupe of this.groupeTargets) {
+            const categorie = groupe.dataset.categorie;
+            const visible = coches.includes(categorie);
+            groupe.hidden = !visible;
+            const formules = this.formules(categorie);
+            if (!visible) {
+                formules.forEach((f) => { f.checked = false; });
+            } else if (nouveaux.has(categorie) && formules.length === 1) {
+                formules[0].checked = true;
             }
         }
-
-        // On garde la formule choisie si elle est toujours proposée ; sinon, choix automatique s'il n'en reste qu'une.
-        if (proposees.some((o) => o.value === choisie)) {
-            this.formuleTarget.value = choisie;
-        } else if (choixAuto && coches.length > 0 && proposees.length === 1) {
-            this.formuleTarget.value = proposees[0].value;
-        } else {
-            this.formuleTarget.value = '';
+        if (this.hasAideTarget) {
+            this.aideTarget.textContent = coches.length
+                ? 'Une formule par permis coché. Vous pouvez aussi laisser l\'agence vous conseiller.'
+                : 'Cochez d\'abord le ou les permis souhaités : leurs formules s\'afficheront ici.';
         }
         this.afficherResume();
     }
@@ -68,55 +56,58 @@ export default class extends Controller {
         if (!this.hasResumeTarget) {
             return;
         }
-        const option = this.formuleTarget.selectedOptions[0];
-        if (option?.value) {
-            const d = option.dataset;
-            this.resumeTarget.innerHTML = `<strong>${this.fcfa(d.prix)}</strong> pour la formule ${this.echapper(d.libelle)} : `
-                + `${d.code} h de code et ${d.conduite} h de conduite.`;
-            this.resumeTarget.hidden = false;
-
-            return;
-        }
-
-        // Pas de formule choisie : estimation à partir de la formule la moins chère de chaque permis coché.
-        const coches = this.cases().filter((c) => c.checked);
-        if (coches.length === 0) {
+        const permis = this.permisCoches();
+        if (permis.length === 0) {
             this.resumeTarget.hidden = true;
 
             return;
         }
+
         let total = 0;
-        const surDemande = [];
-        for (const c of coches) {
-            const prix = this.groupes.flatMap((g) => [...g.querySelectorAll(`option[data-categorie="${c.value}"]`)]).map((o) => Number(o.dataset.prix));
-            if (prix.length) {
-                total += Math.min(...prix);
-            } else {
-                surDemande.push(c.dataset.code);
+        let complet = true; // toutes les formules sont choisies et ont un prix
+        const lignes = permis.map((p) => {
+            const formules = this.formules(p.value);
+            const choisie = formules.find((f) => f.checked);
+            const nom = `Permis ${p.dataset.code}`;
+            if (choisie) {
+                total += Number(choisie.dataset.prix);
+
+                // Le nom de la formule contient en général déjà le permis (« Permis A – Moto ») : pas de répétition.
+                const libelle = choisie.dataset.libelle ?? '';
+                const titre = libelle.toLowerCase().startsWith(nom.toLowerCase()) ? libelle : `${nom} – ${libelle}`;
+
+                return `<li><span>${this.echapper(titre)} <small>(${choisie.dataset.code} h de code, ${choisie.dataset.conduite} h de conduite)</small></span><strong>${this.fcfa(choisie.dataset.prix)}</strong></li>`;
             }
-        }
-        const avecPrix = coches.filter((c) => !surDemande.includes(c.dataset.code)).map((c) => c.dataset.code);
-        const pluriel = (liste) => (liste.length > 1 ? 's' : '');
-        let texte;
-        if (total > 0) {
-            texte = `Estimation pour le${pluriel(avecPrix)} permis ${avecPrix.join(', ')} : <strong>à partir de ${this.fcfa(total)}</strong>`;
-            if (surDemande.length) {
-                texte += `, plus le${pluriel(surDemande)} permis ${surDemande.join(', ')} (tarif sur demande)`;
+            complet = false;
+            if (formules.length) {
+                const min = Math.min(...formules.map((f) => Number(f.dataset.prix)));
+                total += min;
+
+                return `<li><span>${nom} – formule à choisir</span><strong>dès ${this.fcfa(min)}</strong></li>`;
             }
-            texte += '. Choisissez une formule pour voir son détail.';
-        } else {
-            texte = `Permis ${surDemande.join(', ')} : tarif sur demande, l'agence vous le communiquera lors de son appel.`;
-        }
-        this.resumeTarget.innerHTML = texte;
+
+            return `<li><span>${nom}</span><strong>sur demande</strong></li>`;
+        });
+
+        const libelleTotal = complet ? 'Total' : 'Total estimé';
+        const montant = total > 0 ? `${complet ? '' : 'à partir de '}${this.fcfa(total)}` : 'sur demande';
+        const pied = permis.length > 1 || !complet
+            ? `<p class="v-formule-resume__total"><span>${libelleTotal}</span><strong>${montant}</strong></p>`
+            : '';
+        this.resumeTarget.innerHTML = `<ul>${lignes.join('')}</ul>${pied}`;
         this.resumeTarget.hidden = false;
     }
 
-    cases() {
-        return [...this.element.querySelectorAll('input[type=checkbox][name$="[categoriesPermis][]"]')];
+    permisCoches() {
+        return [...this.element.querySelectorAll('input[type=checkbox][name$="[categoriesPermis][]"]')].filter((c) => c.checked);
     }
 
-    caseDuPermis(id) {
-        return this.cases().find((c) => c.value === id);
+    estUnPermis(input) {
+        return input.name.endsWith('[categoriesPermis][]');
+    }
+
+    formules(categorie) {
+        return [...this.element.querySelectorAll(`input[type=checkbox][name$="[forfaits][]"][data-categorie="${categorie}"]`)];
     }
 
     fcfa(montant) {

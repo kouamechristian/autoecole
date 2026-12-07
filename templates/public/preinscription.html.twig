@@ -17,10 +17,42 @@
                     <div class="col-md-6">{{ form_row(form.prenom) }}</div>
                     <div class="col-md-6">{{ form_row(form.telephone) }}</div>
                     <div class="col-md-6">{{ form_row(form.email) }}</div>
-                    <div class="col-12" data-controller="formule" data-action="change->formule#permis">
+                    <div class="col-12" data-controller="formule" data-action="change->formule#changement">
                         {{ form_row(form.categoriesPermis) }}
-                        {{ form_row(form.forfait, {attr: {'data-formule-target': 'formule', 'data-action': 'change->formule#formule:stop'}, help: 'La liste ne montre que les formules des permis cochés.'}) }}
-                        <p class="v-formule-resume" data-formule-target="resume" aria-live="polite" hidden></p>
+
+                        {# Formules : un bloc par permis, une formule au plus par permis #}
+                        <fieldset class="v-formules mb-3">
+                            <legend class="form-label">Formule(s) qui vous intéressent <span class="v-facultatif">(facultatif)</span></legend>
+                            <p class="form-text mt-0 mb-2" data-formule-target="aide">Une formule par permis coché. Vous pouvez aussi laisser l'agence vous conseiller.</p>
+                            {{ form_errors(form.forfaits) }}
+                            {% for cat in form.categoriesPermis %}
+                                {% set formules = form.forfaits|filter(f => f.vars.attr['data-categorie'] == cat.vars.value) %}
+                                <div class="v-formules__groupe" data-formule-target="groupe" data-categorie="{{ cat.vars.value }}">
+                                    <p class="v-formules__titre">{{ cat.vars.label }}</p>
+                                    {% if formules is empty %}
+                                        <p class="v-formules__vide">Pas de formule en ligne pour ce permis : tarif sur demande, l'agence vous le communiquera.</p>
+                                    {% else %}
+                                        <div class="v-formules__liste">
+                                            {% for f in formules %}
+                                                {% set d = f.vars.attr %}
+                                                <label class="v-formule" for="{{ f.vars.id }}">
+                                                    <input type="checkbox" class="form-check-input" id="{{ f.vars.id }}" name="{{ f.vars.full_name }}" value="{{ f.vars.value }}"
+                                                           {{ f.vars.checked ? 'checked' }} data-categorie="{{ d['data-categorie'] }}" data-prix="{{ d['data-prix'] }}"
+                                                           data-code="{{ d['data-code'] }}" data-conduite="{{ d['data-conduite'] }}" data-libelle="{{ d['data-libelle'] }}">
+                                                    <span class="v-formule__nom">{{ f.vars.label }}</span>
+                                                    <span class="v-formule__detail">{{ d['data-code'] }} h de code, {{ d['data-conduite'] }} h de conduite</span>
+                                                    <span class="v-formule__prix">{{ d['data-prix']|fcfa }}</span>
+                                                </label>
+                                                {% do f.setRendered %}
+                                            {% endfor %}
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            {% endfor %}
+                            {% do form.forfaits.setRendered %}
+                        </fieldset>
+
+                        <div class="v-formule-resume" data-formule-target="resume" aria-live="polite" hidden></div>
                     </div>
                     <div class="col-12">{{ form_row(form.message) }}</div>
                     <div class="col-12">{{ form_row(form.consentement) }}</div>

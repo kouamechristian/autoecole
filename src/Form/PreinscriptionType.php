@@ -52,12 +52,12 @@ class PreinscriptionType extends AbstractType
                 'label_attr' => ['class' => 'required'],
                 'constraints' => [new Count(min: 1, minMessage: 'Cochez au moins un permis.')],
             ])
-            ->add('forfait', EntityType::class, [
-                'label' => 'Formule qui vous intéresse', 'class' => Forfait::class, 'required' => false,
+            ->add('forfaits', EntityType::class, [
+                'label' => 'Formule(s) qui vous intéressent', 'class' => Forfait::class, 'required' => false,
                 'query_builder' => fn (ForfaitRepository $r) => $r->qbActifs($agence),
-                'placeholder' => 'Je ne sais pas encore',
-                'group_by' => fn (Forfait $f) => 'Permis '.$f->getCategoriePermis()->getCode(),
-                // Données utilisées par le calcul automatique (filtre par permis coché, prix, heures).
+                'multiple' => true, 'expanded' => true,
+                'choice_label' => fn (Forfait $f) => $f->getLibelle(),
+                // Données utilisées par l'affichage par permis et le calcul automatique (prix, heures).
                 'choice_attr' => fn (Forfait $f) => [
                     'data-categorie' => $f->getCategoriePermis()->getId(),
                     'data-prix' => $f->getPrix(),
@@ -82,11 +82,13 @@ class PreinscriptionType extends AbstractType
                 'row_attr' => ['class' => 'champ-piege', 'aria-hidden' => 'true'],
             ]);
 
-        // Le permis de la formule choisie est toujours coché (avant la validation), même sans JavaScript.
+        // Le permis de chaque formule choisie est toujours coché (avant la validation), même sans JavaScript.
         $builder->addEventListener(FormEvents::SUBMIT, static function (FormEvent $event): void {
             $prospect = $event->getData();
-            if ($prospect instanceof Prospect && $prospect->getForfait()) {
-                $prospect->addCategoriePermis($prospect->getForfait()->getCategoriePermis());
+            if ($prospect instanceof Prospect) {
+                foreach ($prospect->getForfaits() as $forfait) {
+                    $prospect->addCategoriePermis($forfait->getCategoriePermis());
+                }
             }
         });
     }

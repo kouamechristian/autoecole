@@ -10,6 +10,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 /**
  * Prospect / préinscription : personne intéressée, pas encore élève.
@@ -58,9 +59,14 @@ class Prospect
     #[ORM\OrderBy(['code' => 'ASC'])]
     private Collection $categoriesPermis;
 
-    #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
-    private ?Forfait $forfait = null;
+    /**
+     * Formules souhaitées : au plus une par permis (ex. « Permis A – Moto » et « Permis B – Confort »).
+     *
+     * @var Collection<int, Forfait>
+     */
+    #[ORM\ManyToMany(targetEntity: Forfait::class)]
+    #[ORM\JoinTable(name: 'prospect_forfait')]
+    private Collection $forfaits;
 
     #[ORM\Column(length: 20, enumType: SourceProspect::class)]
     private SourceProspect $source = SourceProspect::TELEPHONE;
@@ -94,6 +100,7 @@ class Prospect
     {
         $this->createdAt = new \DateTimeImmutable();
         $this->categoriesPermis = new ArrayCollection();
+        $this->forfaits = new ArrayCollection();
     }
 
     #[ORM\PreUpdate]
@@ -174,22 +181,72 @@ class Prospect
     }
 
     /**
-     * Catégorie à reporter sur la fiche élève lors de la conversion : celle du forfait choisi,
-     * sinon le premier permis souhaité (ordre alphabétique des codes).
+     * Catégorie à reporter sur la fiche élève lors de la conversion : le premier permis souhaité
+     * (ordre alphabétique des codes), à défaut celui de la première formule.
      */
     public function getCategoriePrincipale(): ?CategoriePermis
     {
-        if ($this->forfait) {
-            return $this->forfait->getCategoriePermis();
-        }
         $categories = $this->categoriesPermis->toArray();
+        foreach ($this->forfaits as $forfait) {
+            $categories[] = $forfait->getCategoriePermis();
+        }
         usort($categories, fn (CategoriePermis $a, CategoriePermis $b) => strcmp((string) $a->getCode(), (string) $b->getCode()));
 
         return $categories[0] ?? null;
     }
 
-    public function getForfait(): ?Forfait { return $this->forfait; }
-    public function setForfait(?Forfait $forfait): static { $this->forfait = $forfait; return $this; }
+    /** @return Collection<int, Forfait> */
+    public function getForfaits(): Collection { return $this->forfaits; }
+
+    /** Ajoute une formule et coche son permis. */
+    public function addForfait(?Forfait $forfait): static
+    {
+        if (null !== $forfait && !$this->forfaits->contains($forfait)) {
+            $this->forfaits->add($forfait);
+        }
+        $this->addCategoriePermis($forfait?->getCategoriePermis());
+
+        return $this;
+    }
+
+    public function removeForfait(Forfait $forfait): static
+    {
+        $this->forfaits->removeElement($forfait);
+
+        return $this;
+    }
+
+    /** @return list<Forfait> formules triées par code de permis */
+    public function getForfaitsTries(): array
+    {
+        $forfaits = $this->forfaits->toArray();
+        usort($forfaits, fn (Forfait $a, Forfait $b) => strcmp((string) $a->getCategoriePermis()->getCode(), (string) $b->getCategoriePermis()->getCode()));
+
+        return $forfaits;
+    }
+
+    /** Prix total des formules choisies, en FCFA. */
+    public function getTotalForfaits(): int
+    {
+        return array_sum($this->forfaits->map(fn (Forfait $f) => $f->getPrix())->toArray());
+    }
+
+    /** Au plus une formule par permis. */
+    #[Assert\Callback]
+    public function validerForfaits(ExecutionContextInterface $context): void
+    {
+        $vus = [];
+        foreach ($this->forfaits as $forfait) {
+            $code = (string) $forfait->getCategoriePermis()->getCode();
+            if (isset($vus[$code])) {
+                $context->buildViolation('Choisissez une seule formule pour le permis {{ code }}.')
+                    ->setParameter('{{ code }}', $code)->atPath('forfaits')->addViolation();
+
+                return;
+            }
+            $vus[$code] = true;
+        }
+    }
 
     public function getSource(): SourceProspect { return $this->source; }
     public function setSource(SourceProspect $source): static { $this->source = $source; return $this; }

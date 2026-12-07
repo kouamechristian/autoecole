@@ -95,8 +95,10 @@ class EleveController extends AbstractController
             $this->em->flush();
 
             $this->addFlash('success', sprintf('Élève %s créé avec le matricule %s.', $eleve->getNomComplet(), $eleve->getMatricule()));
-            if ($prospect?->getForfait()) {
-                $this->addFlash('info', 'Forfait souhaité par le prospect : '.$prospect->getForfait()->getLibelle().'. Vous pouvez créer l\'inscription.');
+            if ($prospect && !$prospect->getForfaits()->isEmpty()) {
+                $libelles = array_map(fn ($f) => $f->getLibelle(), $prospect->getForfaitsTries());
+                $pluriel = count($libelles) > 1 ? 's' : '';
+                $this->addFlash('info', sprintf('Formule%s souhaitée%s par le prospect : %s. Vous pouvez créer l\'inscription.', $pluriel, $pluriel, implode(', ', $libelles)));
             }
 
             return $this->redirectToRoute('admin_eleve_show', ['id' => $eleve->getId()]);

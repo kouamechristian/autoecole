@@ -31,7 +31,7 @@ class PreinscriptionController extends AbstractController
         if ($request->isMethod('GET')) {
             if ($id = $request->query->getInt('forfait')) {
                 $forfait = $forfaits->qbActifs($agence)->andWhere('f.id = :id')->setParameter('id', $id)->getQuery()->getOneOrNullResult();
-                $prospect->setForfait($forfait)->addCategoriePermis($forfait?->getCategoriePermis());
+                $prospect->addForfait($forfait);
             } elseif ($code = $request->query->getString('categorie')) {
                 $prospect->addCategoriePermis($categories->findOneBy(['code' => $code, 'actif' => true]));
             }

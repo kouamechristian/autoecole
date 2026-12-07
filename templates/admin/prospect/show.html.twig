@@ -32,7 +32,7 @@
                 <dt class="col-5">Téléphone</dt><dd class="col-7"><a href="tel:{{ prospect.telephone|replace({' ': ''}) }}">{{ prospect.telephone }}</a></dd>
                 <dt class="col-5">E-mail</dt><dd class="col-7">{{ prospect.email ?: '—' }}</dd>
                 <dt class="col-5">Permis souhaité(s)</dt><dd class="col-7">{{ prospect.categoriesPermis is empty ? '—' : prospect.categoriesPermis|map(c => c.code ~ ' – ' ~ c.libelle)|join(', ') }}</dd>
-                <dt class="col-5">Forfait souhaité</dt><dd class="col-7">{{ prospect.forfait ? prospect.forfait.libelle : '—' }}</dd>
+                <dt class="col-5">Formule(s) souhaitée(s)</dt><dd class="col-7">{% for f in prospect.forfaitsTries %}{{ f.libelle }} ({{ f.prix|fcfa }}){% if not loop.last %}<br>{% endif %}{% else %}—{% endfor %}{% if prospect.forfaits|length > 1 %}<br><strong>Total : {{ prospect.totalForfaits|fcfa }}</strong>{% endif %}</dd>
                 <dt class="col-5">Date de rappel</dt><dd class="col-7">{{ prospect.dateRappel ? prospect.dateRappel|date('d/m/Y') : '—' }}</dd>
                 <dt class="col-5">Agence</dt><dd class="col-7">{{ prospect.agence.nom }}</dd>
                 <dt class="col-5">Statut</dt><dd class="col-7">{% include 'admin/prospect/_statut_rapide.html.twig' with {p: prospect, retour: path('admin_prospect_show', {id: prospect.id})} %}</dd>

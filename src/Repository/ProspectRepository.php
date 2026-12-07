@@ -27,7 +27,7 @@ class ProspectRepository extends ServiceEntityRepository
     {
         $qb = $this->createQueryBuilder('p')
             ->leftJoin('p.categoriesPermis', 'c')->addSelect('c')
-            ->leftJoin('p.forfait', 'f')->addSelect('f')
+            ->leftJoin('p.forfaits', 'f')->addSelect('f')
             ->join('p.agence', 'a')->addSelect('a')
             ->orderBy('p.createdAt', 'DESC');
 

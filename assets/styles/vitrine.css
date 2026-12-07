@@ -351,9 +351,33 @@
 .v-cases .form-check-label::after { content: ""; position: absolute; inset: 0; }
 @media (max-width: 480px) { .v-cases { grid-template-columns: 1fr; } }
 
-/* Résumé calculé sous la liste des formules */
-.v-formule-resume { margin: -.4rem 0 1rem; padding: .7rem .9rem; border-radius: 8px; background: #FFF8D9; border-left: 4px solid var(--jaune); color: var(--encre); }
-.v-formule-resume strong { color: var(--marine); font-variant-numeric: tabular-nums; }
+/* Formules par permis coché : tuiles cliquables, une par permis */
+.v-formules { border: 0; padding: 0; margin: 0; min-width: 0; }
+.v-site .v-formules > legend { float: none; font-size: 1rem; line-height: 1.5; margin-bottom: .2rem; }
+.v-facultatif { font-weight: 400; color: var(--gris); }
+.v-formules__groupe { margin-bottom: 1rem; }
+.v-formules__titre { font-weight: 700; color: var(--marine); margin: 0 0 .4rem; }
+.v-formules__vide { margin: 0; padding: .7rem .9rem; border: 2px dashed var(--filet); border-radius: 8px; color: var(--gris); }
+.v-formules__liste { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: .6rem; }
+.v-formule {
+    position: relative; display: grid; grid-template-columns: auto 1fr; column-gap: .6rem; align-items: start;
+    padding: .75rem .9rem; border: 2px solid var(--filet); border-radius: 8px; background: var(--blanc); cursor: pointer;
+}
+.v-formule:hover { border-color: var(--marine); }
+.v-formule:has(input:checked) { border-color: var(--marine); background: #FFF8D9; box-shadow: inset 4px 0 0 var(--jaune); }
+.v-formule .form-check-input { grid-row: 1 / 4; margin: .2rem 0 0; width: 1.1rem; height: 1.1rem; }
+.v-formule .form-check-input:checked { background-color: var(--marine); border-color: var(--marine); }
+.v-formule__nom { font-weight: 700; line-height: 1.25; }
+.v-formule__detail { font-size: .88rem; color: var(--gris); }
+.v-formule__prix { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 1.25rem; color: var(--marine); font-variant-numeric: tabular-nums; margin-top: .2rem; }
+
+/* Récapitulatif calculé : une ligne par permis et le total */
+.v-formule-resume { margin: 0 0 1rem; padding: .8rem 1rem; border-radius: 8px; background: #FFF8D9; border-left: 4px solid var(--jaune); color: var(--encre); }
+.v-formule-resume ul { list-style: none; margin: 0; padding: 0; }
+.v-formule-resume li, .v-formule-resume__total { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; padding: .25rem 0; }
+.v-formule-resume li small { display: block; color: var(--gris); }
+.v-formule-resume strong { color: var(--marine); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.v-formule-resume__total { margin: .35rem 0 0; padding-top: .5rem; border-top: 1px solid rgba(31, 47, 110, .2); font-weight: 700; font-size: 1.1rem; }
 
 /* Pot de miel anti-spam : hors écran pour les humains, visible pour les robots */
 .champ-piege { position: absolute !important; left: -10000px !important; width: 1px; height: 1px; overflow: hidden; }

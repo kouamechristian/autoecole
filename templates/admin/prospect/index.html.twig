@@ -56,7 +56,7 @@
             <td><a href="{{ path('admin_prospect_show', {id: p.id}) }}" class="fw-semibold text-decoration-none">{{ p.nomComplet }}</a>
                 {% if is_granted('ROLE_SUPER_ADMIN') %}<span class="badge text-bg-light">{{ p.agence.code }}</span>{% endif %}</td>
             <td class="small">{{ p.telephone }}{% if p.email %}<br><span class="text-muted">{{ p.email }}</span>{% endif %}</td>
-            <td class="small">{{ p.codesPermis ? 'Permis ' ~ p.codesPermis : '—' }}{% if p.forfait %}<br><span class="text-muted">{{ p.forfait.libelle }}</span>{% endif %}</td>
+            <td class="small">{{ p.codesPermis ? 'Permis ' ~ p.codesPermis : '—' }}{% for f in p.forfaitsTries %}<br><span class="text-muted">{{ f.libelle }}</span>{% endfor %}</td>
             <td class="small text-nowrap"><i class="bi bi-{{ p.source.icone }}"></i> {{ p.source.label }}</td>
             <td class="small text-nowrap">{{ p.dateRappel ? p.dateRappel|date('d/m/Y') : '—' }}</td>
             <td>{% include 'admin/prospect/_statut_rapide.html.twig' with {p: p, retour: retour} %}</td>
