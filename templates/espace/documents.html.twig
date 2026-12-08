@@ -1,0 +1,55 @@
+{% extends 'espace/layout.html.twig' %}
+
+{% block title %}Mon espace – mes documents{% endblock %}
+{% block titre_espace %}Mes documents{% endblock %}
+
+{% block espace %}
+<div class="e-grille e-grille--2">
+    <section class="e-carte" aria-labelledby="titre-depot">
+        <h2 id="titre-depot" class="e-carte__titre">Déposer une pièce</h2>
+        <p class="small text-muted">Une photo nette prise avec votre téléphone suffit. L'agence vérifie chaque pièce.</p>
+        {{ form_start(form) }}
+            {{ form_row(form.type) }}
+            {{ form_row(form.fichierUpload) }}
+            {{ form_row(form.commentaire, {label: 'Précision (facultatif)'}) }}
+            <button class="btn btn-success"><i class="bi bi-upload"></i> Envoyer</button>
+        {{ form_end(form) }}
+    </section>
+
+    <section class="e-carte" aria-labelledby="titre-etat">
+        <h2 id="titre-etat" class="e-carte__titre">Pièces obligatoires</h2>
+        {% include 'espace/_pieces.html.twig' %}
+    </section>
+</div>
+
+<section class="e-carte" aria-labelledby="titre-envoyes">
+    <h2 id="titre-envoyes" class="e-carte__titre">Documents de mon dossier</h2>
+    {% if documents is empty %}
+        <p class="text-muted mb-0">Aucun document pour le moment.</p>
+    {% else %}
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Pièce</th><th>Fichier</th><th>Envoyé le</th><th>État</th><th></th></tr></thead>
+                <tbody>
+                {% for d in documents %}
+                    <tr>
+                        <td>{{ d.type.label }}{% if d.commentaire %}<div class="small text-muted">{{ d.commentaire }}</div>{% endif %}</td>
+                        <td class="small"><a href="{{ path('espace_document_voir', {id: d.id}) }}" target="_blank" rel="noopener"><i class="bi bi-{{ d.estImage ? 'image' : 'file-earmark-pdf' }}" aria-hidden="true"></i> {{ d.nomOriginal }}</a></td>
+                        <td class="small text-nowrap">{{ d.createdAt|date('d/m/Y') }}{% if not d.deposeEnLigne %}<br><span class="text-muted">par l'agence</span>{% endif %}</td>
+                        <td>{% if d.valide %}<span class="badge text-bg-success">Validé</span>{% else %}<span class="badge text-bg-warning">En vérification</span>{% endif %}</td>
+                        <td class="text-end">
+                            {% if d.deposeEnLigne and not d.valide %}
+                                <form method="post" action="{{ path('espace_document_supprimer', {id: d.id}) }}" onsubmit="return confirm('Retirer ce document ?')">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('espace-document-' ~ d.id) }}">
+                                    <button class="btn btn-sm btn-outline-danger" title="Retirer"><i class="bi bi-trash" aria-hidden="true"></i><span class="visually-hidden">Retirer {{ d.nomOriginal }}</span></button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

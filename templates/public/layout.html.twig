@@ -35,6 +35,7 @@
                 {% for nomRoute, libelle in pages %}
                     <a href="{{ path(nomRoute) }}" {{ route == nomRoute ? 'aria-current="page"' }}>{{ libelle }}</a>
                 {% endfor %}
+                <a href="{{ path('espace_accueil') }}" {{ route starts with 'espace_' ? 'aria-current="page"' }}><i class="bi bi-person-circle" aria-hidden="true"></i> Mon espace</a>
                 <a class="v-nav__preinscription" href="{{ path('app_preinscription') }}" {{ route == 'app_preinscription' ? 'aria-current="page"' }}>Inscription</a>
             </nav>
             <a class="v-bouton v-bouton--jaune v-bouton--petit v-entete__preinscription" href="{{ path('app_preinscription') }}">Inscription</a>
@@ -63,6 +64,7 @@
                 <ul class="v-pied__liens">
                     {% for nomRoute, libelle in pages %}<li><a href="{{ path(nomRoute) }}">{{ libelle }}</a></li>{% endfor %}
                     <li><a href="{{ path('app_preinscription') }}">Préinscription en ligne</a></li>
+                    <li><a href="{{ path('espace_accueil') }}">Mon espace (suivi de mon dossier)</a></li>
                 </ul>
             </div>
             {% for a in agences %}

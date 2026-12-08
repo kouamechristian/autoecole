@@ -118,6 +118,10 @@ class EleveController extends AbstractController
                 $u = $this->getUser();
                 $prospect->setEleve($eleve)->setStatut(StatutProspect::INSCRIT)
                     ->ajouterNote('Converti en élève, matricule '.$eleve->getMatricule().'.', $u);
+                // Pièces déposées en ligne avant l'inscription : elles rejoignent le dossier de l'élève.
+                foreach ($prospect->getDocuments() as $document) {
+                    $eleve->addDocument($document);
+                }
             }
             $this->em->flush();
 

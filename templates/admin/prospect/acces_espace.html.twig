@@ -1,0 +1,21 @@
+{% extends 'admin/layout.html.twig' %}
+
+{% block title %}Accès Mon espace{% endblock %}
+
+{% block contenu %}
+<div class="row justify-content-center">
+    <div class="col-lg-7">
+        <div class="card"><div class="card-body p-4">
+            <h1 class="h4"><i class="bi bi-person-circle"></i> {{ creation ? 'Accès créé' : 'Mot de passe réinitialisé' }} – {{ prospect.nomComplet }}</h1>
+            <p>Transmettez ces informations à la personne (de vive voix, par SMS ou WhatsApp). <strong>Le mot de passe n'est affiché qu'une seule fois.</strong></p>
+            <dl class="row fs-5">
+                <dt class="col-sm-5">Adresse</dt><dd class="col-sm-7"><code>{{ url('espace_connexion') }}</code></dd>
+                <dt class="col-sm-5">Identifiant (téléphone)</dt><dd class="col-sm-7"><code>{{ compte.telephone }}</code></dd>
+                <dt class="col-sm-5">Mot de passe provisoire</dt><dd class="col-sm-7"><code class="fs-4">{{ motDePasse }}</code></dd>
+            </dl>
+            <p class="small text-muted">À la première connexion, la personne devra choisir son propre mot de passe.</p>
+            <a href="{{ path('admin_prospect_show', {id: prospect.id}) }}" class="btn btn-primary">Retour à la fiche</a>
+        </div></div>
+    </div>
+</div>
+{% endblock %}

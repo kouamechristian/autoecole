@@ -203,3 +203,23 @@ Pour chaque point, l'option la plus simple a été retenue ; à valider avec la 
   est un historique). Le moniteur seul ne peut pas supprimer.
 - Paiements : **pas de suppression** ; on utilise « Annuler », qui garde la trace dans la caisse.
 - Les souhaits de prospects (formules, permis) liés à un forfait ou une catégorie supprimés sont effacés.
+
+## Mon espace (inscrits en ligne)
+
+- Chaque personne inscrite sur le site a un espace (`/espace`) : suivi de la demande en 6 étapes, dépôt
+  des pièces, formule et paiements (reçus PDF), heures restantes, prochaines séances, examens et résultats.
+- **Connexion : numéro de téléphone + mot de passe** (l'e-mail est facultatif et aucun envoi d'e-mail n'est
+  configuré). Le mot de passe est choisi dans le formulaire d'inscription ; l'inscrit est connecté aussitôt.
+- Le numéro est enregistré normalisé : « +225 07 10 26 67 64 », « 0710266764 » et « 00225… » donnent le
+  même identifiant. **Un numéro = un seul espace** : une seconde inscription avec le même numéro est
+  refusée (invitation à se connecter).
+- Personne inscrite en agence ou par téléphone, ou mot de passe oublié : depuis la fiche prospect,
+  « Créer l'accès à Mon espace » / « Réinitialiser le mot de passe » génère un mot de passe provisoire
+  affiché une seule fois ; l'inscrit doit le changer à sa première connexion.
+- Pièces déposées avant l'inscription en agence : rattachées au prospect (visibles et validables sur sa
+  fiche), puis à l'élève lors de la conversion. L'inscrit peut retirer une pièce qu'il a déposée tant
+  qu'elle n'est pas validée ; les pièces ajoutées ou validées par l'agence ne sont modifiables que par elle.
+- Paiements annulés : non affichés dans l'espace, et leur reçu n'est pas accessible.
+- Supprimer un prospect supprime son accès à l'espace et les pièces en ligne non rattachées à un élève.
+- Pare-feu séparé de celui de l'équipe : être connecté à « Mon espace » ne donne aucun accès à `/admin`.
+- Un élève créé directement en agence (sans prospect) n'a pas d'espace : il faut passer par un prospect.

@@ -1,0 +1,19 @@
+{% extends 'espace/layout.html.twig' %}
+
+{% block title %}Mon espace – mot de passe{% endblock %}
+{% block titre_espace %}Mot de passe{% endblock %}
+
+{% block espace %}
+<div class="row">
+    <div class="col-lg-6">
+        <div class="card shadow-sm"><div class="card-body p-4">
+            <p class="text-muted">Identifiant de connexion : votre numéro <strong>{{ compte.telephone }}</strong>.</p>
+            {{ form_start(form) }}
+                {{ form_row(form.actuel, {label: compte.motDePasseProvisoire ? 'Mot de passe donné par l\'agence' : 'Mot de passe actuel'}) }}
+                {{ form_row(form.nouveau) }}
+                <button class="btn btn-success"><i class="bi bi-check-lg"></i> Enregistrer</button>
+            {{ form_end(form) }}
+        </div></div>
+    </div>
+</div>
+{% endblock %}

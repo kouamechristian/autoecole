@@ -2,13 +2,16 @@
 
 namespace App\Controller\Admin;
 
+use App\Entity\CompteCandidat;
 use App\Entity\Prospect;
 use App\Entity\Utilisateur;
 use App\Enum\SourceProspect;
 use App\Enum\StatutProspect;
 use App\Form\ProspectType;
+use App\Repository\CompteCandidatRepository;
 use App\Repository\ProspectRepository;
 use App\Service\AgenceContexte;
+use App\Service\ConnexionCandidat;
 use App\Service\SuppressionMultiple;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -54,7 +57,11 @@ class ProspectController extends AbstractController
         ]);
     }
 
-    /** Suppression multiple (l'élève créé à partir d'un prospect converti est conservé). */
+    /**
+     * Suppression multiple (l'élève créé à partir d'un prospect converti est conservé).
+     * L'accès « Mon espace » est supprimé avec le prospect ; les pièces déposées en ligne qui n'ont pas
+     * encore été rattachées à un élève sont effacées (fichiers compris).
+     */
     #[Route('/supprimer', name: 'admin_prospect_supprimer', methods: ['POST'])]
     public function supprimer(Request $request, ProspectRepository $repo, SuppressionMultiple $suppression): Response
     {
@@ -65,6 +72,17 @@ class ProspectController extends AbstractController
             fn (Prospect $p) => $this->contexte->peutAcceder($p->getAgence()) ? null : 'ils appartiennent à une autre agence',
             fn (Prospect $p) => $p->getNomComplet(),
             'prospect(s)',
+            function (Prospect $p): array {
+                $fichiers = [];
+                foreach ($p->getDocuments() as $d) {
+                    if (null === $d->getEleve()) {
+                        $fichiers[] = $d->getFichier();
+                        $this->em->remove($d);
+                    }
+                }
+
+                return $fichiers;
+            },
         );
 
         return $this->redirectToRoute('admin_prospect_index');
@@ -135,6 +153,41 @@ class ProspectController extends AbstractController
         }
 
         return $this->redirectToRoute('admin_prospect_show', ['id' => $prospect->getId()]);
+    }
+
+    /**
+     * Crée l'accès à « Mon espace » (prospect inscrit en agence ou par téléphone) ou en réinitialise
+     * le mot de passe (oubli). Le mot de passe provisoire n'est affiché qu'une fois ; l'inscrit doit le changer.
+     */
+    #[Route('/{id}/espace', name: 'admin_prospect_espace', requirements: ['id' => '\d+'], methods: ['POST'])]
+    public function espace(Request $request, Prospect $prospect, CompteCandidatRepository $comptes, ConnexionCandidat $connexion): Response
+    {
+        $this->contexte->verifierAcces($prospect->getAgence());
+        $this->verifierCsrf($prospect, $request);
+
+        $compte = $prospect->getCompte();
+        if (null === $compte) {
+            $existant = $comptes->parTelephone($prospect->getTelephone());
+            if ($existant) {
+                $this->addFlash('danger', sprintf('Le numéro %s a déjà un espace (demande de %s) : un numéro ne peut ouvrir qu\'un seul espace.',
+                    $prospect->getTelephone(), $existant->getProspect()->getNomComplet()));
+
+                return $this->redirectToRoute('admin_prospect_show', ['id' => $prospect->getId()]);
+            }
+            $compte = (new CompteCandidat())->setProspect($prospect)->setTelephone((string) $prospect->getTelephone());
+            $this->em->persist($compte);
+        }
+        $creation = null === $compte->getId();
+        $motDePasse = $connexion->definirMotDePasseProvisoire($compte);
+        $prospect->ajouterNote($creation ? 'Accès « Mon espace » créé.' : 'Mot de passe « Mon espace » réinitialisé.', $this->utilisateur());
+        $this->em->flush();
+
+        $reponse = $this->render('admin/prospect/acces_espace.html.twig', [
+            'prospect' => $prospect, 'compte' => $compte, 'motDePasse' => $motDePasse, 'creation' => $creation,
+        ]);
+        $reponse->headers->set('Cache-Control', 'no-store, private');
+
+        return $reponse;
     }
 
     /** Ouvre le formulaire élève pré-rempli ; le prospect passe « inscrit » à l'enregistrement de l'élève. */

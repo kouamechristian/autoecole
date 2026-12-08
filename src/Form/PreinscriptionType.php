@@ -12,6 +12,8 @@ use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\EmailType;
+use Symfony\Component\Form\Extension\Core\Type\PasswordType;
+use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\Extension\Core\Type\TelType;
 use Symfony\Component\Form\Extension\Core\Type\TextareaType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
@@ -22,10 +24,13 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Count;
 use Symfony\Component\Validator\Constraints\IsTrue;
 use Symfony\Component\Validator\Constraints\Length;
+use Symfony\Component\Validator\Constraints\NotBlank;
+use Symfony\Component\Validator\Constraints\Regex;
 
 /**
  * Formulaire public de préinscription (sans connexion).
  * Le champ « siteWeb » est un pot de miel : invisible pour un humain, rempli par les robots.
+ * Le mot de passe (non mappé) crée l'accès à « Mon espace », avec le téléphone comme identifiant.
  */
 class PreinscriptionType extends AbstractType
 {
@@ -41,6 +46,18 @@ class PreinscriptionType extends AbstractType
             ->add('prenom', TextType::class, ['label' => 'Prénoms', 'attr' => ['autocomplete' => 'given-name']])
             ->add('telephone', TelType::class, ['label' => 'Téléphone (WhatsApp de préférence)', 'attr' => ['autocomplete' => 'tel', 'placeholder' => '+225 07 00 00 00 00']])
             ->add('email', EmailType::class, ['label' => 'E-mail', 'required' => false, 'attr' => ['autocomplete' => 'email']])
+            ->add('motDePasse', RepeatedType::class, [
+                'type' => PasswordType::class, 'mapped' => false,
+                'invalid_message' => 'Les deux mots de passe ne sont pas identiques.',
+                'first_options' => ['label' => 'Mot de passe de votre espace', 'attr' => ['autocomplete' => 'new-password'],
+                    'help' => '8 caractères minimum, avec au moins une lettre et un chiffre. Vous vous connecterez avec votre numéro de téléphone.'],
+                'second_options' => ['label' => 'Confirmez le mot de passe', 'attr' => ['autocomplete' => 'new-password']],
+                'constraints' => [
+                    new NotBlank(message: 'Choisissez un mot de passe pour suivre votre dossier en ligne.'),
+                    new Length(min: 8, max: 4096, minMessage: 'Le mot de passe doit contenir au moins 8 caractères.'),
+                    new Regex('/(?=.*[A-Za-zÀ-ÿ])(?=.*\d)/u', message: 'Le mot de passe doit contenir au moins une lettre et un chiffre.'),
+                ],
+            ])
             ->add('categoriesPermis', EntityType::class, [
                 'label' => 'Permis souhaité(s)', 'class' => CategoriePermis::class,
                 'query_builder' => fn (CategoriePermisRepository $r) => $r->qbActives(),

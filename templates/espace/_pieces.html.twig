@@ -1,0 +1,10 @@
+{# État des pièces obligatoires. Variable : pieces (liste {type, etat}). #}
+<ul class="e-pieces">
+    {% for p in pieces %}
+        <li class="e-piece e-piece--{{ p.etat }}">
+            <i class="bi bi-{{ {validee: 'check-circle-fill', attente: 'hourglass-split', manquante: 'circle'}[p.etat] }}" aria-hidden="true"></i>
+            <span>{{ p.type.label }}</span>
+            <span class="e-piece__etat">{{ {validee: 'Validée', attente: 'En vérification', manquante: 'À déposer'}[p.etat] }}</span>
+        </li>
+    {% endfor %}
+</ul>

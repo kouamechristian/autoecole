@@ -30,7 +30,7 @@ class DocumentController extends AbstractController
     #[Route('/{id}', name: 'admin_document_voir', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function voir(Document $document, Request $request): Response
     {
-        $this->contexte->verifierAcces($document->getEleve()->getAgence());
+        $this->contexte->verifierAcces($document->getAgence());
         if (!$this->stockage->existe($document->getFichier())) {
             throw $this->createNotFoundException('Fichier introuvable sur le serveur.');
         }
@@ -50,7 +50,7 @@ class DocumentController extends AbstractController
     #[IsGranted('ROLE_SECRETAIRE')]
     public function valider(Document $document, Request $request): Response
     {
-        $this->contexte->verifierAcces($document->getEleve()->getAgence());
+        $this->contexte->verifierAcces($document->getAgence());
         $this->verifierCsrf('document-'.$document->getId(), $request);
 
         $valide = !$document->isValide();
@@ -60,24 +60,32 @@ class DocumentController extends AbstractController
         $this->em->flush();
         $this->addFlash('success', $valide ? 'Document validé.' : 'Validation du document annulée.');
 
-        return $this->redirectToRoute('admin_eleve_show', ['id' => $document->getEleve()->getId(), '_fragment' => 'documents']);
+        return $this->dossier($document);
     }
 
     #[Route('/{id}/supprimer', name: 'admin_document_supprimer', requirements: ['id' => '\d+'], methods: ['POST'])]
     #[IsGranted('ROLE_SECRETAIRE')]
     public function supprimer(Document $document, Request $request): Response
     {
-        $eleve = $document->getEleve();
-        $this->contexte->verifierAcces($eleve->getAgence());
+        $this->contexte->verifierAcces($document->getAgence());
         $this->verifierCsrf('document-'.$document->getId(), $request);
 
+        $retour = $this->dossier($document);
         $this->stockage->supprimer($document->getFichier());
-        $eleve->removeDocument($document);
+        $document->getEleve()?->removeDocument($document);
         $this->em->remove($document);
         $this->em->flush();
         $this->addFlash('success', 'Document supprimé.');
 
-        return $this->redirectToRoute('admin_eleve_show', ['id' => $eleve->getId(), '_fragment' => 'documents']);
+        return $retour;
+    }
+
+    /** Retour au dossier où la pièce est affichée : fiche élève, sinon fiche prospect (dépôt en ligne). */
+    private function dossier(Document $document): Response
+    {
+        return $document->getEleve()
+            ? $this->redirectToRoute('admin_eleve_show', ['id' => $document->getEleve()->getId(), '_fragment' => 'documents'])
+            : $this->redirectToRoute('admin_prospect_show', ['id' => $document->getProspect()->getId(), '_fragment' => 'documents']);
     }
 
     private function verifierCsrf(string $id, Request $request): void

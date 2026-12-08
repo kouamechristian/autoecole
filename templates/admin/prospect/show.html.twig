@@ -38,6 +38,55 @@
                 <dt class="col-5">Statut</dt><dd class="col-7">{% include 'admin/prospect/_statut_rapide.html.twig' with {p: prospect, retour: path('admin_prospect_show', {id: prospect.id})} %}</dd>
             </dl>
         </div></div>
+
+        {# ---------- Mon espace ---------- #}
+        <div class="card mt-3"><div class="card-body">
+            <h2 class="h6"><i class="bi bi-person-circle"></i> Mon espace (site)</h2>
+            {% if prospect.compte %}
+                <p class="small mb-2">
+                    Identifiant : <strong>{{ prospect.compte.telephone }}</strong> · créé le {{ prospect.compte.createdAt|date('d/m/Y') }}<br>
+                    Dernière connexion : {{ prospect.compte.derniereConnexion ? prospect.compte.derniereConnexion|date('d/m/Y à H:i') : 'jamais' }}
+                    {% if prospect.compte.motDePasseProvisoire %}<br><span class="badge text-bg-warning">Mot de passe provisoire</span>{% endif %}
+                </p>
+                <form method="post" action="{{ path('admin_prospect_espace', {id: prospect.id}) }}" onsubmit="return confirm('Générer un nouveau mot de passe pour {{ prospect.nomComplet|e('js') }} ? L\'ancien ne fonctionnera plus.')">
+                    <input type="hidden" name="_token" value="{{ csrf_token('prospect-' ~ prospect.id) }}">
+                    <button class="btn btn-outline-primary btn-sm"><i class="bi bi-key"></i> Réinitialiser le mot de passe</button>
+                </form>
+            {% else %}
+                <p class="small text-muted mb-2">Pas encore d'accès. Créez-le pour que la personne suive son dossier en ligne avec son numéro de téléphone.</p>
+                <form method="post" action="{{ path('admin_prospect_espace', {id: prospect.id}) }}">
+                    <input type="hidden" name="_token" value="{{ csrf_token('prospect-' ~ prospect.id) }}">
+                    <button class="btn btn-outline-primary btn-sm"><i class="bi bi-person-plus"></i> Créer l'accès à Mon espace</button>
+                </form>
+            {% endif %}
+        </div></div>
+
+        {# ---------- Pièces déposées en ligne (avant la création de l'élève) ---------- #}
+        {% if not prospect.eleve %}
+        <div class="card mt-3" id="documents"><div class="card-body">
+            <h2 class="h6"><i class="bi bi-folder2-open"></i> Pièces déposées en ligne ({{ prospect.documents|length }})</h2>
+            {% if prospect.documents is empty %}
+                <p class="small text-muted mb-0">Aucune pièce. Elles rejoindront la fiche élève lors de la conversion.</p>
+            {% else %}
+                <ul class="list-unstyled small mb-0">
+                    {% for d in prospect.documents %}
+                        <li class="d-flex align-items-center gap-2 py-1 border-bottom">
+                            <a href="{{ path('admin_document_voir', {id: d.id}) }}" target="_blank" class="me-auto"><i class="bi bi-{{ d.estImage ? 'image' : 'file-earmark-pdf' }}"></i> {{ d.type.label }}</a>
+                            <span class="text-muted">{{ d.createdAt|date('d/m') }}</span>
+                            <form method="post" action="{{ path('admin_document_valider', {id: d.id}) }}">
+                                <input type="hidden" name="_token" value="{{ csrf_token('document-' ~ d.id) }}">
+                                <button class="btn btn-sm btn-outline-{{ d.valide ? 'secondary' : 'success' }} py-0">{{ d.valide ? 'Invalider' : 'Valider' }}</button>
+                            </form>
+                            <form method="post" action="{{ path('admin_document_supprimer', {id: d.id}) }}" onsubmit="return confirm('Supprimer ce document ?');">
+                                <input type="hidden" name="_token" value="{{ csrf_token('document-' ~ d.id) }}">
+                                <button class="btn btn-sm btn-outline-danger py-0" aria-label="Supprimer"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </div></div>
+        {% endif %}
     </div>
     <div class="col-lg-7">
         <div class="card"><div class="card-body">

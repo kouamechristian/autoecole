@@ -573,3 +573,60 @@
     .v-voiture { animation: none; transform: translateX(12vw); }
     .v-diapo, .v-diapo.est-active { transition: none; transform: none; }
 }
+
+/* ============================================================
+   Mon espace (inscrits en ligne)
+   ============================================================ */
+.e-espace { display: grid; gap: 1.25rem; }
+.e-entete { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem; border-bottom: 3px solid var(--jaune); padding-bottom: 1rem; }
+.e-entete__sur-titre { margin: 0; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; font-size: .85rem; color: var(--gris); }
+.v-page-simple .e-entete__titre { margin: 0; font-size: clamp(2rem, 5vw, 2.6rem); }
+.e-onglets { display: flex; flex-wrap: wrap; gap: .35rem; }
+.e-onglets a { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem .85rem; border-radius: 6px; color: var(--marine); font-weight: 600; text-decoration: none; border: 1px solid var(--filet); background: var(--blanc); }
+.e-onglets a:hover { border-color: var(--marine); }
+.e-onglets a[aria-current="page"] { background: var(--marine); border-color: var(--marine); color: var(--blanc); }
+
+.e-grille { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
+.e-grille--2 { grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); }
+.e-carte { background: var(--blanc); border: 1px solid var(--filet); border-radius: 10px; padding: 1.25rem 1.35rem; box-shadow: 0 1px 2px rgba(23, 35, 84, .05); }
+.e-carte--info { background: var(--fond); display: flex; gap: .6rem; align-items: flex-start; color: var(--gris); }
+.e-carte__titre { font-family: "Barlow Condensed", "Barlow", sans-serif; font-weight: 700; font-size: 1.45rem; color: var(--marine); margin: 0 0 1rem; }
+
+/* Étapes du parcours */
+.e-etapes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .75rem; counter-reset: etape; }
+.e-etape { position: relative; display: grid; gap: .2rem; padding: .85rem .9rem; border-radius: 8px; background: var(--fond); border-top: 4px solid var(--filet); }
+.e-etape--faite { border-top-color: var(--jaune); background: #FFFBEA; }
+.e-etape__pastille { width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--blanc); color: var(--gris); border: 2px solid var(--filet); }
+.e-etape--faite .e-etape__pastille { background: var(--marine); border-color: var(--marine); color: var(--jaune); }
+.e-etape__titre { font-weight: 700; color: var(--marine); line-height: 1.2; }
+.e-etape__detail { font-size: .85rem; color: var(--gris); }
+
+/* Informations */
+.e-infos { display: grid; grid-template-columns: auto 1fr; gap: .35rem 1rem; margin: 0; }
+.e-infos dt { color: var(--gris); font-weight: 500; }
+.e-infos dd { margin: 0; font-weight: 600; }
+
+/* Pièces */
+.e-pieces { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.e-piece { display: flex; align-items: center; gap: .55rem; }
+.e-piece__etat { margin-left: auto; font-size: .8rem; font-weight: 700; padding: .1rem .5rem; border-radius: 99px; background: var(--fond); color: var(--gris); white-space: nowrap; }
+.e-piece--validee i { color: #1E7B45; }
+.e-piece--validee .e-piece__etat { background: #E3F4EA; color: #1E7B45; }
+.e-piece--attente i { color: #9A6B00; }
+.e-piece--attente .e-piece__etat { background: #FFF4D1; color: #7A5600; }
+.e-piece--manquante i { color: var(--filet); }
+
+/* Formation et paiements */
+.e-inscription { border: 1px solid var(--filet); border-radius: 8px; padding: 1rem; margin-bottom: .75rem; }
+.e-inscription__entete { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-bottom: .6rem; }
+.e-chiffres { display: flex; gap: 1.25rem; text-align: right; }
+.e-chiffres span { display: block; font-size: .8rem; color: var(--gris); }
+.e-chiffres strong { font-size: 1.1rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.e-chiffres--reste strong { color: var(--rouge); }
+.e-chiffres--solde strong { color: #1E7B45; }
+
+/* Listes séances / examens */
+.e-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
+.e-liste li { display: flex; align-items: center; gap: 1rem; padding: .6rem .75rem; border-radius: 8px; background: var(--fond); }
+.e-liste__date { min-width: 9.5rem; font-weight: 700; color: var(--marine); line-height: 1.25; }
+.e-liste__date small { font-weight: 500; color: var(--gris); }

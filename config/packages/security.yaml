@@ -8,6 +8,10 @@ security:
             entity:
                 class: App\Entity\Utilisateur
                 property: email
+        # Inscrits en ligne (« Mon espace ») : connexion par téléphone, normalisé par le repository.
+        candidat_provider:
+            entity:
+                class: App\Entity\CompteCandidat
 
     role_hierarchy:
         ROLE_SECRETAIRE: [ROLE_USER]
@@ -21,6 +25,26 @@ security:
             # Ensure dev tools and static assets are always allowed
             pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
             security: false
+        # « Mon espace » des inscrits : pare-feu séparé de celui de l'équipe.
+        espace:
+            pattern: ^/espace
+            lazy: true
+            provider: candidat_provider
+            form_login:
+                login_path: espace_connexion
+                check_path: espace_connexion
+                default_target_path: espace_accueil
+                enable_csrf: true
+                username_parameter: _telephone
+                password_parameter: _password
+            logout:
+                path: espace_deconnexion
+                target: app_home
+            remember_me:
+                secret: '%kernel.secret%'
+                lifetime: 2592000 # 30 jours
+                path: /espace
+                name: ESPACE_REMEMBERME
         main:
             lazy: true
             provider: app_user_provider
@@ -43,6 +67,8 @@ security:
     # Note: Only the *first* matching rule is applied
     access_control:
         - { path: ^/login, roles: PUBLIC_ACCESS }
+        - { path: ^/espace/connexion, roles: PUBLIC_ACCESS }
+        - { path: ^/espace, roles: ROLE_CANDIDAT }
         - { path: ^/admin, roles: ROLE_USER }
 
 when@test:

@@ -54,7 +54,7 @@ class GestionComptes
     }
 
     /** 10 caractères lisibles, avec au moins une majuscule, une minuscule et un chiffre. */
-    private function generer(): string
+    public function generer(): string
     {
         do {
             $mdp = '';

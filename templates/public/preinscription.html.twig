@@ -7,7 +7,9 @@
     <div class="col-lg-8">
         <h1 class="h3">Préinscription au permis de conduire</h1>
         <p class="text-muted">Laissez-nous vos coordonnées : un conseiller vous rappelle pour finaliser votre inscription en agence.
-            Les champs marqués d'un astérisque sont obligatoires.</p>
+            Choisissez aussi un mot de passe : vous suivrez votre dossier dans <strong>Mon espace</strong>
+            (documents, paiements, séances, examens). Les champs marqués d'un astérisque sont obligatoires.</p>
+        <p class="small">Déjà inscrit ? <a href="{{ path('espace_connexion') }}">Connectez-vous à Mon espace</a>.</p>
 
         <div class="card shadow-sm"><div class="card-body p-4">
             {{ form_start(form, {attr: {novalidate: 'novalidate'}}) }}
@@ -17,6 +19,8 @@
                     <div class="col-md-6">{{ form_row(form.prenom) }}</div>
                     <div class="col-md-6">{{ form_row(form.telephone) }}</div>
                     <div class="col-md-6">{{ form_row(form.email) }}</div>
+                    <div class="col-md-6">{{ form_row(form.motDePasse.first) }}</div>
+                    <div class="col-md-6">{{ form_row(form.motDePasse.second) }}</div>
                     <div class="col-12" data-controller="formule" data-action="change->formule#changement">
                         {{ form_row(form.categoriesPermis) }}
 

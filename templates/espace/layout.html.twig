@@ -1,0 +1,29 @@
+{% extends 'public/layout.html.twig' %}
+
+{% block description %}Mon espace {{ ecole.nom }} : suivi de votre inscription au permis de conduire.{% endblock %}
+
+{% block contenu %}
+{% set route = app.request.attributes.get('_route') %}
+<div class="e-espace">
+    <div class="e-entete">
+        <div>
+            <p class="e-entete__sur-titre">Mon espace</p>
+            <h1 class="e-entete__titre">{% block titre_espace %}{% endblock %}</h1>
+        </div>
+        <nav class="e-onglets" aria-label="Mon espace">
+            <a href="{{ path('espace_accueil') }}" {{ route == 'espace_accueil' ? 'aria-current="page"' }}><i class="bi bi-speedometer2" aria-hidden="true"></i> Mon dossier</a>
+            <a href="{{ path('espace_documents') }}" {{ route == 'espace_documents' ? 'aria-current="page"' }}><i class="bi bi-folder2-open" aria-hidden="true"></i> Mes documents</a>
+            <a href="{{ path('espace_mot_de_passe') }}" {{ route == 'espace_mot_de_passe' ? 'aria-current="page"' }}><i class="bi bi-key" aria-hidden="true"></i> Mot de passe</a>
+            <a href="{{ path('espace_deconnexion') }}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Déconnexion</a>
+        </nav>
+    </div>
+
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ type == 'error' ? 'danger' : type }}" role="{{ type in ['danger', 'error', 'warning'] ? 'alert' : 'status' }}">{{ message }}</div>
+        {% endfor %}
+    {% endfor %}
+
+    {% block espace %}{% endblock %}
+</div>
+{% endblock %}

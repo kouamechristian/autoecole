@@ -96,11 +96,21 @@ class Prospect
     #[ORM\Column(nullable: true)]
     private ?\DateTimeImmutable $updatedAt = null;
 
+    /** Accès à « Mon espace » sur le site (créé à l'inscription en ligne ou par l'agence). */
+    #[ORM\OneToOne(mappedBy: 'prospect')]
+    private ?CompteCandidat $compte = null;
+
+    /** @var Collection<int, Document> pièces déposées avant la création de l'élève */
+    #[ORM\OneToMany(targetEntity: Document::class, mappedBy: 'prospect')]
+    #[ORM\OrderBy(['createdAt' => 'DESC'])]
+    private Collection $documents;
+
     public function __construct()
     {
         $this->createdAt = new \DateTimeImmutable();
         $this->categoriesPermis = new ArrayCollection();
         $this->forfaits = new ArrayCollection();
+        $this->documents = new ArrayCollection();
     }
 
     #[ORM\PreUpdate]
@@ -269,4 +279,9 @@ class Prospect
     public function getCreatedAt(): ?\DateTimeImmutable { return $this->createdAt; }
 
     public function getUpdatedAt(): ?\DateTimeImmutable { return $this->updatedAt; }
+
+    public function getCompte(): ?CompteCandidat { return $this->compte; }
+
+    /** @return Collection<int, Document> */
+    public function getDocuments(): Collection { return $this->documents; }
 }

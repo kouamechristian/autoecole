@@ -10,6 +10,8 @@ use Doctrine\ORM\Mapping as ORM;
 /**
  * Pièce du dossier d'un élève. Le fichier est stocké hors du dossier public (var/uploads)
  * et servi par un contrôleur protégé.
+ * Une pièce déposée en ligne avant l'inscription n'est rattachée qu'au prospect ; elle est rattachée
+ * à l'élève lors de la conversion (et garde son lien au prospect).
  */
 #[ORM\Entity(repositoryClass: DocumentRepository::class)]
 class Document
@@ -20,8 +22,16 @@ class Document
     private ?int $id = null;
 
     #[ORM\ManyToOne(inversedBy: 'documents')]
-    #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'CASCADE')]
     private ?Eleve $eleve = null;
+
+    #[ORM\ManyToOne(inversedBy: 'documents')]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?Prospect $prospect = null;
+
+    /** Déposé par l'inscrit depuis « Mon espace » (et non par l'équipe). */
+    #[ORM\Column(options: ['default' => false])]
+    private bool $deposeEnLigne = false;
 
     #[ORM\Column(length: 30, enumType: TypeDocument::class)]
     private ?TypeDocument $type = null;
@@ -68,6 +78,14 @@ class Document
     }
 
     public function getId(): ?int { return $this->id; }
+
+    public function getAgence(): ?Agence { return $this->eleve?->getAgence() ?? $this->prospect?->getAgence(); }
+
+    public function getProspect(): ?Prospect { return $this->prospect; }
+    public function setProspect(?Prospect $prospect): static { $this->prospect = $prospect; return $this; }
+
+    public function isDeposeEnLigne(): bool { return $this->deposeEnLigne; }
+    public function setDeposeEnLigne(bool $enLigne): static { $this->deposeEnLigne = $enLigne; return $this; }
 
     public function getEleve(): ?Eleve { return $this->eleve; }
     public function setEleve(?Eleve $eleve): static { $this->eleve = $eleve; return $this; }
