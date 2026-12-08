@@ -7,8 +7,10 @@
 {% set filtres = {moniteur: moniteur and not moniteurSeul ? moniteur.id : null, type: type ? type.value : null} %}
 {% set retour = app.request.requestUri %}
 {% set aujourdhui = 'today'|date('Y-m-d') %}
+{% set peut_supprimer = is_granted('ROLE_SECRETAIRE') %}
 {% set dateDefaut = aujourdhui >= lundi|date('Y-m-d') and aujourdhui <= dimanche|date('Y-m-d') ? aujourdhui : lundi|date('Y-m-d') %}
 
+<div data-controller="selection" data-selection-nom-value="séance(s)">
 <div class="bo-entete">
     <div>
         <h1 class="bo-titre">{{ moniteurSeul ? 'Mon planning' : 'Planning' }}</h1>
@@ -19,6 +21,10 @@
     </div>
     {% if is_granted('ROLE_SECRETAIRE') %}
         <div class="bo-entete__actions">
+            <label class="btn btn-outline-secondary mb-0" title="Cocher toutes les séances supprimables de la semaine">
+                {{ include('admin/_partials/suppression_case.html.twig', {tout: true}) }} Tout
+            </label>
+            {{ include('admin/_partials/suppression_multiple.html.twig', {route: 'admin_seance_supprimer', jeton: 'seances_supprimer', retour: retour}) }}
             <a href="{{ path('admin_seance_new', {date: dateDefaut}) }}" class="btn btn-success"><i class="bi bi-calendar-plus"></i> Planifier une séance</a>
         </div>
     {% endif %}
@@ -70,5 +76,7 @@
             </div>
         </section>
     {% endfor %}
+</div>
+{% if peut_supprimer %}<p class="small text-muted mt-3 mb-0"><i class="bi bi-info-circle"></i> Cochez des séances puis « Supprimer ». Seules les séances planifiées ou annulées peuvent être supprimées : une séance effectuée a déjà décompté des heures du forfait.</p>{% endif %}
 </div>
 {% endblock %}

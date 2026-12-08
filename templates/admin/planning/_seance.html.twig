@@ -1,8 +1,12 @@
 {# Carte d'une séance dans le planning. Variables : s (Seance), retour (URL de retour après pointage). #}
 {% set peutPointer = is_granted('ROLE_SECRETAIRE') or s.moniteur == app.user %}
+{% set supprimable = is_granted('ROLE_SECRETAIRE') and s.statut in constant('App\\Controller\\Admin\\PlanningController::STATUTS_SUPPRIMABLES') %}
 <article class="bo-seance bo-seance--{{ s.type.value }} bo-seance--{{ s.statut.value }}">
     <div class="bo-seance__haut">
-        <span class="bo-seance__heure">{{ s.debut|date('H:i') }}–{{ s.fin|date('H:i') }}</span>
+        <span class="bo-seance__heure">
+            {% if supprimable %}{{ include('admin/_partials/suppression_case.html.twig', {id: s.id, libelle: 'la séance de ' ~ s.inscription.eleve.nomComplet ~ ' à ' ~ s.debut|date('H:i')}) }}{% endif %}
+            {{ s.debut|date('H:i') }}–{{ s.fin|date('H:i') }}
+        </span>
         {% if s.statut.value != 'planifiee' %}<span class="badge text-bg-{{ s.statut.couleur }}">{{ s.statut.label }}</span>{% endif %}
     </div>
     <a class="bo-seance__eleve" href="{{ path('admin_eleve_show', {id: s.inscription.eleve.id, _fragment: 'seances'}) }}">{{ s.inscription.eleve.nomComplet }}</a>
@@ -42,6 +46,17 @@
                             </form>
                         </li>
                     {% endfor %}
+                    {% if supprimable %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li>
+                            <form method="post" action="{{ path('admin_seance_supprimer') }}" onsubmit="return confirm('Supprimer définitivement la séance de {{ s.inscription.eleve.nomComplet|e('js') }} du {{ s.debut|date('d/m à H:i') }} ?')">
+                                <input type="hidden" name="_token" value="{{ csrf_token('seances_supprimer') }}">
+                                <input type="hidden" name="retour" value="{{ retour }}">
+                                <input type="hidden" name="ids[]" value="{{ s.id }}">
+                                <button class="dropdown-item text-danger"><i class="bi bi-trash me-2" aria-hidden="true"></i>Supprimer la séance</button>
+                            </form>
+                        </li>
+                    {% endif %}
                 </ul>
             </div>
         </div>

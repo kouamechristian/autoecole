@@ -13,6 +13,7 @@ use App\Repository\SeanceRepository;
 use App\Repository\UtilisateurRepository;
 use App\Service\AgenceContexte;
 use App\Service\Planning;
+use App\Service\SuppressionMultiple;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -30,6 +31,9 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 #[IsGranted(new Expression("is_granted('ROLE_SECRETAIRE') or is_granted('ROLE_MONITEUR')"))]
 class PlanningController extends AbstractController
 {
+    /** Séances que l'on peut supprimer (voir supprimer()). */
+    public const STATUTS_SUPPRIMABLES = [StatutSeance::PLANIFIEE, StatutSeance::ANNULEE];
+
     public function __construct(
         private readonly AgenceContexte $contexte,
         private readonly EntityManagerInterface $em,
@@ -80,6 +84,32 @@ class PlanningController extends AbstractController
                 'heuresConduite' => array_sum(array_map(fn (Seance $s) => TypeSeance::CONDUITE === $s->getType() && StatutSeance::ANNULEE !== $s->getStatut() ? intdiv($s->getDureeMinutes(), 60) : 0, $liste)),
             ],
         ]);
+    }
+
+    /**
+     * Suppression de séances (une ou plusieurs). Seules les séances planifiées ou annulées peuvent l'être :
+     * une séance effectuée a décompté des heures du forfait, une absence est un historique à garder.
+     */
+    #[Route('/admin/seances/supprimer', name: 'admin_seance_supprimer', methods: ['POST'])]
+    #[IsGranted('ROLE_SECRETAIRE')]
+    public function supprimer(Request $request, SeanceRepository $seances, SuppressionMultiple $suppression): Response
+    {
+        $ids = $suppression->identifiants($request, 'seances_supprimer');
+
+        $suppression->executer(
+            $ids ? $seances->findBy(['id' => $ids]) : [],
+            fn (Seance $s) => match (true) {
+                !$this->contexte->peutAcceder($s->getInscription()->getAgence()) => 'elles appartiennent à une autre agence',
+                !in_array($s->getStatut(), self::STATUTS_SUPPRIMABLES, true) => 'elles sont déjà pointées (effectuée ou absence), remettez-les d\'abord à « Planifiée »',
+                default => null,
+            },
+            fn (Seance $s) => sprintf('%s de %s le %s', $s->getType()->label(), $s->getInscription()->getEleve()->getNomComplet(), $s->getDebut()->format('d/m H:i')),
+            'séance(s)',
+        );
+
+        $retour = $request->request->getString('retour');
+
+        return $this->redirect(str_starts_with($retour, '/admin/') ? $retour : $this->generateUrl('admin_planning'));
     }
 
     #[Route('/admin/seances/nouvelle', name: 'admin_seance_new', methods: ['GET', 'POST'])]

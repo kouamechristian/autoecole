@@ -198,5 +198,8 @@ Pour chaque point, l'option la plus simple a été retenue ; à valider avec la 
 - Équipe (gérant, selon les droits de gestion des comptes) : seulement un compte qui n'a rien enregistré
   (inscription, paiement, séance, prospect, document) ; jamais son propre compte.
 - Agences (super admin) : seulement une agence vide ; il reste toujours au moins une agence active.
+- Séances du planning (secrétaire et plus) : cases sur les cartes + « Supprimer la séance » dans le menu ;
+  seulement les séances planifiées ou annulées (une séance effectuée a décompté des heures, une absence
+  est un historique). Le moniteur seul ne peut pas supprimer.
 - Paiements : **pas de suppression** ; on utilise « Annuler », qui garde la trace dans la caisse.
 - Les souhaits de prospects (formules, permis) liés à un forfait ou une catégorie supprimés sont effacés.

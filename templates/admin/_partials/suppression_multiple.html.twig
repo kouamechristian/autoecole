@@ -1,7 +1,7 @@
 {#
     Suppression multiple : bouton « Supprimer » + formulaire caché.
     À inclure dans un élément portant data-controller="selection" qui contient aussi le tableau.
-    Variables : route (route POST de suppression), jeton (identifiant du jeton CSRF).
+    Variables : route (route POST de suppression), jeton (identifiant du jeton CSRF), retour (URL de retour, facultative).
     Cases : voir suppression_case.html.twig.
 #}
 <button type="submit" form="suppression-multiple" class="btn btn-outline-danger" disabled
@@ -11,4 +11,5 @@
 <form id="suppression-multiple" method="post" action="{{ path(route) }}" class="d-none"
       data-selection-target="formulaire" data-action="submit->selection#confirmer">
     <input type="hidden" name="_token" value="{{ csrf_token(jeton) }}">
+    {% if retour is defined and retour %}<input type="hidden" name="retour" value="{{ retour }}">{% endif %}
 </form>
