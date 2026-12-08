@@ -5,7 +5,7 @@
 
 {% block page %}
 {% set agences = agences_actives() %}
-{% include 'public/_entete_page.html.twig' with {titre: agences|length > 1 ? 'Nos agences' : 'Nous trouver', intro: 'Venez nous voir, appelez-nous ou préinscrivez-vous en ligne : nous vous rappelons pour fixer votre rendez-vous.'} %}
+{% include 'public/_entete_page.html.twig' with {titre: agences|length > 1 ? 'Nos agences' : 'Nous trouver', intro: 'Passez nous voir, appelez-nous ou inscrivez-vous en ligne : nous vous rappelons pour fixer votre rendez-vous.'} %}
 
 <section class="v-section">
     <div class="v-conteneur">
@@ -31,7 +31,7 @@
                         {% if a.telephone %}
                             <a class="v-bouton v-bouton--marine" href="tel:{{ a.telephone|tel_lien }}"><i class="bi bi-telephone" aria-hidden="true"></i> Appeler</a>
                         {% endif %}
-                        <a class="v-bouton v-bouton--jaune" href="{{ path('app_preinscription') }}"><i class="bi bi-pencil-square" aria-hidden="true"></i> Inscription en ligne</a>
+                        <a class="v-bouton v-bouton--jaune" href="{{ path('app_preinscription') }}"><i class="bi bi-pencil-square" aria-hidden="true"></i> S'inscrire en ligne</a>
                     </div>
                     <p class="v-contact__carte-lien">
                         <a href="https://www.google.com/maps/search/?api=1&amp;query={{ lieu|url_encode }}" target="_blank" rel="noopener"><i class="bi bi-geo-alt" aria-hidden="true"></i> Ouvrir l'itinéraire dans Google Maps</a>

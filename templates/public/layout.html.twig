@@ -63,7 +63,7 @@
                 <p class="v-pied__titre">Le site</p>
                 <ul class="v-pied__liens">
                     {% for nomRoute, libelle in pages %}<li><a href="{{ path(nomRoute) }}">{{ libelle }}</a></li>{% endfor %}
-                    <li><a href="{{ path('app_preinscription') }}">Préinscription en ligne</a></li>
+                    <li><a href="{{ path('app_preinscription') }}">Inscription en ligne</a></li>
                     <li><a href="{{ path('espace_accueil') }}">Mon espace (suivi de mon dossier)</a></li>
                 </ul>
             </div>

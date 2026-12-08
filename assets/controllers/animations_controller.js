@@ -12,6 +12,7 @@ const SELECTEURS = [
     '.v-atout', '.v-apercu > li', '.v-categorie', '.v-bareme tbody tr',
     '.v-borne', '.v-question', '.v-contact', '.v-agence', '.v-modes > li',
     '.v-appel__ligne', '.v-pied__grille > div',
+    '.v-vignette', '.v-test__texte', '.v-quiz', '.v-espace-promo__liste > li', '.v-telephone',
 ].join(', ');
 
 export default class extends Controller {

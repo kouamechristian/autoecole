@@ -524,8 +524,6 @@
 .v-anime .v-apparition.est-visible { opacity: 1; transform: none; }
 /* Les bornes du parcours se plantent une à une, puis la tête rouge s'allume */
 .v-anime .v-borne.v-apparition { transform: translateY(2.5rem) scale(.92); }
-.v-anime .v-borne.est-visible .v-borne__tete { animation: v-allumer .5s ease both; animation-delay: calc(var(--rang, 0) * 90ms + .35s); }
-@keyframes v-allumer { from { background: var(--marine); } 50% { background: var(--jaune); color: var(--marine-fonce); } }
 /* La route du parcours se trace de gauche à droite */
 .v-anime .v-route::before { transform: scaleX(0); transform-origin: left; transition: transform 1.2s var(--sortie); }
 .v-anime .v-route:has(.est-visible)::before { transform: scaleX(1); }
@@ -630,3 +628,190 @@
 .e-liste li { display: flex; align-items: center; gap: 1rem; padding: .6rem .75rem; border-radius: 8px; background: var(--fond); }
 .e-liste__date { min-width: 9.5rem; font-weight: 700; color: var(--marine); line-height: 1.25; }
 .e-liste__date small { font-weight: 500; color: var(--gris); }
+
+/* ============================================================
+   Site vitrine : feu tricolore, mini-test du code, Mon espace, trajet du parcours
+   ============================================================ */
+
+/* ---------- Feu tricolore au départ de la route d'accueil ---------- */
+.v-feu {
+    position: absolute; z-index: 2; left: 11rem; top: 50%; margin-top: -.5rem;
+    display: flex; gap: .2rem; padding: .18rem .3rem; border-radius: .5rem;
+    background: #10131b; box-shadow: 0 0 0 2px #3a4152;
+}
+.v-feu__lampe { width: .64rem; height: .64rem; border-radius: 50%; background: #2b3040; }
+/* Rouge, puis orange, puis vert : la voiture attend et démarre au vert */
+.v-feu__lampe--rouge { animation: v-feu-rouge 1.9s steps(1, end) both; }
+.v-feu__lampe--orange { animation: v-feu-orange 1.9s steps(1, end) both; }
+.v-feu__lampe--vert { background: #3ad16f; box-shadow: 0 0 .5rem #3ad16f; animation: v-feu-vert 1.9s steps(1, end) both; }
+@keyframes v-feu-rouge { 0% { background: #ff3b3b; box-shadow: 0 0 .5rem #ff3b3b; } 65% { background: #2b3040; box-shadow: none; } }
+@keyframes v-feu-orange { 0% { background: #2b3040; } 65% { background: #ffb020; box-shadow: 0 0 .5rem #ffb020; } 100% { background: #2b3040; box-shadow: none; } }
+@keyframes v-feu-vert { 0% { background: #2b3040; box-shadow: none; } 100% { background: #3ad16f; } }
+.v-chaussee--feu .v-voiture:not(.v-voiture--inverse) {
+    animation: v-demarrer 2.6s cubic-bezier(.55, 0, .9, .6) 1.9s both, v-voiture-roule 11s linear 4.5s infinite;
+}
+@keyframes v-demarrer { from { transform: translateX(3.4rem); } to { transform: translateX(calc(100vw + 7rem)); } }
+.v-chaussee--feu .v-voiture--inverse { animation-delay: 3.2s; }
+@media (max-width: 560px) { .v-feu { left: 9rem; } }
+
+/* ---------- Mini-test du code ---------- */
+.v-test { display: grid; grid-template-columns: .8fr 1.2fr; gap: 3rem; align-items: start; }
+@media (max-width: 860px) { .v-test { grid-template-columns: 1fr; gap: 1rem; } }
+.v-quiz { background: rgba(255, 255, 255, .06); border: 2px solid rgba(255, 255, 255, .14); border-radius: 14px; padding: 1.5rem; }
+.v-quiz [hidden] { display: none !important; }
+.v-quiz:not(.est-interactif) .v-quiz__progression { display: none; }
+.v-quiz:not(.est-interactif) .v-question-code + .v-question-code { margin-top: 2rem; padding-top: 2rem; border-top: 1px solid rgba(255, 255, 255, .15); }
+.v-quiz__progression { margin: 0 0 1rem; font-weight: 600; color: var(--jaune); }
+.v-question-code { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem 1.5rem; align-items: center; border: 0; padding: 0; margin: 0; min-width: 0; }
+.v-question-code__intitule { grid-column: 1 / -1; float: none; width: auto; margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 1.6rem; line-height: 1.15; margin-bottom: .35rem; }
+.v-question-code__panneau { display: grid; place-items: center; }
+.v-signal { width: 6.5rem; height: auto; filter: drop-shadow(0 .4rem .5rem rgba(0, 0, 0, .3)); }
+.v-question-code__choix { display: grid; gap: .55rem; }
+.v-choix {
+    position: relative; text-align: left; font: inherit; font-weight: 600; color: var(--blanc);
+    background: rgba(255, 255, 255, .08); border: 2px solid rgba(255, 255, 255, .3); border-radius: 8px;
+    padding: .7rem 2.6rem .7rem 1rem; cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease, transform .2s var(--sortie);
+}
+.v-choix:hover:not(:disabled) { border-color: var(--jaune); background: rgba(246, 207, 47, .12); transform: translateX(.3rem); }
+.v-choix:disabled { cursor: default; opacity: .55; }
+.v-choix.est-juste, .v-choix.est-faux { opacity: 1; }
+.v-choix.est-juste { background: #1f8a4c; border-color: #3ad16f; animation: v-valider .45s var(--sortie); }
+.v-choix.est-faux { background: #9b1c22; border-color: #ff6b6b; animation: v-secouer .45s ease; }
+.v-choix.est-juste::after, .v-choix.est-faux::after { position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); font-family: "bootstrap-icons"; font-size: 1.2rem; }
+.v-choix.est-juste::after { content: "\F26E"; }
+.v-choix.est-faux::after { content: "\F62A"; }
+@keyframes v-valider { 50% { transform: scale(1.04); } }
+@keyframes v-secouer { 20%, 60% { transform: translateX(-.4rem); } 40%, 80% { transform: translateX(.4rem); } }
+.v-question-code__explication { grid-column: 1 / -1; margin: 0; padding: .8rem 1rem; border-left: 4px solid var(--jaune); background: rgba(255, 255, 255, .07); border-radius: 0 8px 8px 0; color: rgba(255, 255, 255, .9); }
+.v-quiz.est-interactif .v-question-code:not(.est-repondue) .v-question-code__explication { display: none; }
+.v-question-code.est-repondue .v-question-code__explication { animation: v-monter .4s var(--sortie); }
+.v-question-code__suivante { grid-column: 1 / -1; justify-self: start; }
+/* Le panneau de chaque nouvelle question est planté d'un coup sec */
+.v-question-code.est-entree .v-signal { animation: v-planter .6s cubic-bezier(.3, 1.6, .5, 1) both; transform-origin: 50% 100%; }
+.v-question-code.est-entree .v-choix { animation: v-entrer-droite .45s var(--sortie) both; }
+.v-question-code.est-entree .v-choix:nth-child(2) { animation-delay: .07s; }
+.v-question-code.est-entree .v-choix:nth-child(3) { animation-delay: .14s; }
+@keyframes v-planter { from { opacity: 0; transform: translateY(-1.5rem) rotate(-14deg) scale(.7); } }
+.v-quiz__fin.est-entree { animation: v-monter .5s var(--sortie) both; }
+.v-quiz__score { margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: clamp(3rem, 8vw, 4.5rem); line-height: 1; color: var(--jaune); }
+.v-quiz__message { font-size: 1.15rem; margin: .5rem 0 1.25rem; }
+@media (max-width: 480px) {
+    .v-question-code { grid-template-columns: 1fr; }
+    .v-signal { width: 5rem; }
+}
+
+/* ---------- Accueil : Mon espace sur téléphone ---------- */
+.v-espace-promo { display: grid; grid-template-columns: 1.3fr 1fr; gap: 3rem; align-items: center; }
+@media (max-width: 860px) { .v-espace-promo { grid-template-columns: 1fr; } }
+.v-espace-promo__liste { list-style: none; padding: 0; margin: 0 0 2rem; display: grid; gap: .9rem; max-width: 36rem; }
+.v-espace-promo__liste li { display: grid; grid-template-columns: 2.4rem 1fr; gap: .75rem; align-items: start; }
+.v-espace-promo__liste i { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border-radius: 50%; background: var(--jaune); color: var(--marine-fonce); font-size: 1.1rem; }
+.v-espace-promo .v-actions { align-items: center; gap: 1.25rem; }
+.v-telephone {
+    justify-self: center; width: 16rem; padding: .7rem; border-radius: 2.2rem; background: #10183a;
+    box-shadow: 0 1.5rem 3rem rgba(16, 24, 58, .3); transform: rotate(3deg);
+}
+.v-telephone__ecran { border-radius: 1.6rem; background: var(--blanc); padding: 1.6rem 1.2rem 1.4rem; min-height: 26rem; display: flex; flex-direction: column; }
+.v-telephone__bonjour { margin: 0; font-family: "Barlow Condensed", sans-serif; font-weight: 800; font-size: 1.6rem; color: var(--marine); }
+.v-telephone__sous-titre { margin: 0 0 1rem; font-size: .9rem; color: var(--gris); }
+.v-telephone__etapes { list-style: none; padding: 0; margin: 0; display: grid; gap: .55rem; position: relative; }
+.v-telephone__etapes::before { content: ""; position: absolute; left: .55rem; top: .5rem; bottom: .5rem; width: 2px; background: var(--filet); }
+.v-tel-etape { position: relative; display: flex; align-items: center; gap: .7rem; font-size: .92rem; font-weight: 600; color: var(--encre); }
+.v-tel-etape__pastille { flex: none; width: 1.15rem; height: 1.15rem; border-radius: 50%; border: 2px solid var(--marine); background: var(--marine); box-shadow: 0 0 0 3px var(--blanc); }
+.v-tel-etape:nth-child(5) .v-tel-etape__pastille { background: var(--jaune); border-color: var(--jaune-fonce); }
+.v-tel-etape:nth-child(n+6) { color: var(--gris); }
+.v-tel-etape:nth-child(n+6) .v-tel-etape__pastille { background: var(--blanc); border-color: var(--filet); }
+.v-telephone__paiement { margin-top: auto; padding-top: 1.2rem; display: grid; gap: .35rem; font-size: .85rem; font-weight: 600; color: var(--gris); }
+.v-telephone__jauge { display: block; height: .6rem; border-radius: .3rem; background: var(--fond); overflow: hidden; }
+.v-telephone__jauge span { display: block; height: 100%; width: 65%; background: var(--marine); border-radius: inherit; }
+/* À l'apparition, les étapes se cochent une à une et la jauge des paiements se remplit */
+.v-anime .v-telephone.est-visible .v-tel-etape:nth-child(-n+5) .v-tel-etape__pastille { animation: v-cocher .4s var(--sortie) both; animation-delay: calc(.6s + var(--n, 0) * .32s); }
+.v-anime .v-telephone.est-visible .v-tel-etape:nth-child(5) .v-tel-etape__pastille { animation: v-cocher .4s var(--sortie) 1.88s both, v-pulser 1.6s ease-in-out 2.4s infinite; }
+.v-anime .v-telephone.est-visible .v-telephone__jauge span { animation: v-remplir 1.4s var(--sortie) 1s both; }
+@keyframes v-cocher { from { background: var(--blanc); border-color: var(--filet); transform: scale(.5); } }
+@keyframes v-pulser { 50% { box-shadow: 0 0 0 3px var(--blanc), 0 0 0 7px rgba(246, 207, 47, .55); } }
+@keyframes v-remplir { from { width: 0; } }
+.v-anime .v-telephone.v-apparition { transform: translateY(2rem) rotate(8deg); }
+.v-anime .v-telephone.v-apparition.est-visible { transform: rotate(3deg); }
+
+/* ---------- Parcours : la voiture avance au fil du défilement ---------- */
+.v-route__voiture { position: absolute; left: -1.25rem; right: -1.25rem; top: 2.6rem; height: 1.6rem; pointer-events: none; display: none; }
+.v-route.est-anime .v-route__voiture { display: block; }
+.v-route__voiture .v-voiture {
+    animation: none; top: 50%; left: calc(var(--avance, 0) * (100% - 4.2rem));
+    width: 4.2rem; height: 2.05rem; margin-top: -1.02rem; transform: none; will-change: left;
+}
+.v-borne__pierre { z-index: 1; }
+.v-route.est-anime .v-borne__tete { background: #5d6688; transition: background-color .35s ease, color .35s ease; }
+.v-route.est-anime .v-borne.est-atteinte .v-borne__tete { background: var(--rouge); animation: v-borne-flash .6s ease; }
+.v-route.est-anime .v-borne h3 { transition: color .35s ease; }
+.v-route.est-anime .v-borne.est-atteinte h3 { color: var(--jaune); }
+@keyframes v-borne-flash { 40% { background: var(--jaune); color: var(--marine-fonce); } }
+@media (max-width: 900px) {
+    .v-route__voiture { left: .9rem; right: auto; width: 1.6rem; top: 0; bottom: 0; height: auto; }
+    .v-route__voiture .v-voiture { left: 50%; margin-left: -2.1rem; top: calc(var(--avance, 0) * (100% - 4.2rem) + 1rem); transform: rotate(90deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .v-feu { display: none; }
+    .v-telephone, .v-anime .v-telephone.v-apparition, .v-anime .v-telephone.v-apparition.est-visible { transform: none; }
+}
+
+/* ============================================================
+   Illustrations (dessins SVG aux couleurs de l'école)
+   ============================================================ */
+.v-illu { display: block; width: 100%; height: auto; }
+.v-roue { transform-box: fill-box; transform-origin: center; }
+
+/* Véhicules : moteur qui tourne au survol de la carte, roues qui avancent */
+.v-illu--vehicule .v-illu__caisse { transform-box: fill-box; transform-origin: bottom; }
+a:hover .v-illu--vehicule .v-illu__caisse, .v-categorie:hover .v-illu--vehicule .v-illu__caisse { animation: v-moteur .18s linear infinite; }
+a:hover .v-illu--vehicule .v-roue, .v-categorie:hover .v-illu--vehicule .v-roue { animation: v-tourner .7s linear infinite; }
+@keyframes v-moteur { 50% { transform: translateY(-1.5px); } }
+@keyframes v-tourner { to { transform: rotate(360deg); } }
+
+/* Accueil : véhicule au-dessus de chaque carte de formation */
+.v-apercu__visuel { position: relative; display: block; margin: -.25rem 0 .9rem; padding: .5rem .25rem 0; background: linear-gradient(180deg, var(--fond) 0 72%, transparent 72%); border-radius: 8px; }
+.v-apercu__visuel .v-plaque { position: absolute; left: .6rem; top: .6rem; width: 2.6rem; height: 2.6rem; font-size: 1.6rem; margin: 0; }
+.v-site .v-apercu a { background: var(--blanc); box-shadow: 0 0 0 1px var(--filet); }
+
+/* Formations : le véhicule à droite de l'en-tête de catégorie */
+.v-categorie__entete { align-items: center; }
+.v-categorie__visuel { width: 11rem; flex: none; margin-left: auto; }
+@media (max-width: 640px) { .v-categorie__visuel { display: none; } }
+
+/* Galerie « La formation en images » */
+.v-galerie { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; }
+@media (max-width: 980px) { .v-galerie { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .v-galerie { grid-template-columns: 1fr; } }
+.v-vignette .v-illu { border-radius: 10px; margin-bottom: 1rem; box-shadow: 0 .5rem 1.25rem rgba(31, 47, 110, .12); transition: transform .35s var(--sortie), box-shadow .35s ease; }
+.v-vignette:hover .v-illu { transform: translateY(-.35rem) rotate(-1deg); box-shadow: 0 1rem 2rem rgba(31, 47, 110, .2); }
+.v-vignette h3 { font-family: "Barlow Condensed", sans-serif; font-weight: 700; font-size: 1.45rem; line-height: 1.1; margin: 0 0 .3rem; }
+.v-vignette p { margin: 0; color: var(--gris); }
+
+/* Scènes animées en continu, discrètement */
+.v-illu__eleve { animation: v-hocher 3s ease-in-out infinite; animation-delay: calc(var(--n, 0) * -.9s); transform-box: fill-box; transform-origin: bottom; }
+@keyframes v-hocher { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-3deg); } }
+.v-illu__ecran { animation: v-clignoter 4s steps(1, end) infinite; }
+@keyframes v-clignoter { 50% { opacity: .85; } }
+.v-illu__marquage { animation: v-marquage 1s linear infinite; }
+@keyframes v-marquage { to { stroke-dashoffset: 48; } }
+.v-illu__voiture { animation: v-moteur .25s linear infinite; }
+.v-illu__voiture .v-roue { animation: v-tourner .6s linear infinite; }
+.v-illu__moto-plateau { animation: v-slalom 6s ease-in-out infinite; }
+@keyframes v-slalom { 0%, 100% { transform: translate(-90px, 8px); } 25% { transform: translate(-20px, -14px); } 50% { transform: translate(60px, 8px); } 75% { transform: translate(110px, -10px); } }
+.v-illu__moto-plateau .v-roue { animation: v-tourner .8s linear infinite; }
+.v-illu__plot { transform-box: fill-box; transform-origin: bottom; }
+.v-vignette:hover .v-illu__plot { animation: v-vaciller .6s ease; animation-delay: calc(var(--n, 0) * .08s); }
+.v-illu__confetti { transform-box: fill-box; transform-origin: center; animation: v-confetti 3.2s linear infinite; animation-delay: calc(var(--n, 0) * -.4s); }
+@keyframes v-confetti { from { transform: translateY(-30px) rotate(0); opacity: 0; } 15% { opacity: 1; } to { transform: translateY(200px) rotate(540deg); opacity: 0; } }
+.v-illu__tampon { transform-box: fill-box; transform-origin: center; }
+.v-anime .est-visible .v-illu__tampon, .v-anime .v-borne.est-atteinte .v-illu__tampon { animation: v-tampon .5s cubic-bezier(.3, 1.6, .5, 1) .6s both; }
+
+/* Parcours : une image sous certaines étapes */
+.v-borne__image { margin-top: .9rem; border-radius: 8px; max-width: 15rem; box-shadow: 0 .4rem 1rem rgba(0, 0, 0, .25); }
+
+@media (prefers-reduced-motion: reduce) {
+    .v-vignette:hover .v-illu { transform: none; }
+}

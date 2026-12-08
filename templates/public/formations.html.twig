@@ -4,12 +4,12 @@
 {% block description %}Formations et tarifs du permis de conduire à la {{ ecole.nom }} : permis A, B, C et D, heures de code et de conduite, paiement en plusieurs fois.{% endblock %}
 
 {% block page %}
-{% include 'public/_entete_page.html.twig' with {titre: 'Formations et tarifs', intro: 'Toutes nos formules, permis par permis. Choisissez celle qui vous convient : nous vous rappelons pour finaliser votre inscription.'} %}
+{% include 'public/_entete_page.html.twig' with {titre: 'Formations et tarifs', intro: 'Toutes nos formules, permis par permis, avec les heures de code et de conduite comprises. Choisissez la vôtre : l\'agence vous rappelle pour finaliser l\'inscription.'} %}
 
 {# ---------- Formations et tarifs ---------- #}
 <section class="v-section" id="formations">
     <div class="v-conteneur">
-        <p class="v-intro">Chaque formule comprend la préparation au code et un nombre d'heures de conduite. Le prix couvre toute la formation ; si vous avez besoin de plus de conduite, les heures supplémentaires sont facturées à l'heure.</p>
+        <p class="v-intro">Le prix d'une formule couvre les cours de code et le nombre d'heures de conduite indiqué. Besoin de plus de pratique avant l'examen ? Vous ajoutez des heures, facturées à l'unité (colonne « Heure en plus »).</p>
 
         {% for c in categories %}
             <article class="v-categorie" id="permis-{{ c.code|lower }}">
@@ -19,11 +19,12 @@
                         <h3 class="v-categorie__titre">Permis {{ c.code }} <span>{{ c.libelle }}</span></h3>
                         <p class="v-categorie__conditions">Dès {{ c.ageMinimum }} ans.{% if c.conditions %} {{ c.conditions }}{% endif %}</p>
                     </div>
+                    {{ include('public/_illustration.html.twig', {nom: c.code, classe: ' v-categorie__visuel'}) }}
                 </header>
 
                 {% set liste = forfaits[c.id] ?? [] %}
                 {% if liste is empty %}
-                    <p class="v-sur-demande">Formation organisée sur demande, tarif communiqué par l'agence.
+                    <p class="v-sur-demande">Formation organisée sur demande : l'agence vous donne le prix selon votre situation.
                         <a href="{{ path('app_preinscription', {categorie: c.code}) }}">Être rappelé pour le permis {{ c.code }}</a></p>
                 {% else %}
                     <table class="v-bareme">
@@ -66,7 +67,7 @@
     <div class="v-conteneur v-deux-colonnes">
         <div>
             <h2 class="v-titre">Payer en plusieurs fois</h2>
-            <p class="v-intro">Vous pouvez régler votre formule en un seul paiement ou en plusieurs versements, selon l'échéancier convenu avec l'agence. Chaque versement vous donne un reçu numéroté, et l'agence vous indique à tout moment ce qu'il reste à payer.</p>
+            <p class="v-intro">Réglez votre formule en une fois ou en plusieurs versements, selon l'échéancier convenu avec l'agence. Chaque versement donne un reçu numéroté, que vous retrouvez dans Mon espace avec le montant qu'il vous reste à payer.</p>
         </div>
         <ul class="v-modes">
             {% set icones = {especes: 'cash', mobile_money: 'phone', virement: 'bank', cheque: 'pen'} %}

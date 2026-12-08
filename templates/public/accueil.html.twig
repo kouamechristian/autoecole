@@ -7,8 +7,9 @@
 {% set principale = agences|first %}
 {% set tousForfaits = forfaits|reduce((acc, liste) => acc|merge(liste), []) %}
 {% set prixMin = tousForfaits is empty ? null : min(tousForfaits|map(f => f.prix)) %}
-{% set heuresSup = tousForfaits|map(f => f.prixHeureSupConduite)|filter(p => p > 0) %}
 {% set codes = categories|map(c => c.code) %}
+{% set listeCodes = codes|length > 1 ? codes|slice(0, -1)|join(', ') ~ ' et ' ~ codes|last : codes|first %}
+{% set lieu = principale and principale.adresse ? principale.adresse : null %}
 
 {# ---------- Bandeau : slider ---------- #}
 {% set lienTel = principale and principale.telephone ? principale.telephone|tel_lien : null %}
@@ -28,13 +29,11 @@
                         <li>Conduite responsable</li>
                     </ul>
                     <p class="v-bandeau__texte">
-                        {{ ecole.nom }}{{ principale and principale.adresse ? ', ' ~ principale.adresse }} : permis
-                        {{ codes|length > 1 ? codes|slice(0, -1)|join(', ') ~ ' et ' ~ codes|last : codes|first }},
-                        code de la route et conduite pratique.
-                        {% if prixMin %}Formules à partir de <strong>{{ prixMin|fcfa }}</strong>, payables en plusieurs versements.{% endif %}
+                        Code de la route et conduite pour les permis {{ listeCodes }}{{ lieu ? ', à ' ~ lieu }}.
+                        {% if prixMin %}Formules dès <strong>{{ prixMin|fcfa }}</strong>, à régler en plusieurs versements.{% endif %}
                     </p>
                     <div class="v-actions">
-                        <a class="v-bouton v-bouton--jaune" href="{{ path('app_preinscription') }}"><i class="bi bi-pencil-square" aria-hidden="true"></i> Inscription en ligne</a>
+                        <a class="v-bouton v-bouton--jaune" href="{{ path('app_preinscription') }}"><i class="bi bi-pencil-square" aria-hidden="true"></i> S'inscrire en ligne</a>
                         {% if lienTel %}
                             <a class="v-bouton v-bouton--contour" href="tel:{{ lienTel }}"><i class="bi bi-telephone" aria-hidden="true"></i> {{ principale.telephone }}</a>
                         {% endif %}
@@ -46,7 +45,7 @@
                 <figure class="v-bandeau__visuel">
                     <img src="{{ asset('images/vehicules-nae.jpg') }}" width="488" height="420"
                          alt="Voiture et moto d'apprentissage aux couleurs de la {{ ecole.nom }}">
-                    <figcaption>Nos véhicules d'apprentissage : voiture pour le permis B, moto pour le permis A.</figcaption>
+                    <figcaption>Vous apprenez sur ces véhicules : la voiture pour le permis B, la moto pour le permis A.</figcaption>
                 </figure>
             </div>
 
@@ -54,9 +53,9 @@
             <div class="v-diapo" data-carrousel-target="diapo" role="group" aria-roledescription="diapositive" aria-label="2 sur 3" aria-hidden="true">
                 <div>
                     <h2 class="v-bandeau__titre"><span>Moto, voiture,</span><span>poids lourd, car.</span></h2>
-                    <p class="v-bandeau__texte">Une formation pour chaque permis, de la moto au transport en commun. Chaque formule comprend la préparation au code et des heures de conduite.</p>
+                    <p class="v-bandeau__texte">Un seul lieu pour tous les permis. Chaque formule comprend les cours de code et vos heures de conduite avec un moniteur.</p>
                     <div class="v-actions">
-                        <a class="v-bouton v-bouton--jaune" href="{{ path('app_formations') }}"><i class="bi bi-list-check" aria-hidden="true"></i> Voir les formations et tarifs</a>
+                        <a class="v-bouton v-bouton--jaune" href="{{ path('app_formations') }}"><i class="bi bi-list-check" aria-hidden="true"></i> Comparer les formules</a>
                     </div>
                 </div>
                 <ul class="v-plaques-diapo" aria-label="Prix d'entrée par permis">
@@ -77,9 +76,9 @@
             <div class="v-diapo" data-carrousel-target="diapo" role="group" aria-roledescription="diapositive" aria-label="3 sur 3" aria-hidden="true">
                 <div>
                     <h2 class="v-bandeau__titre"><span>Étudiant ou</span><span>salarié ?</span></h2>
-                    <p class="v-bandeau__texte">Les horaires de code et de conduite sont adaptés aux étudiants et aux travailleurs : on les fixe avec vous à l'inscription, selon votre emploi du temps.</p>
+                    <p class="v-bandeau__texte">Vos séances se calent sur vos cours ou votre travail. On fixe les horaires ensemble à l'inscription, et vous les retrouvez dans Mon espace.</p>
                     <div class="v-actions">
-                        <a class="v-bouton v-bouton--jaune" href="{{ path('app_preinscription') }}"><i class="bi bi-pencil-square" aria-hidden="true"></i> Inscription en ligne</a>
+                        <a class="v-bouton v-bouton--jaune" href="{{ path('app_preinscription') }}"><i class="bi bi-pencil-square" aria-hidden="true"></i> S'inscrire en ligne</a>
                         {% if lienTel %}
                             <a class="v-bouton v-bouton--contour" href="tel:{{ lienTel }}"><i class="bi bi-telephone" aria-hidden="true"></i> Appeler l'agence</a>
                         {% endif %}
@@ -87,7 +86,7 @@
                 </div>
                 <div class="v-direction" aria-hidden="true">
                     <div class="v-direction__panneau">
-                        <span class="v-direction__lieu">{{ principale and principale.adresse ? principale.adresse : ecole.nom }}</span>
+                        <span class="v-direction__lieu">{{ lieu ?: ecole.nom }}</span>
                         <i class="bi bi-arrow-right v-direction__fleche"></i>
                     </div>
                     <div class="v-direction__panneau v-direction__panneau--jaune">
@@ -112,64 +111,189 @@
         </div>
     </div>
 
-    {% include 'public/_chaussee.html.twig' %}
+    {% include 'public/_chaussee.html.twig' with {feu: true} %}
 </section>
 
-{# ---------- Atouts (repris de l'affiche de l'école) ---------- #}
+{# ---------- Atouts ---------- #}
 <section class="v-section" id="atouts">
     <div class="v-conteneur">
-        <h2 class="v-titre">Pourquoi choisir la {{ ecole.nom }}</h2>
-        <p class="v-intro">Une formation complète, du code de la route jusqu'au permis, pensée pour s'organiser avec vos cours ou votre travail.</p>
+        <h2 class="v-titre">Pourquoi passer votre permis chez nous</h2>
+        <p class="v-intro">Du premier cours de code jusqu'au jour où vous recevez votre permis, la même équipe vous suit.</p>
         <ul class="v-atouts">
             <li class="v-atout">
                 <i class="bi bi-card-checklist" aria-hidden="true"></i>
-                <h3>Toutes catégories de permis</h3>
-                <p>Moto, voiture, poids lourd et transport en commun : permis {{ codes|join(', ') }}.</p>
+                <h3>Le permis qu'il vous faut</h3>
+                <p>Moto, voiture, poids lourd ou transport en commun : une formule pour chaque permis ({{ listeCodes }}), code et conduite compris.</p>
             </li>
             <li class="v-atout">
                 <i class="bi bi-signpost-split" aria-hidden="true"></i>
-                <h3>Code et conduite pratique</h3>
-                <p>Cours de code de la route en salle, puis leçons de conduite sur nos véhicules.</p>
+                <h3>Le code, puis la route</h3>
+                <p>Des cours en salle pour maîtriser panneaux et priorités, puis des leçons au volant de nos véhicules d'apprentissage.</p>
             </li>
             <li class="v-atout">
                 <i class="bi bi-clock" aria-hidden="true"></i>
-                <h3>Horaires adaptés</h3>
-                <p>Des créneaux qui s'organisent avec les cours des étudiants et les horaires des travailleurs.</p>
+                <h3>Vos horaires, pas les nôtres</h3>
+                <p>Les séances s'organisent autour de vos cours à l'université ou de vos heures de travail.</p>
             </li>
             <li class="v-atout">
                 <i class="bi bi-person-check" aria-hidden="true"></i>
-                <h3>Moniteurs qualifiés</h3>
-                <p>Des moniteurs qualifiés et expérimentés vous accompagnent à chaque leçon.</p>
+                <h3>Un moniteur à vos côtés</h3>
+                <p>Des moniteurs qualifiés et expérimentés vous accompagnent à chaque leçon et vous disent quand vous êtes prêt pour l'examen.</p>
             </li>
             <li class="v-atout">
                 <i class="bi bi-shield-check" aria-hidden="true"></i>
-                <h3>Sécurité routière</h3>
-                <p>Une sensibilisation à la sécurité routière pour une conduite responsable, au-delà de l'examen.</p>
+                <h3>Conduire prudemment</h3>
+                <p>Au-delà de l'examen, vous apprenez à anticiper, à garder vos distances et à partager la route en sécurité.</p>
             </li>
             <li class="v-atout">
-                <i class="bi bi-flag" aria-hidden="true"></i>
-                <h3>Jusqu'à l'obtention du permis</h3>
-                <p>Nous suivons votre dossier et vous accompagnons jusqu'à ce que vous ayez votre permis.</p>
+                <i class="bi bi-phone" aria-hidden="true"></i>
+                <h3>Votre dossier dans la poche</h3>
+                <p>Documents, paiements, séances et résultats : tout se suit en ligne dans Mon espace, depuis votre téléphone.</p>
             </li>
         </ul>
     </div>
 </section>
 
+{# ---------- La formation en images ---------- #}
+<section class="v-section v-section--fond" id="en-images">
+    <div class="v-conteneur">
+        <h2 class="v-titre">La formation en images</h2>
+        <p class="v-intro">De la salle de code jusqu'à la remise du permis, voici à quoi ressemblent vos semaines chez nous.</p>
+        <ul class="v-galerie">
+            <li class="v-vignette">
+                {{ include('public/_illustration.html.twig', {nom: 'salle-code'}) }}
+                <h3>En salle de code</h3>
+                <p>Panneaux, priorités, situations réelles : on les décortique ensemble avant l'examen du code.</p>
+            </li>
+            <li class="v-vignette">
+                {{ include('public/_illustration.html.twig', {nom: 'lecon'}) }}
+                <h3>Au volant</h3>
+                <p>Votre moniteur à côté de vous, en ville puis sur route, jusqu'à ce que les gestes deviennent naturels.</p>
+            </li>
+            <li class="v-vignette">
+                {{ include('public/_illustration.html.twig', {nom: 'plateau'}) }}
+                <h3>Sur le plateau moto</h3>
+                <p>Slalom, freinage, équilibre à basse vitesse : les manœuvres du permis A, plot après plot.</p>
+            </li>
+            <li class="v-vignette">
+                {{ include('public/_illustration.html.twig', {nom: 'permis'}) }}
+                <h3>Le permis en main</h3>
+                <p>Le jour de l'examen, nous sommes là. Et le jour où vous recevez votre permis aussi.</p>
+            </li>
+        </ul>
+    </div>
+</section>
+
+{# ---------- Mini-test du code ---------- #}
+<section class="v-section v-section--marine" id="test-code">
+    <div class="v-conteneur v-test">
+        <div class="v-test__texte">
+            <h2 class="v-titre">Testez votre code</h2>
+            <p class="v-intro">Trois questions, trente secondes. Les panneaux que vous croiserez dès votre première leçon.</p>
+        </div>
+
+        {% set questions = [
+            {panneau: 'cedez', question: 'Que signifie ce panneau ?',
+             choix: ['Arrêt obligatoire', 'Cédez le passage', 'Route prioritaire'], bonne: 1,
+             explication: 'Triangle pointe en bas : vous ralentissez et laissez passer les véhicules de la route que vous abordez. L\'arrêt n\'est obligatoire que si quelqu\'un arrive.'},
+            {panneau: 'sens-interdit', question: 'Vous voyez ce panneau à l\'entrée d\'une rue. Que faites-vous ?',
+             choix: ['Je peux y stationner', 'Je n\'y entre pas', 'J\'y entre en klaxonnant'], bonne: 1,
+             explication: 'Sens interdit : la rue est à sens unique dans l\'autre sens. Aucun véhicule ne doit s\'y engager de ce côté.'},
+            {panneau: 'stop', question: 'Devant ce panneau, que devez-vous faire ?',
+             choix: ['Ralentir et passer si c\'est libre', 'Marquer un arrêt complet, puis céder le passage', 'Passer en premier, c\'est ma route'], bonne: 1,
+             explication: 'Au stop, les roues s\'immobilisent à la ligne, même si la voie paraît libre. Ensuite seulement, vous laissez passer et vous repartez.'},
+        ] %}
+
+        <div class="v-quiz" data-controller="quiz" data-quiz-total-value="{{ questions|length }}">
+            <p class="v-quiz__progression" data-quiz-target="progression" aria-live="polite">Question 1 sur {{ questions|length }}</p>
+            {% for q in questions %}
+                {% set num = loop.index0 %}
+                <fieldset class="v-question-code" data-quiz-target="question">
+                    <legend class="v-question-code__intitule">{{ q.question }}</legend>
+                    <div class="v-question-code__panneau" aria-hidden="true">
+                        {% if q.panneau == 'cedez' %}
+                            <svg viewBox="0 0 120 106" class="v-signal"><path d="M60 102 L4 6 H116 Z" fill="#fff" stroke="#D7262E" stroke-width="10" stroke-linejoin="round"/></svg>
+                        {% elseif q.panneau == 'sens-interdit' %}
+                            <svg viewBox="0 0 120 120" class="v-signal"><circle cx="60" cy="60" r="56" fill="#D7262E"/><rect x="22" y="50" width="76" height="20" rx="3" fill="#fff"/></svg>
+                        {% else %}
+                            <svg viewBox="0 0 120 120" class="v-signal"><path d="M36 4 H84 L116 36 V84 L84 116 H36 L4 84 V36 Z" fill="#D7262E" stroke="#fff" stroke-width="5"/><text x="60" y="73" text-anchor="middle" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="38" fill="#fff">STOP</text></svg>
+                        {% endif %}
+                    </div>
+                    <div class="v-question-code__choix">
+                        {% for c in q.choix %}
+                            <button type="button" class="v-choix" data-action="quiz#repondre" data-quiz-juste-param="{{ loop.index0 == q.bonne ? 1 : 0 }}" data-quiz-question-param="{{ num }}">
+                                {{ c }}
+                            </button>
+                        {% endfor %}
+                    </div>
+                    <p class="v-question-code__explication" data-quiz-target="explication">{{ q.explication }}</p>
+                    <button type="button" class="v-bouton v-bouton--jaune v-bouton--petit v-question-code__suivante" data-action="quiz#suivante" hidden>
+                        {{ loop.last ? 'Voir mon score' : 'Question suivante' }}
+                    </button>
+                </fieldset>
+            {% endfor %}
+            <div class="v-quiz__fin" data-quiz-target="fin" hidden>
+                <p class="v-quiz__score" data-quiz-target="score"></p>
+                <p class="v-quiz__message" data-quiz-target="message"></p>
+                <div class="v-actions">
+                    <a class="v-bouton v-bouton--jaune" href="{{ path('app_preinscription') }}"><i class="bi bi-pencil-square" aria-hidden="true"></i> Préparer le code avec nous</a>
+                    <button type="button" class="v-bouton v-bouton--contour" data-action="quiz#recommencer"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Recommencer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ---------- Mon espace ---------- #}
+<section class="v-section" id="mon-espace">
+    <div class="v-conteneur v-espace-promo">
+        <div>
+            <h2 class="v-titre">Suivez votre dossier depuis votre téléphone</h2>
+            <p class="v-intro">En vous inscrivant en ligne, vous choisissez un mot de passe et vous ouvrez votre espace. Vous vous connectez ensuite avec votre numéro de téléphone.</p>
+            <ul class="v-espace-promo__liste">
+                <li><i class="bi bi-upload" aria-hidden="true"></i> Envoyez votre pièce d'identité, votre photo et votre certificat médical sans vous déplacer.</li>
+                <li><i class="bi bi-receipt" aria-hidden="true"></i> Voyez ce que vous avez payé, ce qu'il reste, et téléchargez vos reçus.</li>
+                <li><i class="bi bi-calendar-check" aria-hidden="true"></i> Retrouvez vos prochaines séances, vos heures restantes et vos résultats d'examen.</li>
+            </ul>
+            <div class="v-actions">
+                <a class="v-bouton v-bouton--marine" href="{{ path('app_preinscription') }}"><i class="bi bi-pencil-square" aria-hidden="true"></i> S'inscrire et ouvrir mon espace</a>
+                <a class="v-lien-action v-espace-promo__connexion" href="{{ path('espace_connexion') }}">J'ai déjà un espace</a>
+            </div>
+        </div>
+
+        <div class="v-telephone" aria-hidden="true">
+            <div class="v-telephone__ecran">
+                <p class="v-telephone__bonjour">Bonjour Awa</p>
+                <p class="v-telephone__sous-titre">Où en est mon inscription ?</p>
+                <ol class="v-telephone__etapes">
+                    {% for e in ['Demande envoyée', 'Échange avec l\'agence', 'Dossier complet', 'Inscription validée', 'Formation', 'Permis obtenu'] %}
+                        <li class="v-tel-etape" style="--n: {{ loop.index0 }}"><span class="v-tel-etape__pastille"></span>{{ e }}</li>
+                    {% endfor %}
+                </ol>
+                <div class="v-telephone__paiement">
+                    <span>Payé</span>
+                    <span class="v-telephone__jauge"><span></span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
 {# ---------- Aperçu des formations ---------- #}
-<section class="v-section v-section--fond">
+<section class="v-section">
     <div class="v-conteneur">
         <div class="v-titre-ligne">
             <h2 class="v-titre">Nos formations</h2>
-            <a class="v-lien-action" href="{{ path('app_formations') }}">Voir tous les tarifs</a>
+            <a class="v-lien-action" href="{{ path('app_formations') }}">Voir toutes les formules et les prix</a>
         </div>
         <ul class="v-apercu">
             {% for c in categories %}
                 {% set liste = forfaits[c.id] ?? [] %}
                 <li>
                     <a href="{{ path('app_formations') }}#permis-{{ c.code|lower }}">
-                        <span class="v-plaque" aria-hidden="true">{{ c.code }}</span>
+                        <span class="v-apercu__visuel">{{ include('public/_illustration.html.twig', {nom: c.code}) }}<span class="v-plaque" aria-hidden="true">{{ c.code }}</span></span>
                         <span class="v-apercu__titre">Permis {{ c.code }}</span>
-                        <span class="v-apercu__libelle">{{ c.libelle }} · dès {{ c.ageMinimum }} ans</span>
+                        <span class="v-apercu__libelle">{{ c.libelle }}, dès {{ c.ageMinimum }} ans</span>
                         <span class="v-apercu__prix">{{ liste is empty ? 'Tarif sur demande' : 'À partir de ' ~ min(liste|map(f => f.prix))|fcfa }}</span>
                     </a>
                 </li>

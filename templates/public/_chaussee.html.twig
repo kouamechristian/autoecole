@@ -1,35 +1,16 @@
-{# Le goudron : une voiture de l'école dans la voie de droite, une autre qui la croise en sens inverse. Variable : fine (route moins haute). #}
-<div class="v-chaussee{{ fine|default(false) ? ' v-chaussee--fine' }}" aria-hidden="true">
+{#
+    Le goudron : une voiture de l'école dans la voie de droite, une autre qui la croise en sens inverse.
+    Variables : fine (route moins haute), feu (feu tricolore au départ : les voitures attendent le vert).
+#}
+<div class="v-chaussee{{ fine|default(false) ? ' v-chaussee--fine' }}{{ feu|default(false) ? ' v-chaussee--feu' }}" aria-hidden="true">
     <span class="v-chaussee__ligne"></span>
-    {% for sens in ['', ' v-voiture--inverse'] %}
-    <svg class="v-voiture{{ sens }}" viewBox="0 0 132 64" width="132" height="64" focusable="false">
-        {# ombre portée #}
-        <rect x="8" y="9" width="122" height="52" rx="18" fill="rgba(0,0,0,.35)"/>
-        {# roues #}
-        <rect x="24" y="2" width="20" height="9" rx="3" fill="#111318"/>
-        <rect x="92" y="2" width="20" height="9" rx="3" fill="#111318"/>
-        <rect x="24" y="53" width="20" height="9" rx="3" fill="#111318"/>
-        <rect x="92" y="53" width="20" height="9" rx="3" fill="#111318"/>
-        {# rétroviseurs #}
-        <ellipse cx="86" cy="6" rx="4" ry="3" fill="#dfe3ea"/>
-        <ellipse cx="86" cy="58" rx="4" ry="3" fill="#dfe3ea"/>
-        {# carrosserie : avant arrondi à droite (sens de la marche) #}
-        <path d="M14 6 H 104 Q 128 6 128 32 Q 128 58 104 58 H 14 Q 4 58 4 46 V 18 Q 4 6 14 6 Z" style="fill: var(--carrosserie, #ffffff)"/>
-        {# bandes rouges de l'école sur les flancs #}
-        <path d="M8 10 C 40 8, 70 14, 118 9 L 121 14 C 74 19, 40 13, 8 15 Z" fill="#D7262E"/>
-        <path d="M8 54 C 40 56, 70 50, 118 55 L 121 50 C 74 45, 40 51, 8 49 Z" fill="#D7262E"/>
-        {# pare-brise, toit, lunette arrière #}
-        <path d="M84 14 L 99 18 Q 103 32 99 46 L 84 50 Q 88 32 84 14 Z" fill="#1F2F6E"/>
-        <rect x="40" y="14" width="44" height="36" rx="7" fill="#e9edf3"/>
-        <path d="M27 17 L 38 14 Q 35 32 38 50 L 27 47 Q 24 32 27 17 Z" fill="#1F2F6E"/>
-        {# panneau « auto-école » sur le toit #}
-        <rect x="53" y="25" width="18" height="14" rx="2" fill="#1F2F6E"/>
-        <path d="M62 27.5 L 68 37 L 56 37 Z" fill="#F6CF2F"/>
-        {# phares et feux arrière #}
-        <rect x="120" y="14" width="6" height="9" rx="3" fill="#F6CF2F"/>
-        <rect x="120" y="41" width="6" height="9" rx="3" fill="#F6CF2F"/>
-        <rect x="5" y="13" width="4" height="9" rx="2" fill="#D7262E"/>
-        <rect x="5" y="42" width="4" height="9" rx="2" fill="#D7262E"/>
-    </svg>
-    {% endfor %}
+    {% if feu|default(false) %}
+        <span class="v-feu">
+            <span class="v-feu__lampe v-feu__lampe--rouge"></span>
+            <span class="v-feu__lampe v-feu__lampe--orange"></span>
+            <span class="v-feu__lampe v-feu__lampe--vert"></span>
+        </span>
+    {% endif %}
+    {{ include('public/_voiture.html.twig') }}
+    {{ include('public/_voiture.html.twig', {classe: ' v-voiture--inverse'}) }}
 </div>

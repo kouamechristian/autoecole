@@ -8,7 +8,7 @@
 {% set prixMin = tousForfaits is empty ? null : min(tousForfaits|map(f => f.prix)) %}
 {% set heuresSup = tousForfaits|map(f => f.prixHeureSupConduite)|filter(p => p > 0) %}
 {% set codes = categories|map(c => c.code) %}
-{% include 'public/_entete_page.html.twig' with {titre: 'Questions fréquentes', intro: 'Les réponses aux questions que l\'on nous pose le plus souvent. Une autre question ? Appelez-nous ou laissez-nous un message dans la préinscription.'} %}
+{% include 'public/_entete_page.html.twig' with {titre: 'Questions fréquentes', intro: 'Les réponses aux questions que l\'on nous pose le plus souvent. Une autre question ? Appelez l\'agence ou écrivez-la dans le formulaire d\'inscription.'} %}
 
 {# ---------- Questions fréquentes ---------- #}
 <section class="v-section" id="questions">
@@ -19,15 +19,15 @@
         </details>
         <details class="v-question">
             <summary>Je suis étudiant ou je travaille : comment s'organisent les cours ?</summary>
-            <p>Les horaires sont adaptés aux étudiants et aux travailleurs. Les créneaux de code et de conduite sont fixés avec vous à l'inscription, en fonction de votre emploi du temps.</p>
+            <p>Les séances s'organisent autour de vos cours ou de votre travail. On fixe ensemble les créneaux de code et de conduite à l'inscription, et vous retrouvez vos prochaines séances dans Mon espace.</p>
         </details>
         <details class="v-question">
             <summary>Quels documents faut-il apporter ?</summary>
-            <p>{{ pieces|map(p => p.label)|join(', ') }}. Les copies sont conservées dans votre dossier à l'agence.</p>
+            <p>{{ pieces|map(p => p.label)|join(', ') }}. Vous pouvez les apporter à l'agence ou les envoyer en photo depuis Mon espace ; l'agence les vérifie une par une.</p>
         </details>
         <details class="v-question">
             <summary>Peut-on payer en plusieurs fois ?</summary>
-            <p>Oui. Vous versez un premier montant à l'inscription, puis le reste selon l'échéancier convenu avec l'agence, en {{ modes|map(m => m.label|lower)|join(', ') }}.</p>
+            <p>Oui. Vous versez un premier montant à l'inscription, puis le reste selon l'échéancier convenu avec l'agence, en {{ modes|map(m => m.label|lower)|join(', ') }}. Chaque versement vous donne un reçu.</p>
         </details>
         {% if heuresSup is not empty %}
         <details class="v-question">
@@ -36,8 +36,16 @@
         </details>
         {% endif %}
         <details class="v-question">
-            <summary>La préinscription en ligne m'engage-t-elle ?</summary>
-            <p>Non. Elle sert à être rappelé par l'agence. Votre inscription n'est définitive qu'une fois votre formule choisie et votre dossier déposé.</p>
+            <summary>L'inscription en ligne m'engage-t-elle ?</summary>
+            <p>Non. Elle permet à l'agence de vous rappeler et ouvre votre espace en ligne. Votre inscription devient définitive une fois votre formule choisie et votre dossier déposé.</p>
+        </details>
+        <details class="v-question">
+            <summary>À quoi sert Mon espace ?</summary>
+            <p>À suivre votre dossier sans vous déplacer : envoyer vos documents, voir ce que vous avez payé et télécharger vos reçus, connaître vos prochaines séances, vos heures restantes et vos résultats d'examen. Vous vous connectez avec votre numéro de téléphone et le mot de passe choisi à l'inscription.</p>
+        </details>
+        <details class="v-question">
+            <summary>J'ai oublié mon mot de passe, ou je me suis inscrit à l'agence</summary>
+            <p>Appelez l'agence : elle vous donne un mot de passe provisoire, que vous remplacez par le vôtre à la première connexion.</p>
         </details>
     </div>
 </section>
