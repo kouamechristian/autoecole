@@ -6,6 +6,7 @@ use App\Entity\Remise;
 use App\Form\RemiseType;
 use App\Repository\RemiseRepository;
 use App\Service\AgenceContexte;
+use App\Service\SuppressionMultiple;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -27,6 +28,28 @@ class RemiseController extends AbstractController
         return $this->render('admin/remise/index.html.twig', [
             'remises' => $repo->qbVisibles($this->contexte->getAgenceFiltre())->getQuery()->getResult(),
         ]);
+    }
+
+    /** Suppression multiple : une remise déjà appliquée à une inscription est conservée (historique). */
+    #[Route('/supprimer', name: 'admin_remise_supprimer', methods: ['POST'])]
+    #[IsGranted('ROLE_GERANT')]
+    public function supprimer(Request $request, RemiseRepository $repo, SuppressionMultiple $suppression): Response
+    {
+        $ids = $suppression->identifiants($request, 'remises_supprimer');
+        $utilisees = $suppression->utilises('SELECT DISTINCT IDENTITY(i.remiseAppliquee) FROM App\Entity\Inscription i WHERE i.remiseAppliquee IN (:ids)', $ids);
+
+        $suppression->executer(
+            $ids ? $repo->findBy(['id' => $ids]) : [],
+            fn (Remise $r) => match (true) {
+                !$this->contexte->peutModifierReferentiel($r->getAgence()) => 'vous ne pouvez pas les modifier',
+                in_array($r->getId(), $utilisees, true) => 'déjà appliquée(s) à des inscriptions, désactivez-les à la place',
+                default => null,
+            },
+            fn (Remise $r) => $r->getLibelle(),
+            'remise(s)',
+        );
+
+        return $this->redirectToRoute('admin_remise_index');
     }
 
     #[Route('/nouvelle', name: 'admin_remise_new', methods: ['GET', 'POST'])]

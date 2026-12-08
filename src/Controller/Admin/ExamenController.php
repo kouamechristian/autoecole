@@ -11,6 +11,7 @@ use App\Form\ExamenType;
 use App\Repository\ExamenRepository;
 use App\Service\AgenceContexte;
 use App\Service\Examens;
+use App\Service\SuppressionMultiple;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\ExpressionLanguage\Expression;
@@ -63,6 +64,27 @@ class ExamenController extends AbstractController
             'stats' => $repo->statistiques($agence, $du, $au),
             'du' => $du, 'au' => $au, 'type' => $type, 'resultat' => $resultat,
         ]);
+    }
+
+    /** Suppression multiple : seuls les examens dont le résultat n'est pas encore saisi (même règle qu'à l'unité). */
+    #[Route('/admin/examens/supprimer', name: 'admin_examen_supprimer_selection', methods: ['POST'])]
+    #[IsGranted('ROLE_SECRETAIRE')]
+    public function supprimerSelection(Request $request, ExamenRepository $repo, SuppressionMultiple $suppression): Response
+    {
+        $ids = $suppression->identifiants($request, 'examens_supprimer');
+
+        $suppression->executer(
+            $ids ? $repo->findBy(['id' => $ids]) : [],
+            fn (Examen $x) => match (true) {
+                !$this->contexte->peutAcceder($x->getInscription()->getAgence()) => 'ils appartiennent à une autre agence',
+                ResultatExamen::EN_ATTENTE !== $x->getResultat() => 'leur résultat est déjà saisi',
+                default => null,
+            },
+            fn (Examen $x) => $x->getType()->label().' de '.$x->getInscription()->getEleve()->getNomComplet().' du '.$x->getDateExamen()->format('d/m/Y'),
+            'examen(s)',
+        );
+
+        return $this->redirect($request->headers->get('referer') ?: $this->generateUrl('admin_examen_index'));
     }
 
     #[Route('/admin/examens/nouveau', name: 'admin_examen_new', methods: ['GET', 'POST'])]

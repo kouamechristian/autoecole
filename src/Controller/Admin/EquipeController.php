@@ -7,6 +7,7 @@ use App\Form\UtilisateurType;
 use App\Repository\UtilisateurRepository;
 use App\Service\AgenceContexte;
 use App\Service\GestionComptes;
+use App\Service\SuppressionMultiple;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormError;
@@ -51,6 +52,45 @@ class EquipeController extends AbstractController
             'role' => $role,
             'moi' => $this->utilisateur(),
         ]);
+    }
+
+    /**
+     * Suppression multiple : seulement les comptes jamais utilisés (aucune inscription, aucun encaissement,
+     * aucune séance, aucun prospect ni document enregistré). Sinon : désactiver le compte.
+     */
+    #[Route('/supprimer', name: 'admin_equipe_supprimer', methods: ['POST'])]
+    public function supprimer(Request $request, UtilisateurRepository $repo, SuppressionMultiple $suppression): Response
+    {
+        $ids = $suppression->identifiants($request, 'equipe_supprimer');
+        $utilises = [];
+        foreach ([
+            'SELECT IDENTITY(i.creePar) FROM App\Entity\Inscription i WHERE i.creePar IN (:ids)',
+            'SELECT IDENTITY(i.moniteurReferent) FROM App\Entity\Inscription i WHERE i.moniteurReferent IN (:ids)',
+            'SELECT IDENTITY(i.remiseValideePar) FROM App\Entity\Inscription i WHERE i.remiseValideePar IN (:ids)',
+            'SELECT IDENTITY(p.encaissePar) FROM App\Entity\Paiement p WHERE p.encaissePar IN (:ids)',
+            'SELECT IDENTITY(p.annulePar) FROM App\Entity\Paiement p WHERE p.annulePar IN (:ids)',
+            'SELECT IDENTITY(s.moniteur) FROM App\Entity\Seance s WHERE s.moniteur IN (:ids)',
+            'SELECT IDENTITY(pr.creePar) FROM App\Entity\Prospect pr WHERE pr.creePar IN (:ids)',
+            'SELECT IDENTITY(d.ajoutePar) FROM App\Entity\Document d WHERE d.ajoutePar IN (:ids)',
+            'SELECT IDENTITY(d.validePar) FROM App\Entity\Document d WHERE d.validePar IN (:ids)',
+        ] as $dql) {
+            array_push($utilises, ...$suppression->utilises($dql, $ids));
+        }
+        $moi = $this->utilisateur();
+
+        $suppression->executer(
+            $ids ? $repo->findBy(['id' => $ids]) : [],
+            fn (Utilisateur $u) => match (true) {
+                $u === $moi => 'vous ne pouvez pas supprimer votre propre compte',
+                !$this->comptes->peutGerer($moi, $u) => 'vous ne pouvez pas gérer ces comptes',
+                in_array($u->getId(), $utilises, true) => 'ils ont déjà travaillé dans l\'application (historique à garder), désactivez-les à la place',
+                default => null,
+            },
+            fn (Utilisateur $u) => $u->getNomComplet(),
+            'compte(s)',
+        );
+
+        return $this->redirectToRoute('admin_equipe_index');
     }
 
     #[Route('/nouveau', name: 'admin_equipe_new', methods: ['GET', 'POST'])]

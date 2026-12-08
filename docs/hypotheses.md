@@ -8,7 +8,8 @@ Pour chaque point, l'option la plus simple a été retenue ; à valider avec la 
 - Fuseau horaire de l'application : `Africa/Abidjan` (UTC+0), fixé dans `src/Kernel.php` et pour l'affichage Twig.
 - Montants stockés en entiers FCFA, sans centimes.
 - Rien n'est supprimé physiquement dans les référentiels (catégories, forfaits, remises) : on les désactive
-  (case « actif ») pour ne pas casser l'historique des inscriptions.
+  (case « actif ») pour ne pas casser l'historique des inscriptions. Exception : la suppression multiple
+  (voir « Suppression multiple ») efface seulement ce qui n'est utilisé nulle part.
 
 ## M4 – Forfaits et tarifs
 
@@ -21,6 +22,9 @@ Pour chaque point, l'option la plus simple a été retenue ; à valider avec la 
 - Un forfait ou une remise est soit **global** (toutes les agences, géré uniquement par le super admin),
   soit propre à une agence (géré par le gérant de cette agence). Un gérant voit les forfaits globaux mais
   ne peut pas les modifier.
+- Suppression multiple (gérant et super admin, cases à cocher sur la liste) : seuls les forfaits que
+  l'utilisateur peut modifier sont proposés ; un forfait déjà utilisé par une inscription est conservé
+  (message invitant à le passer « Inactif ») ; les souhaits de prospects liés au forfait sont effacés.
 - Remise en pourcentage : arrondie au franc le plus proche ; une remise ne peut jamais dépasser le prix.
 - Une remise est applicable si elle est active et que la date du jour est dans sa période
   (dates de début/fin facultatives).
@@ -179,3 +183,20 @@ Pour chaque point, l'option la plus simple a été retenue ; à valider avec la 
   dans les matricules et les numéros de reçu. La dernière agence active ne peut pas être désactivée.
 - Logo d'agence : PNG, JPG ou WebP, 1 Mo maximum, stocké dans `var/uploads/agences` ; il remplace l'initiale sur
   les fiches d'inscription et les reçus PDF.
+
+## Suppression multiple
+
+- Cases à cocher + bouton « Supprimer » (avec confirmation) sur les listes : forfaits, catégories, remises,
+  élèves, prospects, examens (historique), équipe, agences. Règle commune : **on ne supprime que ce qui
+  n'est utilisé nulle part** ; le reste est conservé et un message dit pourquoi (en général : désactiver).
+- Forfaits (gérant / super admin pour les globaux) : refusé si une inscription l'utilise.
+- Catégories (super admin seulement, référentiel commun) : refusé si un forfait ou un élève l'utilise.
+- Remises (gérant / super admin pour les globales) : refusé si appliquée à une inscription.
+- Élèves (gérant) : refusé s'il a une inscription ; documents et photo effacés du disque.
+- Prospects (secrétaire et plus) : toujours possible ; l'élève issu d'une conversion est conservé.
+- Examens (secrétaire et plus) : seulement si le résultat n'est pas saisi (même règle qu'à l'unité).
+- Équipe (gérant, selon les droits de gestion des comptes) : seulement un compte qui n'a rien enregistré
+  (inscription, paiement, séance, prospect, document) ; jamais son propre compte.
+- Agences (super admin) : seulement une agence vide ; il reste toujours au moins une agence active.
+- Paiements : **pas de suppression** ; on utilise « Annuler », qui garde la trace dans la caisse.
+- Les souhaits de prospects (formules, permis) liés à un forfait ou une catégorie supprimés sont effacés.

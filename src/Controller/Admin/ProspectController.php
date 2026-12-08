@@ -9,6 +9,7 @@ use App\Enum\StatutProspect;
 use App\Form\ProspectType;
 use App\Repository\ProspectRepository;
 use App\Service\AgenceContexte;
+use App\Service\SuppressionMultiple;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -51,6 +52,22 @@ class ProspectController extends AbstractController
             'total' => count($prospects),
             'compteurs' => $repo->compterParStatut($agence),
         ]);
+    }
+
+    /** Suppression multiple (l'élève créé à partir d'un prospect converti est conservé). */
+    #[Route('/supprimer', name: 'admin_prospect_supprimer', methods: ['POST'])]
+    public function supprimer(Request $request, ProspectRepository $repo, SuppressionMultiple $suppression): Response
+    {
+        $ids = $suppression->identifiants($request, 'prospects_supprimer');
+
+        $suppression->executer(
+            $ids ? $repo->findBy(['id' => $ids]) : [],
+            fn (Prospect $p) => $this->contexte->peutAcceder($p->getAgence()) ? null : 'ils appartiennent à une autre agence',
+            fn (Prospect $p) => $p->getNomComplet(),
+            'prospect(s)',
+        );
+
+        return $this->redirectToRoute('admin_prospect_index');
     }
 
     #[Route('/nouveau', name: 'admin_prospect_new', methods: ['GET', 'POST'])]

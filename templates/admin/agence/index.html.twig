@@ -3,12 +3,14 @@
 {% block title %}Agences{% endblock %}
 
 {% block contenu %}
+<div data-controller="selection" data-selection-nom-value="agence(s)">
 <div class="bo-entete">
     <div>
         <h1 class="bo-titre">Agences</h1>
         <p class="bo-sous-titre">Les agences actives apparaissent sur le site public ; leurs coordonnées et leur logo figurent sur les fiches et reçus.</p>
     </div>
     <div class="bo-entete__actions">
+        {{ include('admin/_partials/suppression_multiple.html.twig', {route: 'admin_agence_supprimer', jeton: 'agences_supprimer'}) }}
         <a href="{{ path('admin_agence_new') }}" class="btn btn-success"><i class="bi bi-building-add"></i> Nouvelle agence</a>
     </div>
 </div>
@@ -16,10 +18,11 @@
 <div class="card">
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
-            <thead><tr><th>Agence</th><th>Coordonnées</th><th class="text-end">Comptes</th><th class="text-end">Élèves</th><th>Statut</th><th class="text-end">Actions</th></tr></thead>
+            <thead><tr><th style="width:1%">{{ include('admin/_partials/suppression_case.html.twig', {tout: true}) }}</th><th>Agence</th><th>Coordonnées</th><th class="text-end">Comptes</th><th class="text-end">Élèves</th><th>Statut</th><th class="text-end">Actions</th></tr></thead>
             <tbody>
             {% for a in agences %}
                 <tr class="{{ a.actif ? '' : 'text-muted' }}">
+                    <td>{{ include('admin/_partials/suppression_case.html.twig', {id: a.id, libelle: a.nom}) }}</td>
                     <td>
                         <div class="d-flex align-items-center gap-2">
                             {% if a.logo %}
@@ -46,5 +49,7 @@
             </tbody>
         </table>
     </div>
+</div>
+<p class="small text-muted mt-3">Seule une agence vide (aucun compte, élève, prospect, inscription, paiement, forfait ni remise) peut être supprimée ; sinon désactivez-la.</p>
 </div>
 {% endblock %}

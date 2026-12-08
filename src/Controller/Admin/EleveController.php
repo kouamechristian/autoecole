@@ -14,6 +14,7 @@ use App\Repository\EleveRepository;
 use App\Service\AgenceContexte;
 use App\Service\MatriculeGenerateur;
 use App\Service\StockageFichiers;
+use App\Service\SuppressionMultiple;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormInterface;
@@ -55,6 +56,32 @@ class EleveController extends AbstractController
             'nbPages' => max(1, (int) ceil(count($eleves) / EleveRepository::PAR_PAGE)),
             'total' => count($eleves),
         ]);
+    }
+
+    /**
+     * Suppression multiple : seulement les élèves sans aucune inscription (donc sans paiement,
+     * séance ni examen). Leurs documents et leur photo sont effacés ; un prospect converti garde sa fiche.
+     */
+    #[Route('/supprimer', name: 'admin_eleve_supprimer', methods: ['POST'])]
+    #[IsGranted('ROLE_GERANT')]
+    public function supprimer(Request $request, EleveRepository $repo, SuppressionMultiple $suppression): Response
+    {
+        $ids = $suppression->identifiants($request, 'eleves_supprimer');
+        $inscrits = $suppression->utilises('SELECT DISTINCT IDENTITY(i.eleve) FROM App\Entity\Inscription i WHERE i.eleve IN (:ids)', $ids);
+
+        $suppression->executer(
+            $ids ? $repo->findBy(['id' => $ids]) : [],
+            fn (Eleve $e) => match (true) {
+                !$this->contexte->peutAcceder($e->getAgence()) => 'ils appartiennent à une autre agence',
+                in_array($e->getId(), $inscrits, true) => 'ils ont une inscription (paiements, séances, examens) à conserver',
+                default => null,
+            },
+            fn (Eleve $e) => $e->getNomComplet().' ('.$e->getMatricule().')',
+            'élève(s)',
+            fn (Eleve $e) => [$e->getPhoto(), ...array_map(fn (Document $d) => $d->getFichier(), $e->getDocuments()->toArray())],
+        );
+
+        return $this->redirectToRoute('admin_eleve_index');
     }
 
     #[Route('/nouveau', name: 'admin_eleve_new', methods: ['GET', 'POST'])]

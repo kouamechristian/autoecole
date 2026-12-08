@@ -3,12 +3,14 @@
 {% block title %}Équipe{% endblock %}
 
 {% block contenu %}
+<div data-controller="selection" data-selection-nom-value="compte(s)">
 <div class="bo-entete">
     <div>
         <h1 class="bo-titre">Équipe</h1>
         <p class="bo-sous-titre">Comptes de connexion de l'équipe{{ moi.agence ? ' · ' ~ moi.agence.nom : ', toutes agences' }}.</p>
     </div>
     <div class="bo-entete__actions">
+        {{ include('admin/_partials/suppression_multiple.html.twig', {route: 'admin_equipe_supprimer', jeton: 'equipe_supprimer'}) }}
         <a href="{{ path('admin_equipe_new') }}" class="btn btn-success"><i class="bi bi-person-plus"></i> Nouveau compte</a>
     </div>
 </div>
@@ -26,12 +28,13 @@
     <div class="table-responsive">
         <table class="table table-hover align-middle mb-0">
             <thead><tr>
-                <th>Nom</th><th>Rôle</th>{% if moi.superAdmin %}<th>Agence</th>{% endif %}<th>Téléphone</th><th>Dernière connexion</th><th>Statut</th><th class="text-end">Actions</th>
+                <th style="width:1%">{{ include('admin/_partials/suppression_case.html.twig', {tout: true}) }}</th><th>Nom</th><th>Rôle</th>{% if moi.superAdmin %}<th>Agence</th>{% endif %}<th>Téléphone</th><th>Dernière connexion</th><th>Statut</th><th class="text-end">Actions</th>
             </tr></thead>
             <tbody>
             {% for u in utilisateurs %}
                 {% set gerable = u != moi and (moi.superAdmin or (u.rolePrincipal in ['ROLE_SECRETAIRE', 'ROLE_MONITEUR', 'ROLE_COMPTABLE'])) %}
                 <tr class="{{ u.actif ? '' : 'text-muted' }}">
+                    <td>{{ include('admin/_partials/suppression_case.html.twig', {id: gerable ? u.id : null, libelle: u.nomComplet}) }}</td>
                     <td>
                         <div class="d-flex align-items-center gap-2">
                             <span class="bo-avatar bo-avatar--petit" aria-hidden="true">{{ ((u.prenom ?? '')|first ~ (u.nom ?? '')|first)|upper }}</span>
@@ -78,11 +81,12 @@
                     </td>
                 </tr>
             {% else %}
-                <tr><td colspan="7" class="text-center text-muted py-4">Aucun compte.</td></tr>
+                <tr><td colspan="8" class="text-center text-muted py-4">Aucun compte.</td></tr>
             {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
-<p class="small text-muted mt-3">Les comptes ne sont jamais supprimés, pour garder l'historique (encaissements, séances, notes) : désactivez un compte quand la personne quitte l'auto-école.</p>
+<p class="small text-muted mt-3">Seul un compte qui n'a encore rien enregistré peut être supprimé. Les autres sont conservés pour garder l'historique (encaissements, séances, notes) : désactivez un compte quand la personne quitte l'auto-école.</p>
+</div>
 {% endblock %}

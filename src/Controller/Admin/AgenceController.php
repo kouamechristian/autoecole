@@ -9,6 +9,7 @@ use App\Form\AgenceType;
 use App\Repository\AgenceRepository;
 use App\Service\AgenceContexte;
 use App\Service\StockageFichiers;
+use App\Service\SuppressionMultiple;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Form\FormInterface;
@@ -45,6 +46,44 @@ class AgenceController extends AbstractController
             'comptes' => $comptes,
             'eleves' => $eleves,
         ]);
+    }
+
+    /**
+     * Suppression multiple (super admin) : seulement une agence vide (aucun compte, élève, prospect,
+     * inscription, paiement, forfait ni remise). Il doit rester au moins une agence active.
+     */
+    #[Route('/admin/agences/supprimer', name: 'admin_agence_supprimer', methods: ['POST'])]
+    #[IsGranted('ROLE_SUPER_ADMIN')]
+    public function supprimer(Request $request, AgenceRepository $agences, SuppressionMultiple $suppression): Response
+    {
+        $ids = $suppression->identifiants($request, 'agences_supprimer');
+        $utilisees = [];
+        foreach (['Utilisateur', 'Eleve', 'Prospect', 'Inscription', 'Paiement', 'Forfait', 'Remise'] as $entite) {
+            array_push($utilisees, ...$suppression->utilises(sprintf('SELECT IDENTITY(x.agence) FROM App\Entity\%s x WHERE x.agence IN (:ids)', $entite), $ids));
+        }
+        $activesRestantes = $agences->count(['actif' => true]);
+
+        $suppression->executer(
+            $ids ? $agences->findBy(['id' => $ids]) : [],
+            function (Agence $a) use ($utilisees, &$activesRestantes): ?string {
+                if (in_array($a->getId(), $utilisees, true)) {
+                    return 'elles contiennent des données (comptes, élèves, prospects…), désactivez-les à la place';
+                }
+                if ($a->isActif() && $activesRestantes <= 1) {
+                    return 'il faut garder au moins une agence active pour le site public';
+                }
+                if ($a->isActif()) {
+                    --$activesRestantes;
+                }
+
+                return null;
+            },
+            fn (Agence $a) => $a->getCode().' – '.$a->getNom(),
+            'agence(s)',
+            fn (Agence $a) => [$a->getLogo()],
+        );
+
+        return $this->redirectToRoute('admin_agence_index');
     }
 
     #[Route('/admin/agences/nouvelle', name: 'admin_agence_new', methods: ['GET', 'POST'])]

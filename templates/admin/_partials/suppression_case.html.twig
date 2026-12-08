@@ -1,0 +1,9 @@
+{# Case à cocher de la suppression multiple.
+   En-tête : include(..., {tout: true}) — ligne : include(..., {id: x ou null, libelle: '...'}) ; id null = pas de case. #}
+{% if tout|default(false) %}
+    <input type="checkbox" class="form-check-input" title="Tout sélectionner" aria-label="Tout sélectionner"
+           data-selection-target="tout" data-action="selection#toutCocher">
+{% elseif id|default(null) %}
+    <input type="checkbox" class="form-check-input" name="ids[]" value="{{ id }}" form="suppression-multiple"
+           data-selection-target="case" data-action="selection#miseAJour" aria-label="Sélectionner {{ libelle|default('') }}">
+{% endif %}

@@ -6,6 +6,7 @@ use App\Entity\Forfait;
 use App\Form\ForfaitType;
 use App\Repository\ForfaitRepository;
 use App\Service\AgenceContexte;
+use App\Service\SuppressionMultiple;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -47,6 +48,32 @@ class ForfaitController extends AbstractController
         }
 
         return $this->formulaire($request, $em, $forfait, 'Modifier le forfait');
+    }
+
+    /**
+     * Suppression multiple. Un forfait déjà utilisé par une inscription est conservé
+     * (historique des inscriptions et paiements) : il faut alors le passer « Inactif ».
+     * Les souhaits des prospects (table prospect_forfait) sont effacés en cascade.
+     */
+    #[Route('/supprimer', name: 'admin_forfait_supprimer', methods: ['POST'])]
+    #[IsGranted('ROLE_GERANT')]
+    public function supprimer(Request $request, ForfaitRepository $repo, SuppressionMultiple $suppression): Response
+    {
+        $ids = $suppression->identifiants($request, 'forfaits_supprimer');
+        $utilises = $suppression->utilises('SELECT DISTINCT IDENTITY(i.forfait) FROM App\Entity\Inscription i WHERE i.forfait IN (:ids)', $ids);
+
+        $suppression->executer(
+            $ids ? $repo->findBy(['id' => $ids]) : [],
+            fn (Forfait $f) => match (true) {
+                !$this->contexte->peutModifierReferentiel($f->getAgence()) => 'vous ne pouvez pas les modifier',
+                in_array($f->getId(), $utilises, true) => 'déjà utilisé(s) par des inscriptions, passez-les « Inactif » à la place',
+                default => null,
+            },
+            fn (Forfait $f) => $f->getLibelle(),
+            'forfait(s)',
+        );
+
+        return $this->redirectToRoute('admin_forfait_index');
     }
 
     private function formulaire(Request $request, EntityManagerInterface $em, Forfait $forfait, string $titre): Response
